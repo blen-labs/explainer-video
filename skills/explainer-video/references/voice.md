@@ -80,8 +80,22 @@ otherwise that chunk is spoken one sentence at a time. Its last line reports
 - What you can measure: gaps, sentence lengths, sound level. What you cannot: whether it sounds
   natural. Say so, and give the user times to listen at.
 
-## Third-party licences to check before you redistribute
+## Third-party licences
 
-The skill installs these; it does not bundle them. Confirm each licence at its source before you
-publish a derived work: Kokoro model weights, `kokoro-onnx`, `phonemizer` and eSpeak NG (copyleft),
-ONNX Runtime, Playwright, FFmpeg.
+The skill installs or calls these; it does not bundle them. The licences below were read from each
+package or model card when this skill was written; confirm them at the source before you
+redistribute a derived work.
+
+| Component | Licence | Where it is stated |
+| --- | --- | --- |
+| Kokoro model weights (`onnx-community/Kokoro-82M-v1.0-ONNX`) | Apache-2.0 | the model card on Hugging Face |
+| `kokoro-onnx` | MIT | the `LICENSE` file in the package |
+| `phonemizer` | GPL-3.0-or-later | the package metadata |
+| eSpeak NG (the library inside `espeakng-loader`) | GPL-3.0-or-later | the eSpeak NG project; the loader package states no licence of its own |
+| ONNX Runtime | MIT | the package metadata |
+| NumPy | BSD-3-Clause and others | the package metadata |
+| Playwright | Apache-2.0 | `package.json` |
+| FFmpeg | LGPL or GPL, by build | `ffmpeg -version` (a build with `--enable-gpl` is GPL) |
+
+`phonemizer` and eSpeak NG are copyleft. The skill's own scripts are MIT and only call them at run
+time, in the user's own environment.
