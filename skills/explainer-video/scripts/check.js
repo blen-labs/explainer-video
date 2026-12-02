@@ -1,0 +1,64 @@
+// node check.js <page.html> <all.json> <t1,t2,...>
+// At each time: visible elements off the 1920x1080 frame, text clipped by its box, and visible text
+// that intersects other visible text or a drawn block. It prints "t=<time> ok" or the findings.
+// It is a net, not a judge: an overlap you drew on purpose shows here too. Look at the frames as well.
+const { chromium } = require('./_playwright')();
+const fs = require('fs'), path = require('path');
+const [pagePath, timingPath, timesArg] = process.argv.slice(2);
+const TIMING = JSON.parse(fs.readFileSync(timingPath, 'utf8'));
+(async () => {
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
+  await ctx.addInitScript(t => { window.TIMING = t; }, TIMING);
+  const page = await ctx.newPage();
+  await page.goto('file://' + path.resolve(pagePath));
+  await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(() => document.getAnimations().forEach(a => a.pause()));
+  for (const t of timesArg.split(',').map(Number)) {
+    await page.evaluate(ms => document.getAnimations().forEach(a => { a.currentTime = ms; }), t * 1000);
+    const r = await page.evaluate(() => {
+      const paper = getComputedStyle(document.body).backgroundColor;
+      const all = [...document.querySelectorAll('section *')];
+      const op = el => { let o = 1; for (let e = el; e && e !== document.body; e = e.parentElement) o *= +getComputedStyle(e).opacity; return o; };
+      const vis = all.filter(e => op(e) > 0.15 && e.getBoundingClientRect().width > 0);
+      const out = [];
+      const name = e => (e.className && e.className.baseVal === undefined ? e.className + ' ' : '') + (e.textContent || '').trim().slice(0, 40);
+      for (const e of vis) {
+        const b = e.getBoundingClientRect();
+        if (b.left < -1 || b.top < -1 || b.right > 1921 || b.bottom > 1081) out.push('OFF ' + name(e) + ' ' + [b.left, b.top, b.right, b.bottom].map(Math.round));
+        if (e.children.length === 0 && e.textContent.trim() && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== 'visible') out.push('CLIP ' + name(e) + ' ' + e.scrollWidth + '>' + e.clientWidth);
+      }
+      all.forEach(e => { e.style.pointerEvents = 'auto'; });
+      // a text leaf counts only if no opaque panel that comes later in the page covers the centre of its text
+      const covers = vis.filter(c => { const s = getComputedStyle(c); const q = c.getBoundingClientRect();
+        return s.backgroundColor !== 'rgba(0, 0, 0, 0)' && q.width >= 150 && q.height >= 60 && op(c) > 0.5; });
+      const rect = e => { const rg = document.createRange(); rg.selectNodeContents(e); return rg.getBoundingClientRect(); };
+      const onTop = e => { const q = rect(e); const cx = q.left + q.width / 2, cy = q.top + q.height / 2;
+        return !covers.some(c => c !== e && !c.contains(e) && !e.contains(c) && (e.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING)
+          && (b => cx > b.left && cx < b.right && cy > b.top && cy < b.bottom)(c.getBoundingClientRect())); };
+      const leaves = vis.filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && op(e) > 0.5 && onTop(e));
+      const R = leaves.map(e => [e, rect(e)]);
+      // drawn blocks: bars and boxes with no text; panels in the page colour are covers, not blocks
+      const blocks = vis.filter(e => { const s = getComputedStyle(e);
+        if (s.backgroundColor === 'rgba(0, 0, 0, 0)' && s.backgroundImage === 'none' || s.backgroundColor === paper || e.textContent.trim() || op(e) <= 0.5) return false;
+        const q = e.getBoundingClientRect(); const h = document.elementFromPoint(Math.min(1919, q.left + q.width / 2), Math.min(1079, q.top + Math.min(q.height / 2, 3)));
+        return h && (e.contains(h) || h.contains(e)); });
+      const hit = (a, b) => a.left < b.right - 2 && b.left < a.right - 2 && a.top < b.bottom - 2 && b.top < a.bottom - 2;
+      for (let i = 0; i < R.length; i++) {
+        const [a, ra] = R[i];
+        for (let j = i + 1; j < R.length; j++) {
+          const [b, rb] = R[j];
+          if (!a.contains(b) && !b.contains(a) && hit(ra, rb)) out.push('TEXT×TEXT ' + name(a) + ' | ' + name(b));
+        }
+        for (const bl of blocks) {
+          if (bl.contains(a) || a.contains(bl)) continue;
+          const rb = bl.getBoundingClientRect();
+          if (hit(ra, rb)) out.push('TEXT×BLOCK ' + name(a) + ' | block ' + [rb.left, rb.top, rb.width, rb.height].map(Math.round) + (all.indexOf(bl) > all.indexOf(a) ? ' (block on top)' : ''));
+        }
+      }
+      return out;
+    });
+    console.log(`t=${t}`, r.length ? '\n  ' + r.join('\n  ') : 'ok');
+  }
+  await browser.close();
+})().catch(e => { console.error(e); process.exit(1); });
