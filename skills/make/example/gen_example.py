@@ -4,13 +4,19 @@ The third argument prints the cue table: each sentence-indexed cue beside the se
 Read that table after every wording change, because a new sentence shifts the indexes after it.
 
 Copy this file for a real video and replace the scenes. Keep the helpers and the validation."""
-import json, re, sys
+import html, json, re, sys
+from pathlib import Path
 
 OUT, TIMING = sys.argv[1], sys.argv[2]
+T = json.load(open(TIMING))["video"]["scenes"]
 H = []
 def e(s): H.append(s)
 
 # ---- helpers: every element is absolutely placed on the 1920x1080 stage and timed by data-in / data-out ----
+def esc(s):
+    """Text copied from source material goes through esc(), so it can never become markup on the page."""
+    return html.escape(str(s))
+
 def txt(x, y, s, tin, tout=None, style="", cls="", a="fade", d=None):
     o = f' data-out="{tout}"' if tout else ""
     dd = f' data-d="{d}"' if d else ""
@@ -35,13 +41,28 @@ def card(x, y, w, tag, items, tout, hot=False):
     rows = "".join(f'<div class="item" data-in="{t}" data-a="rise"><span class="dot"></span><p style="font-size:30px;line-height:1.3;color:var(--ink)">{s}</p></div>' for t, s in items)
     e(f'<div class="card{" hot" if hot else ""} abs" style="left:{x}px;top:{y}px;width:{w}px;gap:16px" data-in="{plus(items[0][0], -0.4)}" data-a="rise" data-out="{tout}"><p class="tag">{tag}</p>{rows}</div>')
 
+def progress():
+    """One segment for each scene along the bottom edge; a segment fills when its scene starts."""
+    n, gap = len(T), 6
+    w = (1920 - gap * (n - 1)) / n
+    for i in range(n):
+        x = i * (w + gap)
+        e(f'<div class="abs" style="left:{x:.1f}px;top:1068px;width:{w:.1f}px;height:12px;background:var(--rule)"></div>')
+        e(f'<div class="abs" style="left:{x:.1f}px;top:1068px;width:{w:.1f}px;height:12px;background:var(--accent);transform-origin:left" data-in="{i + 1}" data-a="grow" data-d="0.60"></div>')
+
+def logo(x=1668, y=84, w=124):
+    """The logo that theme.py copied into the scenes folder, if there is one."""
+    for f in sorted(Path(OUT).parent.glob("logo.*")):
+        e(f'<img class="abs" src="{f.name}" alt="" style="left:{x}px;top:{y}px;width:{w}px;height:auto">')
+        return
+
 def cover(tin, tout, top=250, height=680):
     """A panel in the page colour over the persistent picture, for a scene that needs the whole stage."""
     o = f' data-out="{tout}"' if tout else ""
     e(f'<div class="abs" style="left:0;top:{top}px;width:1920px;height:{height}px;background:var(--paper)" data-in="{tin}" data-a="fade" data-d="0.6"{o}></div>')
 
 e('<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=1920">\n<title>Explainer</title>\n'
-  '<link rel="stylesheet" href="style.css">\n</head><body data-scene="video">\n<section>')
+  '<link rel="stylesheet" href="style.css">\n<link rel="stylesheet" href="theme.css">\n</head><body data-scene="video">\n<section>')
 
 # ================= scene 1: title =================
 e('<div class="abs" style="left:128px;top:300px;width:1500px" data-in="1+0.2" data-a="rise" data-out="1e"><p class="eyebrow">Example</p>'
@@ -84,11 +105,13 @@ cover("3.2-0.3", None)
 for k, s in enumerate(["The first lookup pays the full cost.", "Every lookup after it is nearly free."]):
     e(f'<div class="abs" style="left:128px;top:{360 + k * 80}px" data-in="3.2+{0.4 + k * 2.2:.1f}" data-a="rise"><div class="item"><span class="dot" style="margin-top:20px"></span><p class="say" style="font-size:44px">{s}</p></div></div>')
 
+progress()
+logo()
+
 e('</section>\n<script src="cue.js"></script>\n</body></html>\n')
 html = "\n".join(H)
 
 # ---- validation: every cue must exist, and nothing may leave before it has arrived ----
-T = json.load(open(TIMING))["video"]["scenes"]
 def at(expr):
     m = re.match(r'^(\d+)(?:\.(\d+)|(e))?([+-][\d.]+)?$', expr)
     assert m, f"bad cue {expr}"

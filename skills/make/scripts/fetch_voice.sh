@@ -10,8 +10,12 @@ DIR="${1:?usage: fetch_voice.sh <dir> --yes}"
 REV=1939ad2a8e416c0acfeecc08a694d14ef25f2231
 BASE="https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/$REV"
 mkdir -p "$DIR"
-curl -sSL --fail -o "$DIR/model.onnx" "$BASE/onnx/model.onnx"
-curl -sSL --fail -o "$DIR/af_heart.bin" "$BASE/voices/af_heart.bin"
-check() { got="$(shasum -a 256 "$DIR/$1" | cut -d' ' -f1)"; [ "$got" = "$2" ] || { echo "SHA-256 mismatch for $1: $got"; exit 1; }; echo "ok $1"; }
-check model.onnx 8fbea51ea711f2af382e88c833d9e288c6dc82ce5e98421ea61c058ce21a34cb
-check af_heart.bin d583ccff3cdca2f7fae535cb998ac07e9fcb90f09737b9a41fa2734ec44a8f0b
+# HTTPS only, also after a redirect. A file takes its name only after its checksum matches.
+get() {
+  curl -sSL --fail --proto '=https' --proto-redir '=https' --tlsv1.2 -o "$DIR/$1.part" "$BASE/$2"
+  got="$(shasum -a 256 "$DIR/$1.part" | cut -d' ' -f1)"
+  [ "$got" = "$3" ] || { rm -f "$DIR/$1.part"; echo "SHA-256 mismatch for $1: $got (file removed)"; exit 1; }
+  mv "$DIR/$1.part" "$DIR/$1"; echo "ok $1"
+}
+get model.onnx onnx/model.onnx 8fbea51ea711f2af382e88c833d9e288c6dc82ce5e98421ea61c058ce21a34cb
+get af_heart.bin voices/af_heart.bin d583ccff3cdca2f7fae535cb998ac07e9fcb90f09737b9a41fa2734ec44a8f0b

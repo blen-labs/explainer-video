@@ -9,9 +9,13 @@ const TIMING = JSON.parse(fs.readFileSync(timingPath, 'utf8'));
 (async () => {
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
+  const blocked = [];
+  await ctx.route('**/*', r => { const u = r.request().url(); if (/^(file|data|about|blob):/.test(u)) return r.continue(); blocked.push(u); return r.abort(); });
   await ctx.addInitScript(t => { window.TIMING = t; }, TIMING);
   const page = await ctx.newPage();
   await page.goto('file://' + path.resolve(pagePath));
+  await page.waitForLoadState('load');
+  if (blocked.length) console.log('BLOCKED ' + blocked.length + ' remote request(s): ' + [...new Set(blocked)].slice(0, 5).join(' '));
   await page.evaluate(() => document.fonts.ready);
   await page.evaluate(() => document.getAnimations().forEach(a => a.pause()));
   for (const t of timesArg.split(',').map(Number)) {

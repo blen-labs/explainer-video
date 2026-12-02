@@ -5,7 +5,7 @@ material; it writes a script, builds an HTML page whose animations follow the na
 sentence, records a local text-to-speech voice (Kokoro), and renders an MP4 with captions.
 Everything runs on your machine.
 
-The skill is in [`skills/explainer-video`](skills/explainer-video). This repository is also a
+The skill is in [`skills/make`](skills/make). This repository is also a
 Claude Code plugin and its own marketplace.
 
 ## Install
@@ -17,7 +17,7 @@ From the BLEN marketplace, in Claude Code:
 /plugin install explainer-video@blencorp
 ```
 
-The skill is then `/explainer-video:explainer-video`, and Claude also uses it by itself when you ask
+The command is then `/explainer-video:make`, and Claude also uses the skill by itself when you ask
 for an explainer video.
 
 This repository is also its own marketplace, if you want only this plugin:
@@ -25,12 +25,6 @@ This repository is also its own marketplace, if you want only this plugin:
 ```text
 /plugin marketplace add blen-labs/explainer-video
 /plugin install explainer-video@explainer-video
-```
-
-As a personal skill, without the plugin (the command is then `/explainer-video`):
-
-```bash
-git clone https://github.com/blen-labs/explainer-video && cp -R explainer-video/skills/explainer-video ~/.claude/skills/explainer-video
 ```
 
 ## Use
@@ -42,12 +36,22 @@ Ask for the video in your own words, for example:
 Claude then works in this order: facts and sources, script, picture with provisional timing,
 pronunciation check, recording, render, and a check of the final file. It asks before each download.
 
+## What you get
+
+- An MP4 in 1080p with captions and a chapter for each scene, a 720p copy, the `.srt`, and a poster
+  image of the title frame
+- A script and a sources file, so each number in the video can be traced
+- A scene progress bar, and your accent colour and logo with one command (`theme.py`)
+- A pacing report of the recording: words per minute, pauses, and sentences that are too long
+- Checks the agent runs before it reports: layout, captions, pronunciation as phonemes, and frames
+  from the final file
+
 ## What it needs
 
 - `python3`, `node`, and `ffmpeg`
 - Playwright with Chromium
 - For the voice: a Python environment with the packages pinned in
-  [`requirements-tts.txt`](skills/explainer-video/scripts/requirements-tts.txt), and the Kokoro
+  [`requirements-tts.lock`](skills/make/scripts/requirements-tts.lock) (versions and hashes), and the Kokoro
   model (about 326 MB, fetched at a pinned revision with a checksum, only after you say yes)
 
 Tested on macOS (Apple silicon) with Python 3.14.
@@ -66,7 +70,7 @@ Tested on macOS (Apple silicon) with Python 3.14.
 ## Try the example without a voice
 
 ```bash
-S=skills/explainer-video; W=$(mktemp -d); mkdir -p $W/scenes && cp $S/assets/* $W/scenes/
+S=skills/make; W=$(mktemp -d); mkdir -p $W/scenes && cp $S/assets/* $W/scenes/
 python3 $S/scripts/prov_timing.py $S/example/script.md $W/prov.json
 python3 $S/scripts/combine.py $W/prov.json $W/all.json
 python3 $S/example/gen_example.py $W/scenes/page.html $W/all.json $W/prov.json
@@ -82,8 +86,13 @@ The last command needs Playwright. If it is not installed in the current folder,
 The agent cannot hear. It checks pronunciation as phonemes before it records, and it tells you
 where to listen. A person must listen to the final video.
 
+## Security
+
+The plugin has no hooks, the page it renders is offline, and each download is pinned and checked.
+See [SECURITY.md](SECURITY.md).
+
 ## License
 
 [MIT](LICENSE). The skill installs or calls third-party tools and does not bundle them; they keep
 their own licenses, and two of them (`phonemizer`, eSpeak NG) are GPL. See
-[Third-party licences](skills/explainer-video/references/voice.md#third-party-licences).
+[Third-party licences](skills/make/references/voice.md#third-party-licences).

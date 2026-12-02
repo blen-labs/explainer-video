@@ -35,6 +35,14 @@ scenes can be compared.
 | `cover(tin, tout)` | a panel over the persistent picture |
 | `plus(cue, seconds)` | a cue moved by an offset |
 
+- `progress()`: a thin bar at the bottom with one segment for each scene; a segment fills when its
+  scene starts. It costs no render time, because each segment animates for a moment only.
+- `logo()`: the logo that `theme.py` copied to `scenes/`, in the top right corner. It prints
+  nothing when the project has no logo.
+
+The page loads `style.css`, then `theme.css`. `theme.py` writes `theme.css` (the accent colour and
+the logo); edit `theme.css` by hand for anything else, and leave `style.css` as shipped.
+
 ## Rules that save a render
 
 - Every element that should leave needs `data-out`; one that stays to the end has none. An element

@@ -10,10 +10,13 @@ fs.mkdirSync(outDir, { recursive: true });
 (async () => {
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
+  const blocked = [];
+  await ctx.route('**/*', r => { const u = r.request().url(); if (/^(file|data|about|blob):/.test(u)) return r.continue(); blocked.push(u); return r.abort(); });
   await ctx.addInitScript(t => { window.TIMING = t; }, TIMING);
   const page = await ctx.newPage();
   await page.goto('file://' + path.resolve(pagePath));
   await page.evaluate(() => document.fonts.ready);
+  if (blocked.length) console.error('blocked ' + blocked.length + ' remote request(s); the page must use local files only: ' + [...new Set(blocked)].slice(0, 5).join(' '));
   const failed = await page.evaluate(() => [...document.fonts].filter(f => f.status === 'error').map(f => f.family));
   if (failed.length) throw new Error('fonts failed to load: ' + failed.join(', '));
   const key = await page.evaluate(() => document.body.dataset.scene || 'video');

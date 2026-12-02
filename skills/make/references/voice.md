@@ -9,7 +9,7 @@ with no dependency resolution). Tested with Python 3.14 on macOS (Apple silicon)
 
 ```bash
 uv venv --python 3.14 VENV
-uv pip install --python VENV/bin/python --only-binary :all: --no-deps -r S/scripts/requirements-tts.txt
+uv pip install --python VENV/bin/python --only-binary :all: --no-deps --require-hashes -r S/scripts/requirements-tts.lock
 uv pip freeze --python VENV/bin/python | diff - S/scripts/requirements-tts.txt     # must print nothing
 ```
 
