@@ -10,15 +10,22 @@ Claude Code plugin and its own marketplace.
 
 ## Install
 
-As a plugin, in Claude Code:
+From the BLEN marketplace, in Claude Code:
+
+```text
+/plugin marketplace add blencorp/claude-plugins
+/plugin install explainer-video@blencorp
+```
+
+The skill is then `/explainer-video:explainer-video`, and Claude also uses it by itself when you ask
+for an explainer video.
+
+This repository is also its own marketplace, if you want only this plugin:
 
 ```text
 /plugin marketplace add blen-labs/explainer-video
 /plugin install explainer-video@explainer-video
 ```
-
-The skill is then `/explainer-video:explainer-video`, and Claude also uses it by itself when you ask
-for an explainer video.
 
 As a personal skill, without the plugin (the command is then `/explainer-video`):
 
