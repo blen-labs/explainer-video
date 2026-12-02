@@ -5,12 +5,12 @@ material; it writes a script, builds an HTML page whose animations follow the na
 sentence, records a local text-to-speech voice (Kokoro), and renders an MP4 with captions.
 Everything runs on your machine.
 
-The skill is in [`skills/make`](skills/make). This repository is also a
-Claude Code plugin and its own marketplace.
+The skill is in [`skills/make`](skills/make). This repository is a Claude Code
+plugin; you install it from the BLEN marketplace.
 
 ## Install
 
-From the BLEN marketplace, in Claude Code:
+In Claude Code:
 
 ```text
 /plugin marketplace add blencorp/claude-plugins
@@ -19,13 +19,6 @@ From the BLEN marketplace, in Claude Code:
 
 The command is then `/explainer-video:make`, and Claude also uses the skill by itself when you ask
 for an explainer video.
-
-This repository is also its own marketplace, if you want only this plugin:
-
-```text
-/plugin marketplace add blen-labs/explainer-video
-/plugin install explainer-video@explainer-video
-```
 
 ## Use
 
