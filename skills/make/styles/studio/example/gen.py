@@ -1,4 +1,4 @@
-"""The studio example: a product film on one desk. A line drawing grows into the first window, the
+"""The studio example: a product video on one desk. A line drawing grows into the first window, the
 cursor asks for something, and lists tick off each step while the camera pushes in on them.
 python3 build/gen.py <out page.html> <all.json> [timing.json]      (the narration is example/script.md)
 

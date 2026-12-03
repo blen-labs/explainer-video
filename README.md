@@ -40,7 +40,7 @@ whole video with sound.
 
 | | |
 | --- | --- |
-| **studio**: a product film. Plain windows on a calm desk, a cursor that does the work, and a camera that pushes in on each action. For product updates, features, workflows. | [![studio](docs/samples/studio.gif)](https://github.com/blen-labs/explainer-video/releases/download/v0.4.0/example-studio.mp4)<br>[Watch with sound](https://github.com/blen-labs/explainer-video/releases/download/v0.4.0/example-studio.mp4) |
+| **studio**: a product video. Plain windows on a calm desk, a cursor that does the work, and a camera that pushes in on each action. For product updates, features, workflows. | [![studio](docs/samples/studio.gif)](https://github.com/blen-labs/explainer-video/releases/download/v0.4.0/example-studio.mp4)<br>[Watch with sound](https://github.com/blen-labs/explainer-video/releases/download/v0.4.0/example-studio.mp4) |
 | **paper**: your documents on a desk. A highlighter follows the voice, and a pen circles the figure that matters. For results, reports, policy, audits. | [![paper](docs/samples/paper.gif)](https://github.com/blen-labs/explainer-video/releases/download/v0.4.0/example-paper.mp4)<br>[Watch with sound](https://github.com/blen-labs/explainer-video/releases/download/v0.4.0/example-paper.mp4) |
 | **system**: the parts of a system. One request travels between them, a timer counts, and the code that matters opens with its line lit. For architecture, performance, incidents, code changes. | [![system](docs/samples/system.gif)](https://github.com/blen-labs/explainer-video/releases/download/v0.4.0/example-system.mp4)<br>[Watch with sound](https://github.com/blen-labs/explainer-video/releases/download/v0.4.0/example-system.mp4) |
 

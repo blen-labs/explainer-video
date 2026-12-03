@@ -96,7 +96,7 @@ its scene helpers (`look.py`), an example generator, and a preview. Read the cho
 
 | Style | What it is | Choose it for |
 | --- | --- | --- |
-| `studio` | a product film: plain surfaces on a calm desk (a window, a prompt box, a list that ticks, a terminal), a cursor that does the work, a camera that pushes in on each action, a quiet music bed and interface sounds | product updates, features, a workflow or tool shown step by step |
+| `studio` | a product video: plain surfaces on a calm desk (a window, a prompt box, a list that ticks, a terminal), a cursor that does the work, a camera that pushes in on each action, a quiet music bed and interface sounds | product updates, features, a workflow or tool shown step by step |
 | `paper` | the reader's own documents on a desk: printed sheets land, a highlighter sweeps the line the voice reads, a pen circles the figure that matters and notes it in the margin, a calm music bed | results, reports, policy, audits, anything whose evidence is a number or a document |
 | `system` | the parts of a system on a dot-grid desk: one request travels the wires and lights its route, each part writes a log line, a timer counts, the code that matters opens with its line lit | architecture, integrations, performance, incidents, PR walkthroughs and code changes |
 

@@ -179,7 +179,7 @@ def render_fx(evs, dur, seed=7):
 
 
 # ---- the music bed (24 kHz): four chords, a soft pad, a low bass, and a keyboard part. A style's
-# style.md picks the mood: bright (a product film), calm (documents), pulse (systems) ----
+# style.md picks the mood: bright (a product video), calm (documents), pulse (systems) ----
 def hz(m):
     return 440.0 * 2 ** ((m - 69) / 12)
 
