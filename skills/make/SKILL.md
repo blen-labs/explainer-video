@@ -162,7 +162,8 @@ the generator, the camera, the helpers every style shares, and how to make a new
 
 - **Stills before recording.** `times.py` gives a middle and an end time for each scene; render
   them with `render.mjs ... stills` and look at them. `check.mjs` finds text that overlaps, is
-  clipped, leaves the frame, or sits in the caption zone, and characters that no font of the page
+  clipped, leaves the frame, sits in the caption zone, or is too small to read once the camera
+  zooms out (under 16 px on screen), and characters that no font of the page
   can draw (they would show as empty boxes); it is a net, and it also reports overlaps you drew on
   purpose.
 - **The caption zone stays clear.** Video players draw captions in the middle of the bottom of the
@@ -172,7 +173,8 @@ the generator, the camera, the helpers every style shares, and how to make a new
   that is all you looked at; a passing `check.mjs` is not the same as looking.
 - **Captions.** `capcheck.py` must report 0 mismatches for the `.srt` and for
   `<name>.from-mp4.srt`, the stream `mux.sh` extracts back from the file.
-- **Slop.** `slopcheck.py` must report 0 repeats of the narration; read its other findings.
+- **Slop.** `slopcheck.py` must report 0 repeats of the narration and 0 LOOKS GENERATED (a gradient
+  that carries data, such as a heat-map legend, is the one exception: say so); read its other findings.
 
 ## The voice
 

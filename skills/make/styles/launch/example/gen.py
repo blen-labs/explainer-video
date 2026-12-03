@@ -43,5 +43,6 @@ stat(100, 660, 2, "the first lookup, an illustration", "2.2+0.4", d=1.4, suffix=
 chip(1340, 96, "2 hops", "3.1+0.4", hot=True, tout="3.2")
 note(100, 700, "answer kept 15 min", "3.1+0.6", tout="3.2")
 hud(words("First lookup: full cost", "3.2+0.4", "h2") + words("Every one after: nearly free", "3.2+2.4", "h2", accent=("free",)), top=380)
+slate("3.0-0.7", hold=0.25)   # a hard cut in the signal colour into the second lookup
 logo()      # the logo theme.py copied in, if there is one
 finish("Why the second lookup is fast")

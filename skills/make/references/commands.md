@@ -53,8 +53,8 @@ python3 S/scripts/frames.py P/all.json P/My-video.mp4 P/frames       # then look
 - While something moves fast, `render.mjs` takes several pictures across half a frame and blends
   them (motion blur), about one for every 3 px of travel. `MOTION_BLUR=0` turns it off;
   `MOTION_BLUR=8` caps it lower to render faster.
-- On an Apple M-series laptop a 100-second launch video renders in about 2.5 minutes (blueprint:
-  under 1 minute); run long renders in the background.
+- On an Apple M-series laptop (14 cores) a 103-second launch video rendered in 48 seconds, with
+  3.3 GB of memory at the peak; run long renders in the background.
 - The example: `S/example/script.md` and `S/example/say.json` in place of the project files; every
   style's example generator renders it.
 - `bash S/scripts/selftest.sh` builds every style's example without a voice and runs `check.mjs`

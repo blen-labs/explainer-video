@@ -59,4 +59,5 @@ e(f'<div class="hud"{timing("1+0.2", "1e", "rise")}><div class="k">Example</div>
 title(2, "The slow path", "First lookup")
 title(3, "The fast path", "Second lookup")
 caveat("Example code and output, written for this example", "1+0.5", "1e")
+logo()      # the logo theme.py copied in, if there is one
 finish("Why the second lookup is fast")

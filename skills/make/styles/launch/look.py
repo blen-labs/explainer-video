@@ -151,9 +151,11 @@ def slate(cue, text=None, hold=0.5, d=0.35):
     e(f'<div class="slate deco"{timing(cue, None, "wipe", d, ease=SNAP)} data-moves=\'[["{off}", "wipeoff", {d}, "{SNAP}"]]\'>{t}</div>')
 
 
-def chip(x, y, text, tin, hot=False, tout=None):
-    """A small square tag in mono. hot=True fills it with the signal colour."""
-    e(f'<div class="chip{" hot" if hot else ""}" style="left:{x}px;top:{y}px"{timing(tin, tout, "wipe", 0.45, ease=SNAP)}>{esc(text)}</div>')
+def chip(x, y, text, tin, hot=False, tout=None, size=None):
+    """A small square tag in mono. hot=True fills it with the signal colour. `size` (px) sets a
+    larger font for a tag in a wide shot, where the camera makes everything smaller."""
+    fs = f";font-size:{size}px;padding:{size // 2}px {size * 0.8:.0f}px" if size else ""
+    e(f'<div class="chip{" hot" if hot else ""}" style="left:{x}px;top:{y}px{fs}"{timing(tin, tout, "wipe", 0.45, ease=SNAP)}>{esc(text)}</div>')
 
 
 def note(x, y, text, tin, tout=None):

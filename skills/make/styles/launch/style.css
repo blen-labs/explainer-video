@@ -22,7 +22,7 @@ section{background:#0f0f0e}
 .card .ic{position:absolute;left:36px;top:38px;width:44px;height:44px}
 .card .lbl{position:absolute;left:104px;top:30px;font:800 46px/1.1 var(--sans);color:var(--ink);letter-spacing:-1px;white-space:nowrap}
 .card .sub{position:absolute;left:104px;top:90px;font:400 26px/1.25 var(--mono);color:var(--body);white-space:nowrap}
-.card .idx{position:absolute;right:30px;top:36px;font:500 22px var(--mono);color:var(--muted);letter-spacing:2px}
+.card .idx{position:absolute;right:30px;top:34px;font:500 26px var(--mono);color:var(--muted);letter-spacing:2px}
 .card .body{position:absolute;left:36px;right:36px;top:160px;bottom:30px;overflow:hidden;border-top:2px solid var(--rule);padding-top:26px}
 /* connectors: square elbows; a packet runs along them */
 svg.wires{position:absolute;left:0;top:0;overflow:visible}

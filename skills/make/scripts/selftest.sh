@@ -19,8 +19,8 @@ for ST in $(python3 "$S/scripts/style.py" list | awk '/^[a-z]/{print $1}'); do
   T="$(python3 "$S/scripts/times.py" "$P/all.json" 0.9 "$P/scenes/page.html")"
   LAYOUT="$(node "$S/scripts/check.mjs" "$P/scenes/page.html" "$P/all.json" "$T" 2>&1 | grep -v ' ok$')"
   SLOP="$(python3 "$S/scripts/slopcheck.py" "$S/example/script.md" "$P/scenes/page.html")"; SLOPRC=$?
-  if [ -n "$LAYOUT" ] || [ $SLOPRC -ne 0 ] || echo "$SLOP" | grep -q "^WALL\|^NUMBERED"; then
-    echo "$ST: FAIL"; [ -n "$LAYOUT" ] && echo "$LAYOUT"; echo "$SLOP" | grep -v "timed texts"; FAIL=1
+  if [ -n "$LAYOUT" ] || [ $SLOPRC -ne 0 ] || echo "$SLOP" | grep -q "^WALL\|^NUMBERED\|^LOOKS"; then
+    echo "$ST: FAIL"; [ -n "$LAYOUT" ] && echo "$LAYOUT"; echo "$SLOP" | grep -v "timed texts\|^look:"; FAIL=1
   else
     echo "$ST: ok ($(head -1 "$P/gen.log"); layout clean; $(echo "$SLOP" | tail -1))"
   fi

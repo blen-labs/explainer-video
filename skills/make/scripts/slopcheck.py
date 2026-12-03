@@ -9,8 +9,8 @@
   gradient text, a soft gradient between two colours (light, a glowing bar), a coloured glow (a shadow
   with no offset and a wide blur), and glass (backdrop-filter). It judges the technique, not the hue:
   a brand purple drawn flat passes. Hard-stop gradients (grid lines, a marker) pass.
-python3 slopcheck.py <script.md> <page.html>      exit code 1 when on-screen text repeats the narration
-                                                   or the page looks generated"""
+  A gradient that carries data (a heat-map legend) is the exception: say so in the review.
+python3 slopcheck.py <script.md> <page.html>      exit code 1 when on-screen text repeats the narration"""
 import re, sys
 from html.parser import HTMLParser
 from pathlib import Path
@@ -138,4 +138,4 @@ looks = list(dict.fromkeys(looks))
 for u in looks[:8]:
     print(f"LOOKS GENERATED: {u}")
 print(f"look: {len(looks)} generated-looking effects (gradient text, soft colour gradients, glow, glass)")
-sys.exit(1 if repeats or looks else 0)
+sys.exit(1 if repeats else 0)

@@ -21,6 +21,8 @@ pictures of frames.
 - Lay the stage out once, in world coordinates; scenes move the camera with `cam.move()`.
 - Show real material, never a mock-up of it: real commands and their real output in `terminal()`,
   the real voice in `wave(levels(...))`, real frames in `shot()`.
+- A shot shows three panels at most, so their text stays readable: `check.mjs` reports text under
+  16 px on screen as TOO SMALL TO READ. Show more parts by moving the camera, not by zooming out.
 - One `hot=True` panel for each scene, at most. Accent words in a title: one or two.
 - Words on screen are labels and numbers, never the narration's sentences.
 - The signal colour is flat. No gradients, glow, glass, soft shadows, or blur-ins: `slopcheck.py`
@@ -51,7 +53,7 @@ the text drawn on it (dark on a light accent, white on a dark one).
 | `wave(x, y, w, h, levels(wav, n), tin, sweep=(cue, s), marks=[(share, label)])` | the waveform of real sound; the played part turns the signal colour |
 | `shot(x, y, w, h, src, tin)` | a picture of a frame or a screen |
 | `stat(x, y, value, label, tin, frm=0, dec=0, suffix="")` | a very large number in the signal colour that counts |
-| `chip(x, y, text, tin, hot=False)`, `note(x, y, text, tin)` | a small tag; a short line of mono |
+| `chip(x, y, text, tin, hot=False, size=None)`, `note(x, y, text, tin)` | a small tag (`size` for a wide shot); a short line of mono |
 | `frame(*ids, pad=0)` | the box around some panels, for `cam.move()` |
 | `cam.effect(cue, "defocus")`, `cam.effect(cue, "refocus")` | rack focus on the whole stage |
 | `logo()` | the logo that `theme.py --logo` copied in, top right |

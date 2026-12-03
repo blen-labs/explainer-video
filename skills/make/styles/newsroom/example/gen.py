@@ -41,4 +41,5 @@ e(f'<p class="abs deck" style="left:900px;top:820px;width:880px;font-size:36px"{
   'Pay once, then reuse it for fifteen minutes.</p>')
 
 progress(color="var(--accent)", track="var(--rule)", h=6)
+logo()      # the logo theme.py copied in, if there is one
 finish("Why the second lookup is fast")
