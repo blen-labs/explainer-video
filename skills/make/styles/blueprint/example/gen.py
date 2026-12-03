@@ -49,4 +49,5 @@ title(2, "The slow path", "First lookup")
 title(3, "The fast path", "Second lookup")
 caveat("illustration: the times are not measured", "2.2+0.8", "3e")
 titleblock("Lookup path · example")
+logo(x=1700, y=968, w=124)      # the logo theme.py copied in, if there is one: the title block has the top right
 finish("Why the second lookup is fast")

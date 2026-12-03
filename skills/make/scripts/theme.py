@@ -14,8 +14,25 @@ if a.accent:
     m = re.fullmatch(r"#([0-9a-fA-F]{6})", a.accent)
     assert m, "accent must be a colour like #1f5fd0"
     r, g, b = (int(m.group(1)[i:i + 2], 16) for i in (0, 2, 4))
-    ink = "#%02x%02x%02x" % tuple(round(c * 0.8) for c in (r, g, b))      # a darker shade, for accent text
-    css.append(f":root{{--accent:{a.accent.lower()};--accent-ink:{ink}}}")
+    rgb = lambda h: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
+    def rel(c):                                                              # WCAG relative luminance
+        return sum(k * ((v / 255) / 12.92 if v / 255 <= 0.03928 else ((v / 255 + 0.055) / 1.055) ** 2.4) for k, v in zip((0.2126, 0.7152, 0.0722), c))
+    def contrast(x, y):
+        hi, lo = sorted((rel(x), rel(y)), reverse=True)
+        return (hi + 0.05) / (lo + 0.05)
+    # accent text sits on the style's surfaces: a light style needs a darker shade, a dark style a lighter
+    # one; step it until it reads (4.5:1, as for body text) on every surface the style names
+    style_css = (scenes / "style.css").read_text() if (scenes / "style.css").exists() else ""
+    grounds = [rgb(v) for k, v in re.findall(r"--(paper|panel):\s*(#[0-9a-fA-F]{6})", style_css)] or [(255, 255, 255)]
+    dark = rel(grounds[0]) < 0.2
+    to = 255 if dark else 0
+    for s in [0.2 + 0.05 * i for i in range(17)]:
+        ink_rgb = tuple(round(c + (to - c) * s) for c in (r, g, b))
+        if min(contrast(ink_rgb, gr) for gr in grounds) >= 4.5:
+            break
+    ink = "#%02x%02x%02x" % ink_rgb
+    on = "#0f0f0e" if rel((r, g, b)) > 0.18 else "#ffffff"                  # the text drawn on a field of the accent
+    css.append(f":root{{--accent:{a.accent.lower()};--accent-ink:{ink};--on-accent:{on}}}")
     print("accent", a.accent.lower(), "accent text", ink)
 if a.logo:
     src = Path(a.logo); assert src.is_file(), f"no logo file at {src}"

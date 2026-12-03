@@ -146,7 +146,7 @@ redistribute a derived work.
 | eSpeak NG (the library inside `espeakng-loader`) | GPL-3.0-or-later | the eSpeak NG project; the loader package states no licence of its own |
 | ONNX Runtime | MIT | the package metadata |
 | NumPy | BSD-3-Clause and others | the package metadata |
-| Playwright | Apache-2.0 | `package.json` |
+| Takumi (`@takumi-rs/core`, the renderer) | MIT OR Apache-2.0 | the package metadata |
 | The bundled fonts (`fonts/`) | SIL Open Font License 1.1 | `OFL.txt` in each font folder (from the Fontsource packages) |
 | FFmpeg | LGPL or GPL, by build | `ffmpeg -version` (a build with `--enable-gpl` is GPL) |
 
