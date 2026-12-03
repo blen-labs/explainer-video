@@ -21,8 +21,9 @@ a file, or a log.
 ```bash
 test -n "$ELEVENLABS_API_KEY" && echo set                       # is there a key? prints no key
 python3 S/scripts/tts_elevenlabs.py --voices                     # the voices this key can use
-python3 S/scripts/tts_elevenlabs.py P/script.md P/audio --say P/build/say.json
-python3 S/scripts/tts_elevenlabs.py P/script.md P/audio --say P/build/say.json --only s08
+python3 S/scripts/tts_elevenlabs.py P/script.md P/audio --say P/build/say.json --dry-run   # the all-caps words to decide
+python3 S/scripts/tts_elevenlabs.py P/script.md P/audio --say P/build/say.json --caps-checked
+python3 S/scripts/tts_elevenlabs.py P/script.md P/audio --say P/build/say.json --caps-checked --only s08
 ```
 
 - Each scene is one request to `/v1/text-to-speech/{voice}/with-timestamps`. The answer gives the
@@ -42,6 +43,10 @@ python3 S/scripts/tts_elevenlabs.py P/script.md P/audio --say P/build/say.json -
 - `timing.json` records the engine, model, and voice of each scene. The script warns when scenes
   were recorded with different voices: record them all again with one.
 - `say.json` respellings apply, as for Kokoro. Captions keep the script's spelling.
+- All-caps words: the script lists each one the voice would get as written (BLEN, API, MP4), with
+  its scenes, in `--dry-run` too. A voice may read one as a word or spell it out, so a recording
+  stops until you decide: respell a word in `say.json` (`["\\bBLEN\\b", "Blen"]`), leave an
+  acronym, then run again with `--caps-checked`.
 - Errors: a refused key stops with a message; any other error prints ElevenLabs' answer, never the
   key.
 

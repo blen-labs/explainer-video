@@ -11,8 +11,12 @@ is never an argument, so it does not reach a command line or a log. The script t
 ElevenLabs: say so to the user before the first recording.
 
 python3 tts_elevenlabs.py <script.md> <out dir> [--voice ID] [--model eleven_v4] [--say say.json]
-                          [--seed 7] [--only s03,s07] [--lead 0.4] [--tail 0.9] [--dry-run]
+                          [--seed 7] [--only s03,s07] [--lead 0.4] [--tail 0.9] [--dry-run] [--caps-checked]
 python3 tts_elevenlabs.py --voices            the voices this key can use: id, name, description
+Before anything is sent, it lists the all-caps words that reach the voice as written (BLEN, API,
+MP4). A voice reads one as a word or spells it out, and there is no phoneme print to check which, so
+the recording stops until each is decided: a word gets a say.json respelling ("Blen"), and an
+acronym stays as it is. --caps-checked says that the words left are acronyms to spell out.
 No packages: the Python standard library only."""
 import argparse, base64, json, os, re, sys, time, urllib.error, urllib.request, wave
 from pathlib import Path
@@ -23,6 +27,7 @@ API = "https://api.elevenlabs.io"
 SR = 24000
 VOICE = "JBFqnCBsd6RMkjVDRZzb"         # George, a warm narrator from the default voices; --voices lists others
 NO_CONTEXT = {"eleven_v3"}            # models that do not take previous_text / next_text
+CAPS = re.compile(r"\b(?=[A-Z0-9]*[A-Z][A-Z0-9]*[A-Z])[A-Z0-9]{2,}\b")   # two capitals or more, digits allowed: BLEN, API, MP4
 
 
 def key():
@@ -99,6 +104,7 @@ def main():
     p.add_argument("--lead", type=float, default=0.4, help="seconds of silence before a scene's speech")
     p.add_argument("--tail", type=float, default=0.9, help="seconds of silence after it")
     p.add_argument("--dry-run", action="store_true", help="print what would be sent and its size; send nothing")
+    p.add_argument("--caps-checked", action="store_true", help="the all-caps words left in the text are acronyms to spell out")
     a = p.parse_args()
     if a.voices:
         return list_voices()
@@ -129,11 +135,22 @@ def main():
         for s, x in zip(sc["sentences"], said[sc["key"]]):
             if not x:
                 sys.exit(f"say.json leaves nothing to say for this sentence of {sc['key']}: {s!r}")
+    todo = [sc for sc in SCENES if sc["sentences"] and (not ONLY or sc["key"] in ONLY)]
+    caps = {}                          # word -> the scenes that say it
+    for sc in todo:
+        for w in dict.fromkeys(CAPS.findall(" ".join(said[sc["key"]]))):
+            caps.setdefault(w, []).append(sc["key"])
+    if caps:
+        print("all-caps words the voice gets as written; it may read each as a word or spell it out:")
+        for w, ks in caps.items():
+            print(f"  {w}  ({', '.join(ks)})")
+        print("For a word, add a say.json respelling, such as [\"\\\\bBLEN\\\\b\", \"Blen\"]. An acronym stays as it is.")
     if a.dry_run:
-        todo = [sc for sc in SCENES if sc["sentences"] and (not ONLY or sc["key"] in ONLY)]
         n = sum(len(" ".join(said[sc["key"]])) for sc in todo)
         print(f"would send {len(todo)} scenes, {n} characters, to {engine}; nothing sent")
         return
+    if caps and not a.caps_checked:
+        sys.exit("Nothing sent. Decide each word above, then run again with --caps-checked.")
     chars = 0
     for n, sc in enumerate(SCENES):
         k = sc["key"]
