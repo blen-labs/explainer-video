@@ -12,33 +12,34 @@ from look import *
 start()
 
 # ---- the desk, laid out once (world coordinates) ----
-WIN = (300, 520, 1500, 860)
-BAR = (300, 520, 600, 66)            # the window's title: a shot of the window keeps it whole
-cam = desk(first=(200, 440, 1700, 1020), w=4800)   # wide enough for the second lookup at x 3400 to 4220
+DX = 300                             # room on the desk left of the window, so the opening shot stays on it
+WIN = (300 + DX, 520, 1500, 860)
+BAR = (300 + DX, 520, 600, 66)            # the window's title: a shot of the window keeps it whole
+cam = desk(first=(200 + DX, 440, 1700, 1020), w=4800 + DX)   # wide enough for the second lookup at x 3700 to 4520
 
 # scene 1: the drawing grows into the app; we ask for an order
-lands = opening(1050, 950, "search", "1.0+0.3", WIN)
+lands = opening(1050 + DX, 950, "search", "1.0+0.3", WIN)
 window("app", *WIN, lands, title="orders")
-typed = prompt("ask", 420, 640, "Find order 1042", "1.1-0.6", button="Search", placeholder="Search orders")
-cur = Cursor(1500, 1250, "1.1-0.2")
+typed = prompt("ask", 420 + DX, 640, "Find order 1042", "1.1-0.6", button="Search", placeholder="Search orders")
+cur = Cursor(1500 + DX, 1250, "1.1-0.2")
 push(cam, "1.1", union(BOX["ask"], BAR), d=1.0, pad=30)
 x, y = SPOT["ask"]
 cur.to(plus(typed, 0.1), x + 8, y + 6, d=0.7)
 cur.click(plus(typed, 0.9), "ask")
 
 # scene 2: the first lookup, hop by hop, on a list beside the app
-end1 = checklist("first", 2400, 560, 820, [("App to API", "2.0+0.2"), ("API to service", "2.1+0.3"), ("Service to database", "2.1+2.2"),
+end1 = checklist("first", 2400 + DX, 560, 820, [("App to API", "2.0+0.2"), ("API to service", "2.1+0.3"), ("Service to database", "2.1+2.2"),
                                           ("Answer back", "2.2-0.6")], "2.0-0.2", title="First lookup")
 cut(cam, "2.0-0.3", frame("first", pad=40))
-chip(2400, 1000, "4 hops", "2.2+0.2")
-chip(2590, 1000, "about 2 s", "2.2+1.4", hot=True)
-push(cam, "2.2", union(BOX["first"], (2400, 1000, 820, 80)), d=0.9, pad=60)
+chip(2400 + DX, 1000, "4 hops", "2.2+0.2")
+chip(2590 + DX, 1000, "about 2 s", "2.2+1.4", hot=True)
+push(cam, "2.2", union(BOX["first"], (2400 + DX, 1000, 820, 80)), d=0.9, pad=60)
 
 # scene 3: the second lookup stops at the API, which kept a copy
-end2 = checklist("second", 3400, 560, 820, [("App to API", "3.0+0.2"), ("API has a copy, kept 15 min", "3.1+0.2")], "3.0-0.2", title="Second lookup")
-chip(3400, 900, "a few ms", "3.1+2.0", hot=True)
+end2 = checklist("second", 3400 + DX, 560, 820, [("App to API", "3.0+0.2"), ("API has a copy, kept 15 min", "3.1+0.2")], "3.0-0.2", title="Second lookup")
+chip(3400 + DX, 900, "a few ms", "3.1+2.0", hot=True)
 cut(cam, "3.0-0.3", frame("second", pad=40))
-push(cam, "3.2", union(BOX["first"], BOX["second"], (2400, 1000, 820, 80)), d=1.2, pad=40)
+push(cam, "3.2", union(BOX["first"], BOX["second"], (2400 + DX, 1000, 820, 80)), d=1.2, pad=40)
 cam.close()
 
 # ---- fixed on screen ----
