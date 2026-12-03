@@ -1,5 +1,5 @@
 """studio: the scene helpers. A product film: a sage desk with a fine grid that the camera moves over,
-plain surfaces on it (a window, a prompt box, a list, a page, a terminal), a cursor that does the work,
+plain surfaces on it (a window, a prompt box, a list, a terminal, a picture), a cursor that does the work,
 a camera that pushes in on each action and cuts back out, and a line drawing that opens the film and
 grows into the first window. Each helper also records its sound (a click, typing, a panel, a push)
 at its own cue; sound.py reads them from the page.
@@ -73,7 +73,8 @@ def push(cam, cue, box, d=1.1, pad=None):
 
 
 def cut(cam, cue, box, pad=None):
-    """A hard cut to `box`: the next frame is the new shot."""
+    """A hard cut to `box`: the next frame is the new shot. Put a cut under a chapter card, or between
+    shots that share nothing, so the jump reads as an edit."""
     cam.move(cue, box, d=0.02, pad=pad, ease="steps(1,end)")
 
 
@@ -187,16 +188,6 @@ def checklist(id, x, y, w, items, cue, step=0.6, title=None, tout=None, lh=64):
     return ticks[-1]
 
 
-def doc(id, x, y, w, h, title, paras, cue, tout=None, step=0.25):
-    """A page: a title and short paragraphs that come in one after another."""
-    body = [f'<div class="h">{esc(title)}</div>']
-    top = 120
-    for i, p in enumerate(paras):
-        body.append(f'<div class="p" data-raw style="top:{top}px"{timing(plus(str(cue), 0.4 + step * i), None, "fade", 0.4)}>{esc(p)}</div>')
-        top += 44 * (1 + len(p) // max(1, int((w - 88) / 15))) + 22
-    panel(id, x, y, w, h, cue, "doc", "".join(body), tout)
-
-
 def terminal(id, x, y, w, lines, cue, title="terminal", step=0.45, lh=50, tout=None, prompt_sign="$"):
     """A light terminal. lines: (kind, text, cue or None); kind "$" types out after the prompt sign,
     "ok" ticks, "" is plain output. Lines without a cue follow the one before by `step` seconds."""
@@ -264,12 +255,6 @@ class Cursor:
         sfx("click", cue)
 
 
-def dim(cue, tout=None, box=(0, 0, 4000, 2400)):
-    """Everything drawn before this goes dim; what comes after stays bright. In world coordinates."""
-    x, y, w, h = box
-    e(f'<div class="dimmer deco" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px"{timing(cue, tout, "fade", 0.35)}></div>')
-
-
 def chapter(cue, text, tout, d=0.5):
     """A plain card in the desk colour with one line: the next part of the story. Fixed on screen."""
     e(f'<div class="card"{timing(cue, tout, "fade", d)}><div class="line"{timing(plus(str(cue), 0.15), None, "rise", 0.6, ease=GLIDE)}>{esc(text)}</div></div>')
@@ -278,7 +263,7 @@ def chapter(cue, text, tout, d=0.5):
 def endcard(cue, name, line=None, ic=None):
     """The last card: the name, and where to try it. Fixed on screen."""
     mark = (f'<svg class="draw" style="left:930px;top:290px" width="60" height="60" viewBox="0 0 40 40"><path d="{ICONS[ic]}" pathLength="1" '
-            f'style="stroke:var(--accent);stroke-width:3;stroke-dasharray:1"{timing(plus(str(cue), 0.2), None, "draw", 0.8, ease=GLIDE)}/></svg>') if ic else ""
+            f'style="stroke:var(--accent-ink);stroke-width:3;stroke-dasharray:1"{timing(plus(str(cue), 0.2), None, "draw", 0.8, ease=GLIDE)}/></svg>') if ic else ""
     sub = f'<div class="sub"{timing(plus(str(cue), 0.7), None, "fade", 0.5)}>{esc(line)}</div>' if line else ""
     e(f'<div class="card"{timing(cue, None, "fade", 0.6)}>{mark}<div class="name"{timing(plus(str(cue), 0.3), None, "rise", 0.7, ease=GLIDE)}>{esc(name)}</div>{sub}</div>')
     sfx("chime", plus(str(cue), 0.3))

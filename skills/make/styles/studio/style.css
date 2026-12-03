@@ -9,12 +9,13 @@
    short shadow each, a cursor that does the work, and one cobalt for the things you press.
    theme.py's --accent replaces the cobalt; --on-accent is the text drawn on it. */
 :root{--paper:#e6eae2;--grid:#d9dfd5;--panel:#fbfcf9;--line:#cdd5ca;--rule:#e6ebe3;--ink:#17211c;--body:#46514a;--muted:#6f7a73;
-  --accent:#2b4de0;--on-accent:#ffffff;
+  --accent:#2b4de0;--accent-ink:#2b4de0;--on-accent:#ffffff;
   --sans:"IBM Plex Sans",sans-serif;--head:"Libre Franklin",sans-serif;--mono:"IBM Plex Mono",monospace}
 section{background:#e6eae2}
 .grid div{position:absolute;background:var(--grid)}
-/* surfaces: one short shadow under each, nothing else */
-.win,.prompt,.list,.doc,.term,.chip,.shot,.paperpanel{position:absolute;background:var(--panel);border:2px solid var(--line);
+/* surfaces: one short shadow under each, nothing else. Fills use --accent; text and thin strokes on
+   the light surfaces use --accent-ink, which theme.py darkens for a light brand colour */
+.win,.prompt,.list,.term,.chip,.shot,.paperpanel{position:absolute;background:var(--panel);border:2px solid var(--line);
   box-shadow:0 2px 3px rgba(23,33,28,.06),0 18px 30px -20px rgba(23,33,28,.4)}
 .win{border-radius:22px;overflow:hidden}
 .win .bar{position:absolute;left:0;right:0;top:0;height:66px;border-bottom:2px solid var(--rule)}
@@ -38,17 +39,13 @@ section{background:#e6eae2}
 .list .ring{position:absolute;left:0;top:2px;width:38px;height:38px;border-radius:19px;border:3px solid var(--line)}
 .list .done{position:absolute;left:0;top:2px;width:38px;height:38px;border-radius:19px;background:var(--accent)}
 .list .done svg{position:absolute;left:7px;top:8px}
-/* a page */
-.doc{border-radius:18px}
-.doc .h{position:absolute;left:44px;top:40px;font:600 40px/1.15 var(--head);color:var(--ink);letter-spacing:-.5px;white-space:nowrap}
-.doc .p{position:absolute;left:44px;right:44px;font:400 28px/1.45 var(--sans);color:var(--body)}
 /* a light terminal */
 .term{border-radius:18px;background:#f4f6f1}
 .term .ttl{position:absolute;left:30px;top:18px;font:500 22px var(--mono);color:var(--muted);white-space:nowrap}
 .term .ln{position:absolute;left:30px;font:400 30px/1 var(--mono);color:var(--ink);white-space:pre}
-.term .ln .p{color:var(--accent)}
+.term .ln .p{color:var(--accent-ink)}
 .term .ln.dim{color:var(--muted)}
-.term .tick{position:absolute;width:12px;height:24px;border-right:4px solid var(--accent);border-bottom:4px solid var(--accent);transform:rotate(45deg)}
+.term .tick{position:absolute;width:12px;height:24px;border-right:4px solid var(--accent-ink);border-bottom:4px solid var(--accent-ink);transform:rotate(45deg)}
 .chip{border-radius:999px;padding:12px 24px;font:500 26px var(--sans);color:var(--ink);white-space:nowrap}
 .chip.hot{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .shot{border-radius:16px;background-size:cover;background-position:center}
@@ -60,4 +57,3 @@ section{background:#e6eae2}
 .card .line{position:absolute;left:160px;right:160px;top:470px;text-align:center;font:600 72px/1.15 var(--head);color:var(--ink);letter-spacing:-1.5px}
 .card .name{position:absolute;left:160px;right:160px;top:430px;text-align:center;font:600 110px/1 var(--head);color:var(--ink);letter-spacing:-3px}
 .card .sub{position:absolute;left:160px;right:160px;top:580px;text-align:center;font:400 36px var(--sans);color:var(--body)}
-.dimmer{position:absolute;background:rgba(23,33,28,.32)}

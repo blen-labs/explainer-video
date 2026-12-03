@@ -102,10 +102,20 @@ def s_chime(rng):
 LEVEL = {"click": 0.22, "tap": 0.09, "tick": 0.10, "pop": 0.12, "push": 0.05, "chime": 0.16}
 
 
+def thin(evs, gap=0.25):
+    """Sounds of one kind closer than `gap` seconds blur into a rattle: keep the first of each run."""
+    last, out = {}, []
+    for t, name, d in evs:
+        if name not in ("type", "push") and t - last.get(name, -9) < gap:
+            continue
+        last[name] = t; out.append((t, name, d))
+    return out
+
+
 def render_fx(evs, dur, seed=7):
     rng = random.Random(seed)
     buf = [0.0] * int((dur + 2.5) * SR_FX)
-    for t, name, d in evs:
+    for t, name, d in thin(evs):
         i0 = int(t * SR_FX)
         if name == "type":
             at_ = 0.0

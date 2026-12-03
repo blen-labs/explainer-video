@@ -13,7 +13,7 @@ start()
 
 # ---- the desk, laid out once (world coordinates) ----
 WIN = (300, 520, 1500, 860)
-BAR = (300, 520, 600, 66)            # the window's title: shots of the window keep it whole
+BAR = (300, 520, 600, 66)            # the window's title: a shot of the window keeps it whole
 cam = desk(first=(200, 440, 1700, 1020))
 
 # scene 1: the drawing grows into the app; we ask for an order
@@ -33,8 +33,6 @@ cut(cam, "2.0-0.3", frame("first", pad=40))
 chip(2400, 1000, "4 hops", "2.2+0.2")
 chip(2590, 1000, "about 2 s", "2.2+1.4", hot=True)
 push(cam, "2.2", union(BOX["first"], (2400, 1000, 820, 80)), d=0.9, pad=60)
-answer(420, 920, 1300, ["Order 1042: shipped on Monday"], "2.3+0.4")
-push(cam, "2.3", union(BOX["ask"], BAR, (420, 900, 900, 50)), d=1.1, pad=40)
 
 # scene 3: the second lookup stops at the API, which kept a copy
 end2 = checklist("second", 3400, 560, 820, [("App to API", "3.0+0.2"), ("API has a copy, kept 15 min", "3.1+0.2")], "3.0-0.2", title="Second lookup")

@@ -9,7 +9,7 @@ music: on
 # studio
 
 The film is a desk the camera moves over. The material sits on it as plain surfaces: a window, a
-prompt box, a list that ticks, a document, a terminal, a picture of a screen. A cursor does the work
+prompt box, a list that ticks, a terminal, a picture of a screen. A cursor does the work
 on them: it moves, it clicks, the text types in, the answer comes in line by line. The camera pushes
 in on each action so its words fill the frame, and cuts back out to show where it fits. A line
 drawing opens the film: it draws itself, a paper panel pops in behind it, and the panel grows into
@@ -19,6 +19,7 @@ and each panel has a soft sound of its own.
 
 ## The voice
 
+- Write the script to this section once the style is chosen.
 - Open on what the thing is, in one or two sentences. Then: "Let's see it in action", or the like.
 - Then one real task from start to end, told in the present tense, first person plural: "Here
   we ask for...", "We pick...". Say each action just before the cursor does it: the cue drives it.
@@ -30,7 +31,7 @@ and each panel has a soft sound of its own.
 
 - Lay the desk out once, in world coordinates; scenes move the camera with `push()` and `cut()`.
 - Show the user's material on plain surfaces: their prompt in `prompt()`, their steps in `checklist()`,
-  their commands in `terminal()`, their pages in `doc()`. Never draw another company's app (no
+  their commands in `terminal()`, their own markup in a `window()` body, their screens in `shot()`. Never draw another company's app (no
   browser chrome, no chat-app look-alike, no logos you do not own).
 - Text is readable in every shot: `check.mjs` reports text under 16 px as TOO SMALL TO READ, and text
   that a close-up cuts as CUT BY THE FRAME. A wide shot shows the whole surface; push in to read it.
@@ -42,8 +43,9 @@ and each panel has a soft sound of its own.
 - Sounds come from the helpers, at the cues the helpers use: never place a sound by hand.
   `sound.py` reads them from the page; a new voice moves them with it.
 
-The brand colour from `theme.py --accent` replaces the cobalt everywhere; `--on-accent` is the text on
-it. Say "no music" to `sound.py --no-music`; the interface sounds stay.
+The brand colour from `theme.py --accent` replaces the cobalt everywhere: `--accent` for fills,
+`--accent-ink` (a darker shade) for text and thin lines on the light surfaces, and `--on-accent` for
+the text on a fill. Say "no music" to `sound.py --no-music`; the interface sounds stay.
 
 ## Helpers (look.py)
 
@@ -56,12 +58,10 @@ it. Say "no music" to `sound.py --no-music`; the interface sounds stay.
 | `answer(x, y, w, lines, cue, step=0.35)` | lines that come in one after another, as an answer does |
 | `checklist(id, x, y, w, items, cue, step=0.6)` | a list whose items tick one after another; items are (text, cue or None) |
 | `terminal(x, y, w, lines, cue)` | a light terminal: commands type out, results tick |
-| `doc(id, x, y, w, h, title, paras, cue)` | a page of text |
 | `shot(x, y, w, h, src, cue)` | a picture of a screen |
 | `chip(x, y, text, cue, hot=False, size=None)` | a small tag; `size` for a tag in a wide shot |
 | `cur = Cursor(x, y, cue)`; `cur.to(cue, x, y)`; `cur.click(cue)` | the cursor: it glides, it clicks (with a sound) |
-| `push(cam, cue, box, d=1.1)`, `cut(cam, cue, box)` | camera: an eased push in or out (with a soft sound), or a hard cut |
-| `dim(cue, tout)` | the desk goes dim behind what comes next |
+| `push(cam, cue, box, d=1.1)`, `cut(cam, cue, box)` | camera: an eased push in or out (with a soft sound), or a hard cut (under a chapter card) |
 | `chapter(cue, text, tout)` | a plain card with one line: the next part of the story |
 | `endcard(cue, name, line)` | the last card: the name, and where to try it |
 | `logo()` | the logo that `theme.py --logo` copied in, top right |

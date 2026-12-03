@@ -61,7 +61,8 @@ rendering) come after the checks that would make you redo them.
    Otherwise choose the two styles that fit the material (the table below), show the user their
    preview images (`style.py list` prints the paths), and ask. If no one is there to answer, take
    the best fit and say why in your report. Then
-   `style.py apply`, and `theme.py` if the user has a colour or a logo.
+   `style.py apply`, and `theme.py` if the user has a colour or a logo. If the style's `style.md`
+   has a section on the voice, revise the script to it now.
 4. **Picture with provisional timing.** `prov_timing.py`, `combine.py`, your generator, then
    `check.mjs`, `slopcheck.py`, and stills. Look at the stills. Fix the layout now, while a change
    costs seconds.
