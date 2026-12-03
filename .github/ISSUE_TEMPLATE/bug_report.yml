@@ -1,0 +1,36 @@
+name: Bug report
+description: Something in the plugin does not work as the docs say.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you asked for, what you got, and what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The command or request, the style, and a small script if the problem needs one. Remove anything private.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Plugin version
+      description: From `claude plugin details explainer-video@blencorp`, or the commit if you run from a checkout.
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System
+      description: The operating system, and the versions of Claude Code, Node, Python and FFmpeg.
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: The error or the checker's report (check.mjs, slopcheck.py, capcheck.py). It is formatted as code.
+      render: text

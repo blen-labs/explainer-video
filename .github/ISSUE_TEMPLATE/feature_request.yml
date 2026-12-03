@@ -1,0 +1,16 @@
+name: Feature request
+description: A change to a style, a check, or how the skill works.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What you tried to make, and where the plugin got in the way.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help
+      description: The change you have in mind. A frame or a short clip of the look you want helps more than words.

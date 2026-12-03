@@ -1,0 +1,17 @@
+# Weekly pull requests to update the pinned GitHub Actions and the renderer. Each one is reviewed
+# like any change: the renderer draws every frame, and its lockfile pins it by SHA-512.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
+  - package-ecosystem: npm
+    directory: /skills/make/scripts/renderer
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: fix
+      include: scope
