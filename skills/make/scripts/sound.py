@@ -1,5 +1,5 @@
 """The film's own sound, made here from numbers (no samples, no download): interface sounds at the cues
-the page's helpers recorded, and, for a style with `music: on` in its style.md, a quiet music bed that
+the page's helpers recorded, and, for a style with `music: bright`, `calm` or `pulse` in its style.md, a quiet music bed that
 runs from the first frame to the last. mux.sh mixes both under the voice and lowers the music while
 the voice speaks.
 
@@ -99,14 +99,59 @@ def s_chime(rng):
     return out
 
 
-LEVEL = {"click": 0.22, "tap": 0.09, "tick": 0.10, "pop": 0.12, "push": 0.05, "chime": 0.16}
+def s_page(rng):
+    """A sheet slides onto a desk: a soft brush of noise, then a low touch as it lands."""
+    n = int(0.45 * SR_FX)
+    raw = lowpass(lowpass([rng.uniform(-1, 1) for _ in range(n)], 3200, SR_FX), 4200, SR_FX)
+    hp = [raw[0]] + [raw[i] - 0.92 * raw[i - 1] for i in range(1, n)]
+    out = []
+    for i, v in enumerate(hp):
+        t = i / SR_FX
+        out.append(2.4 * v * min(1, t / 0.06) * math.exp(-max(0, t - 0.06) / 0.12) + 0.5 * math.exp(-max(0, t - 0.3) / 0.03) * (t > 0.3) * math.sin(2 * math.pi * 110 * t))
+    return out
+
+
+def s_mark(rng, d):
+    """A felt highlighter along a line: a soft, grainy stroke for d seconds."""
+    n = int(max(0.2, d) * SR_FX)
+    low = lowpass(lowpass([rng.uniform(-1, 1) for _ in range(n)], 2400, SR_FX), 2400, SR_FX)
+    f = rng.uniform(9, 14)
+    return [3.0 * v * math.sin(math.pi * i / n) ** 0.6 * (0.75 + 0.25 * math.sin(2 * math.pi * f * i / SR_FX)) for i, v in enumerate(low)]
+
+
+def s_pen(rng, d):
+    """A pen on paper: short scratches of bright noise for d seconds."""
+    n = int(max(0.15, d) * SR_FX)
+    raw = [rng.uniform(-1, 1) for _ in range(n)]
+    hp = [raw[0]] + [raw[i] - 0.6 * raw[i - 1] for i in range(1, n)]
+    band = lowpass(hp, 6000, SR_FX)
+    grain, g, out = int(0.03 * SR_FX), 1.0, []
+    for i, v in enumerate(band):
+        if i % grain == 0:
+            g = rng.uniform(0.35, 1.0)
+        out.append(1.6 * v * g * math.sin(math.pi * i / n) ** 0.5)
+    return out
+
+
+def s_send(rng, d):
+    """A request leaves along a wire: a short swish of noise that rises in pitch, for about d seconds."""
+    n = int(min(0.6, max(0.2, d * 0.7)) * SR_FX); y = 0.0; out = []
+    for i in range(n):
+        k = i / n
+        a = 1 - math.exp(-2 * math.pi * (500 + 3500 * k * k) / SR_FX)
+        y += a * (rng.uniform(-1, 1) - y)
+        out.append(2.2 * y * math.sin(math.pi * k) ** 1.5)
+    return out
+
+
+LEVEL = {"send": 0.05, "click": 0.22, "tap": 0.09, "tick": 0.10, "pop": 0.12, "push": 0.05, "chime": 0.16, "page": 0.10, "mark": 0.05, "pen": 0.05}
 
 
 def thin(evs, gap=0.25):
     """Sounds of one kind closer than `gap` seconds blur into a rattle: keep the first of each run."""
     last, out = {}, []
     for t, name, d in evs:
-        if name not in ("type", "push") and t - last.get(name, -9) < gap:
+        if name not in ("type", "push", "mark", "pen", "send") and t - last.get(name, -9) < gap:
             continue
         last[name] = t; out.append((t, name, d))
     return out
@@ -122,22 +167,28 @@ def render_fx(evs, dur, seed=7):
             while at_ < d:
                 add(buf, i0 + int(at_ * SR_FX), s_tap(rng), LEVEL["tap"] * rng.uniform(0.6, 1.0))
                 at_ += rng.uniform(0.055, 0.1)
-        elif name == "push":
-            add(buf, i0, s_push(rng, d), LEVEL["push"])
-        elif name in ("click", "tick", "pop", "chime"):
-            add(buf, i0, {"click": s_click, "tick": s_tick, "pop": s_pop, "chime": s_chime}[name](rng), LEVEL[name])
+        elif name in ("push", "mark", "pen", "send"):
+            add(buf, i0, {"push": s_push, "mark": s_mark, "pen": s_pen, "send": s_send}[name](rng, d), LEVEL[name])
+        elif name in ("click", "tick", "pop", "chime", "page"):
+            add(buf, i0, {"click": s_click, "tick": s_tick, "pop": s_pop, "chime": s_chime, "page": s_page}[name](rng), LEVEL[name])
         else:
             print("unknown sound:", name, file=sys.stderr)
     return buf[:int(dur * SR_FX)]
 
 
-# ---- the music bed (24 kHz): four chords, a soft pad, a low bass, an electric piano on eighths ----
+# ---- the music bed (24 kHz): four chords, a soft pad, a low bass, and a keyboard part. A style's
+# style.md picks the mood: bright (a product film), calm (documents), pulse (systems) ----
 def hz(m):
     return 440.0 * 2 ** ((m - 69) / 12)
 
 
-CHORDS = [[53, 57, 60, 64], [57, 60, 64, 67], [50, 53, 57, 60, 64], [46, 50, 53, 57]]   # Fmaj7, Am7, Dm9, Bbmaj7
-BPM = 84
+MOODS = {
+    # chords (MIDI notes), beats a minute, piano notes (chance on the beat, off the beat), bass on (beats)
+    "bright": ([[53, 57, 60, 64], [57, 60, 64, 67], [50, 53, 57, 60, 64], [46, 50, 53, 57]], 84, (0.5, 0.3), (0, 4)),    # Fmaj7 Am7 Dm9 Bbmaj7
+    "calm": ([[48, 52, 55, 59], [45, 48, 52, 55], [41, 45, 48, 52], [43, 47, 50, 53]], 70, (0.28, 0.0), (0,)),          # Cmaj7 Am7 Fmaj7 G7
+    "pulse": ([[50, 53, 57, 60], [46, 50, 53, 57], [43, 46, 50, 53], [45, 48, 52, 55]], 96, (0.35, 0.2), (0, 1, 2, 3, 4, 5, 6, 7)),  # Dm7 Bbmaj7 Gm7 Am7
+}
+MOODS["on"] = MOODS["bright"]
 
 
 def pad_tone(notes, secs):
@@ -166,8 +217,9 @@ def bass_tone(m, secs):
             for i in range(n)]
 
 
-def render_music(dur, seed=11):
+def render_music(dur, mood="bright", seed=11):
     rng = random.Random(seed)
+    CHORDS, BPM, (p_on, p_off), bass_beats = MOODS[mood]
     beat = 60 / BPM; span = 8 * beat                              # one chord for two bars
     n = int((dur + span) * SR_MU)
     buf = [0.0] * n
@@ -178,15 +230,16 @@ def render_music(dur, seed=11):
         ci = k % len(CHORDS); c = CHORDS[ci]; t0 = k * span
         add(buf, int(t0 * SR_MU), pads[ci], 0.10)
         if t0 > 0:                                                # bass from the second chord on
-            for b in (0, 4):
+            blen = min(4, 8 / len(bass_beats)) * beat * (0.6 if len(bass_beats) > 2 else 1)
+            for b in bass_beats:
                 bt = t0 + b * beat
                 if bt < dur - 2:
-                    basses.setdefault(c[0], bass_tone(c[0] - 12, 4 * beat))
-                    add(buf, int(bt * SR_MU), basses[c[0]], 0.16)
+                    basses.setdefault((c[0], blen), bass_tone(c[0] - 12, blen))
+                    add(buf, int(bt * SR_MU), basses[(c[0], blen)], 0.16 if len(bass_beats) <= 2 else 0.11)
         if t0 >= span and t0 < dur - span:                         # the piano from the second chord to the last
             tones = sorted(c[1:] + [c[0] + 12, c[1] + 12])
             for s in range(16):
-                if rng.random() < (0.5 if s % 2 == 0 else 0.3):
+                if rng.random() < (p_on if s % 2 == 0 else p_off):
                     m = tones[(s * 3 + k) % len(tones)] + 12
                     eps.setdefault(m, ep_tone(m))
                     jit = rng.uniform(-0.008, 0.008)
@@ -215,7 +268,8 @@ def main():
         sys.exit(__doc__)
     P = Path(a[0])
     name = json.loads((P / "style.json").read_text())["style"] if (P / "style.json").exists() else None
-    music = name is not None and styles.meta(name).get("music", "off") == "on" and "--no-music" not in a
+    mood = styles.meta(name).get("music", "off") if name else "off"
+    music = mood in MOODS and "--no-music" not in a
     at, dur = clock(P / "all.json")
     evs = events((P / "scenes" / "page.html").read_text(), at)
     out = P / "sound"
@@ -230,8 +284,8 @@ def main():
         print("sounds:", ", ".join(f"{n} {c}" for n, c in sorted(counts.items())))
         print("first:", ", ".join(f"{t:.2f} {n}" for t, n, _ in evs[:8]))
     if music:
-        write(out / "music.wav", render_music(dur), SR_MU, peak=0.5)
-        print(f"music: {dur:.1f} s")
+        write(out / "music.wav", render_music(dur, mood), SR_MU, peak=0.5)
+        print(f"music: {mood}, {dur:.1f} s")
     if not evs and not music:
         print("no sound for this film: mux.sh joins the voice alone")
 
