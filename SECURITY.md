@@ -14,6 +14,9 @@ public issue for a vulnerability.
   `check.js` block every request that is not a local file, WebSockets included, and report it.
   They stop with an error on a Playwright older than 1.48, which cannot block WebSockets.
 - It downloads nothing by itself. The skill tells the agent to ask before each download.
+- With `ELEVENLABS_API_KEY` set, `tts_elevenlabs.py` sends the narration text (and nothing else) to
+  `api.elevenlabs.io` over HTTPS, after the agent asks you. It reads the key from the environment
+  only: never from an argument or a file, and it never prints it. Without the key, nothing is sent.
 
 ## Pins
 

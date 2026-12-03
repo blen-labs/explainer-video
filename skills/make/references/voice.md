@@ -1,6 +1,47 @@
 # The voice
 
-The voice is Kokoro, run locally with `kokoro-onnx`. Nothing is sent to a service.
+Two engines write the same files (`audio/sNN.wav`, `audio/timing.json`), so the rest of the chain
+does not change:
+
+| | ElevenLabs (`tts_elevenlabs.py`) | Kokoro (`tts.py`) |
+| --- | --- | --- |
+| When | `ELEVENLABS_API_KEY` is set and the user agrees that the text goes to ElevenLabs | no key, or the user wants nothing sent out |
+| Sound | one request per scene: the voice carries its intonation across sentences | up to three sentences per call, pauses found by silence |
+| Setup | the key, nothing to install | a Python environment and a 326 MB model |
+| Pronunciation check | none: ask the user to listen at names and numbers | `phonemes.py` |
+| Cost | the user's ElevenLabs plan, about 1,200 characters for a 75-second video | none |
+
+## ElevenLabs
+
+The key comes from the `ELEVENLABS_API_KEY` environment variable only, as ElevenLabs' own tools
+read it. The user adds `export ELEVENLABS_API_KEY=...` to their shell profile (for example
+`~/.zshrc`) and restarts Claude Code. Never ask for the key in chat, and never put it in a command,
+a file, or a log.
+
+```bash
+test -n "$ELEVENLABS_API_KEY" && echo set                       # is there a key? prints no key
+python3 S/scripts/tts_elevenlabs.py --voices                     # the voices this key can use
+python3 S/scripts/tts_elevenlabs.py P/script.md P/audio --say P/build/say.json
+python3 S/scripts/tts_elevenlabs.py P/script.md P/audio --say P/build/say.json --only s08
+```
+
+- Each scene is one request to `/v1/text-to-speech/{voice}/with-timestamps`. The answer gives the
+  time of every character, so each sentence's start and end are exact. The text of the narrated
+  scenes before and after goes with the request (`previous_text`, `next_text`), so scenes join
+  smoothly; a model that does not take it (`eleven_v3`) is recorded scene by scene.
+- `--model` defaults to `eleven_v4`, which ElevenLabs recommends for video narration;
+  `eleven_multilingual_v2` is steadier for long text. `--voice` takes a voice id from `--voices`;
+  the default is Rachel, a calm American narrator. `--seed` (default 7) makes a second recording
+  close to the first.
+- `timing.json` records the engine, model, and voice of each scene. The script warns when scenes
+  were recorded with different voices: record them all again with one.
+- `say.json` respellings apply, as for Kokoro. Captions keep the script's spelling.
+- Errors: a refused key stops with a message; any other error prints ElevenLabs' answer, never the
+  key.
+
+## Kokoro
+
+Kokoro runs locally with `kokoro-onnx`. Nothing is sent to a service.
 
 ## Environment
 

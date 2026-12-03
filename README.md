@@ -2,9 +2,10 @@
 
 A Claude Code skill that makes a narrated explainer video with motion graphics. You give Claude the
 material; it writes a script, builds an HTML page whose animations follow the narration sentence by
-sentence, records a local text-to-speech voice (Kokoro), and renders an MP4 with captions.
-The voice and the render run on your machine, with no API keys and no upload. Claude reads your
-material and writes the script, so the material goes to Claude as in any other session.
+sentence, records the narration, and renders an MP4 with captions. The render runs on your
+machine. The voice is ElevenLabs when you have a key, or a local voice (Kokoro) with no key and no
+upload. Claude reads your material and writes the script, so the material goes to Claude as in any
+other session.
 
 The skill is in [`skills/make`](skills/make). This repository is a Claude Code
 plugin; you install it from the BLEN marketplace.
@@ -66,9 +67,13 @@ To make your own style, a brand or a team look, see [`references/styles.md`](ski
 
 - `python3`, `node`, and `ffmpeg`
 - Playwright 1.48 or later, with Chromium
-- For the voice: a Python environment with the packages pinned in
-  [`requirements-tts.lock`](skills/make/scripts/requirements-tts.lock) (versions and hashes), and the Kokoro
-  model (about 326 MB, fetched at a pinned revision with a checksum, only after you say yes)
+- For the voice, one of:
+  - **ElevenLabs** (the most natural sound): an API key in your shell profile, nothing to install.
+    Add `export ELEVENLABS_API_KEY="..."` to `~/.zshrc` (or your shell's profile) and restart
+    Claude Code. The narration text goes to ElevenLabs; Claude asks before the first recording.
+  - **Kokoro** (local, nothing sent out): a Python environment with the packages pinned in
+    [`requirements-tts.lock`](skills/make/scripts/requirements-tts.lock) (versions and hashes), and the
+    Kokoro model (about 326 MB, fetched at a pinned revision with a checksum, only after you say yes)
 
 Tested on macOS (Apple silicon) and Linux (x86_64), with Python 3.14, Node 22, and FFmpeg 6.
 
