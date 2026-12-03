@@ -133,14 +133,25 @@ def s_pen(rng, d):
     return out
 
 
-LEVEL = {"click": 0.22, "tap": 0.09, "tick": 0.10, "pop": 0.12, "push": 0.05, "chime": 0.16, "page": 0.10, "mark": 0.05, "pen": 0.05}
+def s_send(rng, d):
+    """A request leaves along a wire: a short swish of noise that rises in pitch, for about d seconds."""
+    n = int(min(0.6, max(0.2, d * 0.7)) * SR_FX); y = 0.0; out = []
+    for i in range(n):
+        k = i / n
+        a = 1 - math.exp(-2 * math.pi * (500 + 3500 * k * k) / SR_FX)
+        y += a * (rng.uniform(-1, 1) - y)
+        out.append(2.2 * y * math.sin(math.pi * k) ** 1.5)
+    return out
+
+
+LEVEL = {"send": 0.05, "click": 0.22, "tap": 0.09, "tick": 0.10, "pop": 0.12, "push": 0.05, "chime": 0.16, "page": 0.10, "mark": 0.05, "pen": 0.05}
 
 
 def thin(evs, gap=0.25):
     """Sounds of one kind closer than `gap` seconds blur into a rattle: keep the first of each run."""
     last, out = {}, []
     for t, name, d in evs:
-        if name not in ("type", "push", "mark", "pen") and t - last.get(name, -9) < gap:
+        if name not in ("type", "push", "mark", "pen", "send") and t - last.get(name, -9) < gap:
             continue
         last[name] = t; out.append((t, name, d))
     return out
@@ -156,8 +167,8 @@ def render_fx(evs, dur, seed=7):
             while at_ < d:
                 add(buf, i0 + int(at_ * SR_FX), s_tap(rng), LEVEL["tap"] * rng.uniform(0.6, 1.0))
                 at_ += rng.uniform(0.055, 0.1)
-        elif name in ("push", "mark", "pen"):
-            add(buf, i0, {"push": s_push, "mark": s_mark, "pen": s_pen}[name](rng, d), LEVEL[name])
+        elif name in ("push", "mark", "pen", "send"):
+            add(buf, i0, {"push": s_push, "mark": s_mark, "pen": s_pen, "send": s_send}[name](rng, d), LEVEL[name])
         elif name in ("click", "tick", "pop", "chime", "page"):
             add(buf, i0, {"click": s_click, "tick": s_tick, "pop": s_pop, "chime": s_chime, "page": s_page}[name](rng), LEVEL[name])
         else:
