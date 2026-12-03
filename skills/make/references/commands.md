@@ -12,7 +12,7 @@ npm ci --ignore-scripts --no-audit --no-fund --prefix $R
 
 # one time for a project
 python3 S/scripts/style.py list                              # the styles, what each is for, and their previews
-python3 S/scripts/style.py apply launch P                    # page runtime, look, fonts, build/gen.py to edit
+python3 S/scripts/style.py apply studio P                    # page runtime, look, fonts, build/gen.py to edit
 mkdir -p P/audio && echo '[]' > P/build/say.json
 python3 S/scripts/theme.py P/scenes --accent '#1f5fd0' --logo path/to/logo.png   # optional: brand colour and logo
 
@@ -38,7 +38,7 @@ node S/scripts/check.mjs P/scenes/page.html P/all.json "$(python3 S/scripts/time
 python3 S/scripts/slopcheck.py P/script.md P/scenes/page.html
 node S/scripts/render.mjs P/scenes/page.html P/all.json P/video video
 python3 S/scripts/srt.py P/audio/timing.json P/captions.srt
-python3 S/scripts/sound.py P                                         # studio: music bed and interface sounds into P/sound/ (--no-music: sounds only)
+python3 S/scripts/sound.py P                                         # the style's music bed and sounds into P/sound/ (--no-music: sounds only)
 bash S/scripts/mux.sh P/video/video.mp4 P/audio P/captions.srt P/My-video P/sound    # also chapters and My-video-poster.png
 
 # checks on the final file
@@ -54,14 +54,14 @@ python3 S/scripts/frames.py P/all.json P/My-video.mp4 P/frames       # then look
 - While something moves fast, `render.mjs` takes several pictures across half a frame and blends
   them (motion blur), about one for every 3 px of travel. `MOTION_BLUR=0` turns it off;
   `MOTION_BLUR=8` caps it lower to render faster.
-- On an Apple M-series laptop (14 cores) a 103-second launch video rendered in 48 seconds, with
+- On an Apple M-series laptop (14 cores) a 103-second video rendered in 48 seconds, with
   3.3 GB of memory at the peak; run long renders in the background.
 - The example: `S/example/script.md` and `S/example/say.json` in place of the project files; every
   style's example generator renders it.
 - `sound.py` makes the sound from numbers on this machine, with a fixed seed: interface sounds at
   the cues the style's helpers wrote into the page (`data-sfx`), and a music bed when the style's
-  `style.md` says `music: on`. A style without either gets no `sound/` files, and `mux.sh` joins
-  the voice alone. `mux.sh` sets the bed about 13 LU under the voice and lowers it about 6 dB more
+  `style.md` names a mood (`music: bright`, `calm` or `pulse`). A style without either gets no
+  `sound/` files, and `mux.sh` joins the voice alone. `mux.sh` sets the bed about 13 LU under the voice and lowers it about 6 dB more
   while the voice speaks.
 - `bash S/scripts/selftest.sh` builds every style's example without a voice and runs `check.mjs`
   and `slopcheck.py` on it; run it after changing a style. `--previews` also writes the previews.

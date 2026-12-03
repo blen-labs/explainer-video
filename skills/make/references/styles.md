@@ -73,7 +73,7 @@ frame. Place elements in world coordinates between `cam.open()` and `cam.close()
 
 ```python
 cam.move("2.1+0.4", (1200, 300, 1400, 700), d=1.6)     # at that cue, frame this box of the world
-cam.move("2.2+0.2", union(box_a, box_b))              # boxes joined; blueprint's frame("api", "db") gives them by name
+cam.move("2.2+0.2", union(box_a, box_b))              # boxes joined
 ```
 
 A shot is a box `(x, y, w, h)`; the camera fits it into the frame, inside the safe area, with a
@@ -113,7 +113,7 @@ sentence is the most common defect, and no automatic check finds it.
 Copy the style closest to what you want to `styles/<name>/` and change:
 
 1. `style.md`: the frontmatter (`name`, `description`, `best_for`, `fonts` as folder names in
-   `fonts/`, and `music: on` for a music bed), the rules, and the table of helpers.
+   `fonts/`, and `music: bright`, `calm` or `pulse` for a music bed), the rules, and the table of helpers.
 2. `style.css`: `@font-face` for local font files only (the page is offline), the colour variables
    (`--paper`, `--ink`, `--accent`, `--accent-ink`, `--rule`; `theme.py` reads `--paper` and `--panel` to pick an `--accent-ink` that reads on them), and the classes the helpers use.
 3. `look.py`: the scene helpers. Write markup with `e()` and time it with `timing()`.
