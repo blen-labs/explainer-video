@@ -1,7 +1,7 @@
 ---
 name: make
 description: Make a narrated explainer or walkthrough video with motion graphics from a script - an HTML page animated in step with a text-to-speech voice, rendered to MP4 with captions. Use this skill whenever the user asks for an explainer video, a narrated walkthrough, a video summary of a change, a design, a release, an incident or a result, "a video I can share with the team", motion graphics with narration, or wants an existing explainer video corrected, re-recorded, extended, or its voice improved - even if they only say "make a video about this".
-argument-hint: "[launch|blueprint|newsroom|code|slides] [what to explain]"
+argument-hint: "[studio|launch|blueprint|newsroom|code|slides] [what to explain]"
 ---
 
 # Explainer video
@@ -15,7 +15,7 @@ and `references/` the detail you read when you reach that step. Start with
 `references/commands.md`: it has every command in order.
 
 The user's request as typed after the command: $ARGUMENTS
-If its first word names a style (`launch`, `blueprint`, `newsroom`, `code`, `slides`), use that style and
+If its first word names a style (`studio`, `launch`, `blueprint`, `newsroom`, `code`, `slides`), use that style and
 treat the rest as the request. Otherwise all of it is the request, and you choose the style in step 3.
 
 **When the request is thin, ask once, up front.** If the user typed only the command, or a line
@@ -69,10 +69,12 @@ rendering) come after the checks that would make you redo them.
 6. **Voice.** Ask before any download. Record with `tts.py`, then read `pacing.py`.
 7. **Final page.** `combine.py` on the real timing, the generator again with the cue table,
    `check.mjs`, `slopcheck.py`.
-8. **Render and join.** `render.mjs` in video mode, `srt.py`, `mux.sh`.
+8. **Render and join.** `render.mjs` in video mode, `srt.py`, `sound.py` (the style's music bed and
+   interface sounds, if it has them), `mux.sh` with the `sound/` folder.
 9. **Check the final file.** `frames.py` and look at every sheet; `capcheck.py` on the captions
    taken back out of the MP4; duration and sound level from `mux.sh`.
-10. **Report.** What you checked, what you could not check (the sound), and where to listen.
+10. **Report.** What you checked, what you could not check (the sound: the voice, and the music bed
+   and interface sounds when the style has them), and where to listen.
 
 If the project is new to you, run the style's example (`style.py apply <style> <folder>` writes it
 as `build/gen.py`) on `${CLAUDE_SKILL_DIR}/example/script.md` through steps 4 and 7 first: it takes
@@ -87,6 +89,7 @@ its scene helpers (`look.py`), an example generator, and a preview. Read the cho
 
 | Style | What it is | Choose it for |
 | --- | --- | --- |
+| `studio` | a product film: plain surfaces on a calm desk (a window, a prompt box, a list that ticks, a terminal), a cursor that does the work, a camera that pushes in on each action, a quiet music bed and interface sounds | product updates, features, a workflow or tool shown step by step |
 | `launch` | a keynote title sequence like a Swiss poster: warm black, very large type out of a mask, one signal colour as solid fields, flat panels, square wires, hard cuts, a camera | launches, features, tools and workflows, anything that should feel like a keynote |
 | `blueprint` | one large technical drawing; the camera flies between its parts, wires draw themselves, data travels along them | architecture, integrations, data flows, incidents |
 | `newsroom` | a data-desk graphic: serif headlines, charts from the numbers, documents with highlighter marks, counting figures | results, policy, audits, anything whose evidence is a number or a document |

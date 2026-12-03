@@ -1,16 +1,29 @@
 #!/usr/bin/env bash
 # Joins the silent picture, the narration, and the captions into the final files.
-#   mux.sh <video.mp4> <audio dir with s01.wav ...> <captions.srt> <out base name, no extension>
+#   mux.sh <video.mp4> <audio dir with s01.wav ...> <captions.srt> <out base name, no extension> [sound dir]
 # Writes <out>.mp4 (1080p, soft captions, one chapter for each scene), <out>-small.mp4 (720p),
 # <out>.srt, and <out>-poster.png (the title frame), then prints the duration, the chapters, the
 # sound level, and the caption stream it extracted back from the file (<out>.from-mp4.srt).
-# Chapters and the poster time come from <audio dir>/timing.json.
+# Chapters and the poster time come from <audio dir>/timing.json. With a sound dir (sound.py), its
+# music.wav goes under the voice, lower while the voice speaks, and its sfx.wav is added as it is.
 set -eu
-VIDEO="$1"; AUDIO="$2"; SRT="$3"; OUT="$4"
+VIDEO="$1"; AUDIO="$2"; SRT="$3"; OUT="$4"; SOUND="${5:-}"
 TMP="$(mktemp -d)"
 for f in "$AUDIO"/s[0-9][0-9].wav; do echo "file '$(cd "$(dirname "$f")" && pwd)/$(basename "$f")'"; done > "$TMP/wavs.txt"
 ffmpeg -loglevel error -y -f concat -safe 0 -i "$TMP/wavs.txt" -c copy "$TMP/narration.wav"
 ffmpeg -loglevel error -y -i "$TMP/narration.wav" -af loudnorm=I=-16:TP=-1.5:LRA=11 -ar 48000 "$TMP/narration-norm.wav"
+if [ -n "$SOUND" ] && { [ -f "$SOUND/music.wav" ] || [ -f "$SOUND/sfx.wav" ]; }; then
+  IN=(-i "$TMP/narration-norm.wav"); F="[0:a]aresample=48000,aformat=channel_layouts=mono,asplit=2[v][key];"; MIX="[v]"; N=1
+  if [ -f "$SOUND/music.wav" ]; then
+    # the bed sits about 13 LU under the voice, and goes down about 6 dB more while the voice speaks
+    # (loudnorm works at 192 kHz: back to 48 kHz before the voice keys it)
+    IN+=(-i "$SOUND/music.wav"); F+="[$N:a]loudnorm=I=-29:TP=-8:LRA=7,aresample=48000,aformat=channel_layouts=mono[m0];[m0][key]sidechaincompress=threshold=0.06:ratio=2.5:attack=80:release=700[m];"; MIX+="[m]"; N=$((N + 1))
+  else F+="[key]anullsink;"; fi
+  if [ -f "$SOUND/sfx.wav" ]; then IN+=(-i "$SOUND/sfx.wav"); F+="[$N:a]aresample=48000,aformat=channel_layouts=mono[s];"; MIX+="[s]"; N=$((N + 1)); fi
+  ffmpeg -loglevel error -y "${IN[@]}" -filter_complex "${F}${MIX}amix=inputs=$N:normalize=0:duration=first,alimiter=limit=0.84:level=false[out]" \
+    -map "[out]" -ar 48000 "$TMP/mixed.wav"
+  mv "$TMP/mixed.wav" "$TMP/narration-norm.wav"
+fi
 CH=(); POSTER_AT=2
 if [ -f "$AUDIO/timing.json" ]; then
   python3 - "$AUDIO/timing.json" "$TMP/meta.txt" > "$TMP/poster_at.txt" <<'PY2'

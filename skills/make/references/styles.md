@@ -113,11 +113,15 @@ sentence is the most common defect, and no automatic check finds it.
 Copy the style closest to what you want to `styles/<name>/` and change:
 
 1. `style.md`: the frontmatter (`name`, `description`, `best_for`, `fonts` as folder names in
-   `fonts/`), the rules, and the table of helpers.
+   `fonts/`, and `music: on` for a music bed), the rules, and the table of helpers.
 2. `style.css`: `@font-face` for local font files only (the page is offline), the colour variables
    (`--paper`, `--ink`, `--accent`, `--accent-ink`, `--rule`), and the classes the helpers use.
 3. `look.py`: the scene helpers. Write markup with `e()` and time it with `timing()`.
 4. `example/gen.py`: the shared `example/script.md` in this style.
+
+For interface sounds, have a helper write `<div class="sfx deco abs" data-sfx="click" data-in="<cue>"
+ data-a="still"></div>` at the cue of what it shows (studio's `sfx()` does): click, type (with
+`data-d`), tick, pop, push (with `data-d`), chime. `sound.py` reads them, so a new voice moves them.
 
 Give layers that are decoration (marks, grain, a packet, a slate) the class `deco`: `check.mjs`
 does not check them. Text in a layer blurred by 6 px or more (a rack focus) is not checked either.
