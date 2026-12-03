@@ -64,11 +64,16 @@ and 6 first: it takes under a minute and shows every file the chain makes.
 The narration, as plain sentences. Captions are these sentences, word for word.
 ```
 
-- A scene is `## N. Title`, numbered from 1 with no gaps. The `**On screen:**` line and lines that
-  start with `---` are not spoken; everything else under the heading is.
-- The narration is split into sentences at `. ` `? ` `! ` followed by a capital letter or a quote
-  mark. So **start every sentence with a capital letter, never a digit**, and keep abbreviations
-  with a period out ("for example", not "e.g."). A wrong split shifts every cue after it.
+- A scene is `## N. Title`, numbered from 1 with no gaps (the scripts stop on a gap). The
+  `**On screen:**` line and lines that start with `---` are not spoken; everything else under the
+  heading is.
+- A scene with no narration (a logo, a title card) is silence: 3 seconds, or the length you give
+  it with a line `**Hold:** 4`. Its cues are `N`, `N+1.5`, and `Ne`; it has no sentences.
+- The narration is split into sentences at `.` `?` `!` (also followed by a closing quote), then a
+  space, then a capital letter or an opening quote. So **start every sentence with a capital
+  letter, never a digit**, and keep abbreviations with a period out ("for example", not "e.g.").
+  A wrong split shifts every cue after it. `scripts/narration.py` holds the one parser that every
+  script uses.
 - One sentence is one caption and one cue. Keep a sentence under about 25 words.
 - Write for the ear: contractions ("it's", "doesn't"), connectors ("So", "And", "But"), short
   sentences beside longer ones. A script that reads like a specification sounds like a machine,
@@ -106,7 +111,8 @@ Read `references/voice.md` before the first recording in a project. The rules in
 - **Ask before each download** and state the file, the source, and the size: the model (326 MB)
   and voice file, the Python packages, Playwright's browser. Ask once whether to keep the model
   until the video is accepted; a video usually needs a second recording.
-- **Print phonemes before recording** (`phonemes.py`), for every name, acronym, and number. Respell
+- **Print phonemes before recording** (`phonemes.py`), for every name, acronym, number, unit,
+  and symbol, and read the sentences it prints as the voice will get them. Respell
   only where the print shows a wrong reading, and only in `build/say.json`, which changes the text
   sent to the voice and nothing else. The script and captions keep the correct spelling. A
   respelling can make things worse (a single letter "A" reads as the article), so print again
@@ -155,7 +161,8 @@ Read `references/voice.md` before the first recording in a project. The rules in
 ## When the user asks for a change
 
 - Wording or a number in one scene: edit `script.md`, read the cue table, record that scene with
-  `--only`, then steps 6 to 8.
+  `--only`, then steps 6 to 8. `tts.py` names any scene whose recording no longer matches the
+  script, and it deletes the recording of a scene that is no longer in the script.
 - Picture only: edit the generator, then steps 6 to 8 (no recording, no download).
 - "Less robotic": first look at the wording and the pauses (`pacing.py`),
   then speed and gap. Change the model only if the user asks, and treat it as a new download.

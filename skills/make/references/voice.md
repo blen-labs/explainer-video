@@ -43,9 +43,12 @@ You cannot hear the result, so the phoneme print is your check.
 VENV/bin/python -I S/scripts/phonemes.py P/script.md --say P/build/say.json "any extra phrase"
 ```
 
-It prints each risky token of the narration (capitals inside a word, all capitals, numbers,
-contractions) as written, as sent to the voice, and as phonemes, then the capital forms still left
-in the spoken text. Read every line:
+It prints three parts. First, each risky token of the narration (capitals inside a word, all
+capitals, numbers, digits next to letters such as `10ms` or `v2`, currency, percentages, symbols
+such as `and/or`, contractions) as written, as sent to the voice, and as phonemes. Second, every
+sentence that `say.json` changes, as sent to the voice and as phonemes: a rule that spans several
+words, or that depends on the words around it, shows only there. Third, the capital forms still
+left in the spoken text. Read every line:
 
 - A product name with capitals inside is often read letter by letter at the capital. Respell it
   as the word people say.
@@ -53,6 +56,8 @@ in the spoken text. Read every line:
   separated by spaces can go wrong, for example a leading "A" becomes the article.
 - Plain words often read right where a "helpful" respelling does not. Test the plain form first.
 - Numbers with separators and decimals read right; a sentence must still not start with a digit.
+- Units and symbols often do not: `$5` reads as "dollar five" and `10ms` as "ten M S". Write
+  them out in the script ("five dollars", "10 milliseconds") or respell them.
 
 `build/say.json` is a list of `[regular expression, replacement]` pairs, applied in order to the
 text sent to the voice only:

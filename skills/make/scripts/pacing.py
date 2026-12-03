@@ -15,7 +15,7 @@ for k in sorted(t):
 clock = lambda s: f"{int(s // 60)}:{int(s % 60):02d}"
 speech = sum(r[1] for r in rows); words = sum(r[2] for r in rows)
 print(f"{len(rows)} sentences, {words} words, {clock(at)} total, {speech / at:.0%} of it speech")
-spans = sum(v["cues"][-1]["end"] - v["cues"][0]["start"] for v in t.values())
+spans = sum(v["cues"][-1]["end"] - v["cues"][0]["start"] for v in t.values() if v["cues"])
 print(f"pace: {words / spans * 60:.0f} words per minute with the pauses, {words / speech * 60:.0f} without them (compare with the last recording)")
 if gaps:
     g = [x[0] for x in gaps]
