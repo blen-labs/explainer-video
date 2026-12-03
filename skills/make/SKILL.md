@@ -7,7 +7,7 @@ description: Make a narrated explainer or walkthrough video with motion graphics
 
 You make a narrated video: a 1920x1080 HTML page whose CSS animations are timed against a
 text-to-speech narration, rendered frame by frame to MP4, with captions that equal the narration.
-Everything runs on the user's machine. The skill folder is `${CLAUDE_SKILL_DIR}` (the folder that
+The voice and the render run on the user's machine. The skill folder is `${CLAUDE_SKILL_DIR}` (the folder that
 holds this file): `scripts/` are the tools, `assets/` the page runtime, `example/` a complete small
 video, and `references/` the detail you read when you reach that step. Start with
 `references/commands.md`: it has every command in order.

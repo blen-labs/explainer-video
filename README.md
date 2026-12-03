@@ -3,7 +3,8 @@
 A Claude Code skill that makes a narrated explainer video with motion graphics. You give Claude the
 material; it writes a script, builds an HTML page whose animations follow the narration sentence by
 sentence, records a local text-to-speech voice (Kokoro), and renders an MP4 with captions.
-Everything runs on your machine.
+The voice and the render run on your machine, with no API keys and no upload. Claude reads your
+material and writes the script, so the material goes to Claude as in any other session.
 
 The skill is in [`skills/make`](skills/make). This repository is a Claude Code
 plugin; you install it from the BLEN marketplace.
@@ -47,7 +48,7 @@ pronunciation check, recording, render, and a check of the final file. It asks b
   [`requirements-tts.lock`](skills/make/scripts/requirements-tts.lock) (versions and hashes), and the Kokoro
   model (about 326 MB, fetched at a pinned revision with a checksum, only after you say yes)
 
-Tested on macOS (Apple silicon) with Python 3.14.
+Tested on macOS (Apple silicon) and Linux (x86_64), with Python 3.14, Node 22, and FFmpeg 6.
 
 ## What is in the skill
 
