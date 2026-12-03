@@ -1,14 +1,11 @@
 # explainer-video
 
-A Claude Code skill that makes a narrated explainer video with motion graphics. You give Claude the
-material; it writes a script, builds an HTML page whose animations follow the narration sentence by
-sentence, records the narration, and renders an MP4 with captions. The render needs no browser: a
-small Rust renderer draws each frame, with motion blur on fast moves, on your machine. The voice is
-ElevenLabs when you have a key, or a local voice (Kokoro) with no key and no upload. Claude reads your
-material and writes the script, so the material goes to Claude as in any other session.
+[![ci](https://github.com/blen-labs/explainer-video/actions/workflows/ci.yml/badge.svg)](https://github.com/blen-labs/explainer-video/actions/workflows/ci.yml)
 
-The skill is in [`skills/make`](skills/make). This repository is a Claude Code
-plugin; you install it from the BLEN marketplace.
+A Claude Code plugin that makes a narrated explainer video with motion graphics. You give Claude
+the material; it writes the script, animates a page in step with the narration, records a voice,
+and renders an MP4 with captions. The render runs on your machine, with no browser. The voice is
+ElevenLabs when you have a key, or a local voice (Kokoro) with no key and no upload.
 
 ## Install
 
@@ -31,42 +28,32 @@ Ask for the video in your own words, and name a style first if you know the one 
 /explainer-video:make a three-minute video of this design document for the team
 ```
 
-If you type only the command, or say little, Claude reads the material and asks once, in one
-question card: the style (its recommendation first), who will watch, the length, and what the
-video must show. Each question has a default, so one click is enough.
-Then it works in this order: facts and sources, script, picture with provisional timing,
-pronunciation check, recording, render, and a check of the final file. It asks before each download.
+If you say little, Claude reads the material and asks once: the style, who will watch, the length,
+and what the video must show. It asks before each download. It checks the layout, the captions and
+the pronunciation itself, but it cannot hear: listen to the video before you share it.
 
 ## Styles
 
 A style is more than colours: it decides what the camera does, what carries the meaning, and how
-things move. Each one below is the same 40-second example script.
+things move. Each clip below is from the same 40-second example script; click one to watch the
+whole video with sound.
 
 | | |
 | --- | --- |
-| **studio**: a product film; plain surfaces on a calm desk (a window, a prompt box, a list that ticks, a terminal), a cursor that does the work, a camera that pushes in on each action, a line drawing that grows into the first window, and a quiet music bed with interface sounds under the voice. For product updates, features, workflows. | ![studio](skills/make/styles/studio/preview.jpg) |
-| **paper**: the reader's own documents on a desk; printed sheets land, a highlighter sweeps the line the voice reads, a pen circles the figure that matters and writes a short note in the margin. For results, reports, policy, audits. | ![paper](skills/make/styles/paper/preview.jpg) |
-| **system**: the parts of a system on a dot-grid desk; one request travels the wires and lights its route, each part writes a log line, a timer counts while the user waits, and the code that matters opens with its line lit. For architecture, integrations, performance, incidents, PR walkthroughs. | ![system](skills/make/styles/system/preview.jpg) |
+| **studio**: a product film. Plain windows on a calm desk, a cursor that does the work, and a camera that pushes in on each action. For product updates, features, workflows. | [![studio](docs/samples/studio.gif)](https://github.com/blen-labs/explainer-video/releases/download/v0.4.0/example-studio.mp4)<br>[Watch with sound](https://github.com/blen-labs/explainer-video/releases/download/v0.4.0/example-studio.mp4) |
+| **paper**: your documents on a desk. A highlighter follows the voice, and a pen circles the figure that matters. For results, reports, policy, audits. | [![paper](docs/samples/paper.gif)](https://github.com/blen-labs/explainer-video/releases/download/v0.4.0/example-paper.mp4)<br>[Watch with sound](https://github.com/blen-labs/explainer-video/releases/download/v0.4.0/example-paper.mp4) |
+| **system**: the parts of a system. One request travels between them, a timer counts, and the code that matters opens with its line lit. For architecture, performance, incidents, code changes. | [![system](docs/samples/system.gif)](https://github.com/blen-labs/explainer-video/releases/download/v0.4.0/example-system.mp4)<br>[Watch with sound](https://github.com/blen-labs/explainer-video/releases/download/v0.4.0/example-system.mp4) |
 
-Every style follows the same rules against the generated look: the screen never reads the
-narration aloud, there are no walls of text, what is shown is the real thing (the data, the
-document, the code) rather than a card about it, and the look has none of the generated habits:
-no gradient text, purple-to-blue light, glow, or glass. `slopcheck.py` checks the text and the look
-on every page.
-To make your own style, a brand or a team look, see [`references/styles.md`](skills/make/references/styles.md).
+Every style keeps the narration off the screen, shows the real thing (the data, the document, the
+code) rather than a card about it, and has none of the generated look; `slopcheck.py` checks each
+page. To make your own style, see [`references/styles.md`](skills/make/references/styles.md).
 
 ## What you get
 
-- An MP4 in 1080p with captions and a chapter for each scene, a 720p copy, the `.srt`, and a poster
-  image of the title frame
-- A script and a sources file, so each number in the video can be traced
-- Three styles, fonts bundled so the video looks the same on every machine, and your accent colour
-  and logo with one command (`theme.py`)
-- A music bed for each style and sounds at each action, made on your machine from numbers (no
-  samples, no download); the music goes quieter while the voice speaks
-- A pacing report of the recording: words per minute, pauses, and sentences that are too long
-- Checks the agent runs before it reports: layout, captions, pronunciation as phonemes, and frames
-  from the final file
+- A 1080p MP4 with captions and chapters, a 720p copy, the `.srt`, and a poster image
+- The script and a sources file, so each number in the video can be traced
+- Your accent colour and logo with one command (`theme.py`)
+- A music bed and sounds made on your machine, quieter while the voice speaks
 
 ## What it needs
 
@@ -82,61 +69,14 @@ To make your own style, a brand or a team look, see [`references/styles.md`](ski
     [`requirements-tts.lock`](skills/make/scripts/requirements-tts.lock) (versions and hashes), and the
     Kokoro model (about 326 MB, fetched at a pinned revision with a checksum, only after you say yes)
 
-Tested on macOS (Apple silicon) with Python 3.14, Node 24, and FFmpeg 6. Release 0.3.0 was also
-tested on Linux (x86_64); the browser-free renderer is not yet tested there. Takumi ships builds
-for Linux x64 and arm64 (glibc and musl), macOS, and Windows.
+Tested on macOS (Apple silicon) with Python 3.14, Node 24, and FFmpeg 6; CI renders every style
+on Linux (x86_64).
 
-## What is in the skill
+## Contributing
 
-| Path | Content |
-| --- | --- |
-| `SKILL.md` | The method and its rules |
-| `references/` | Every command in order, the voice, and the styles, generator, and camera |
-| `styles/` | The looks: each with its rules, stylesheet, scene helpers, example generator, and preview |
-| `scripts/` | The narration parser, timing, recording, phoneme print, the renderer (`engine.mjs`, `render.mjs`) and layout check (`check.mjs`), caption check, slop check, join, self-test |
-| `assets/` | The page runtime every style shares: `cue.js` and `base.css` |
-| `fonts/` | The bundled fonts, each with its licence (SIL Open Font License) |
-| `example/` | The example script that every style renders, and its respelling list |
-
-## Try the example without a voice
-
-```bash
-S=skills/make; W=$(mktemp -d)
-python3 $S/scripts/style.py apply studio $W             # or paper, system
-python3 $S/scripts/prov_timing.py $S/example/script.md $W/prov.json
-python3 $S/scripts/combine.py $W/prov.json $W/all.json
-python3 $W/build/gen.py $W/scenes/page.html $W/all.json $W/prov.json
-node $S/scripts/render.mjs $W/scenes/page.html $W/all.json $W/stills stills "$(python3 $S/scripts/times.py $W/all.json)"
-```
-
-`bash skills/make/scripts/selftest.sh` does this for every style and runs the layout and slop
-checks on each.
-
-The last command needs the renderer. Install it once (about 8 MB; the command copies the pinned
-lockfile):
-
-```bash
-R=~/.cache/explainer-video/takumi; mkdir -p $R
-cp skills/make/scripts/renderer/package*.json $R/ && npm ci --ignore-scripts --no-audit --no-fund --prefix $R
-```
-
-## Evals
-
-Two test cases for `claude plugin eval` are in [`evals/`](evals), outside the skill so the agent
-under test cannot read them. The cases write files and run the scripts, so grant those tools, and
-let the fix case build its starting project with its scaffold script:
-
-```bash
-claude plugin eval . --allow-tools Write Edit Bash --scaffold
-```
-
-Bash runs inside Claude Code's sandbox: on Linux install `bubblewrap` and `socat` first. Each run
-is a real model call on your account.
-
-## What the agent cannot check
-
-The agent cannot hear. It checks pronunciation as phonemes before it records, and it tells you
-where to listen. A person must listen to the final video.
+Issues and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) says how to set up, check a
+change, and title a pull request. Everyone who takes part follows the
+[code of conduct](CODE_OF_CONDUCT.md).
 
 ## Security
 
