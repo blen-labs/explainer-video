@@ -44,5 +44,4 @@ cam.close()
 # ---- fixed on screen ----
 chapter("2-0.5", "The slow path", "2.0+0.6", d=0.3)
 chapter("3-0.5", "The fast path", "3.0+0.6", d=0.3)
-logo()      # the logo theme.py copied in, if there is one
 finish("Why the second lookup is fast")

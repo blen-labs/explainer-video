@@ -73,7 +73,7 @@ frame. Place elements in world coordinates between `cam.open()` and `cam.close()
 
 ```python
 cam.move("2.1+0.4", (1200, 300, 1400, 700), d=1.6)     # at that cue, frame this box of the world
-cam.move("2.2+0.2", union(box_a, box_b))              # boxes joined; blueprint's frame("api", "db") gives them by name
+cam.move("2.2+0.2", union(box_a, box_b))              # boxes joined
 ```
 
 A shot is a box `(x, y, w, h)`; the camera fits it into the frame, inside the safe area, with a
@@ -97,7 +97,7 @@ of the moves: a rack focus before something fixed on screen, `"refocus"` after i
 - Use one scale for one quantity in the whole video, so bars in different scenes can be compared.
 - Mark a drawing that is not data as "illustration", and a model as a model.
 - Keep text at 22 px on screen and up; in a world, remember that a wide shot scales it down.
-  `check.mjs` reports a line under 16 px on screen as `TOO SMALL TO READ`.
+  `check.mjs` reports a line under 24 px on screen as `TOO SMALL TO READ`.
 - Keep text out of the caption zone: x 240 to 1680 in the bottom 150 px, where players draw
   captions. `check.mjs` reports `IN THE CAPTION ZONE`. A camera keeps it clear with `safe`'s bottom
   of 150; an element the camera would show there leaves while that shot lasts.
@@ -113,7 +113,7 @@ sentence is the most common defect, and no automatic check finds it.
 Copy the style closest to what you want to `styles/<name>/` and change:
 
 1. `style.md`: the frontmatter (`name`, `description`, `best_for`, `fonts` as folder names in
-   `fonts/`, and `music: on` for a music bed), the rules, and the table of helpers.
+   `fonts/`, and `music: bright`, `calm` or `pulse` for a music bed), the rules, and the table of helpers.
 2. `style.css`: `@font-face` for local font files only (the page is offline), the colour variables
    (`--paper`, `--ink`, `--accent`, `--accent-ink`, `--rule`; `theme.py` reads `--paper` and `--panel` to pick an `--accent-ink` that reads on them), and the classes the helpers use.
 3. `look.py`: the scene helpers. Write markup with `e()` and time it with `timing()`.

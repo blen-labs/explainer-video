@@ -27,7 +27,7 @@ for an explainer video.
 Ask for the video in your own words, and name a style first if you know the one you want:
 
 ```text
-/explainer-video:make blueprint explain how our FHIR sync works, for the new engineers
+/explainer-video:make system explain how our FHIR sync works, for the new engineers
 /explainer-video:make a three-minute video of this design document for the team
 ```
 
@@ -45,11 +45,8 @@ things move. Each one below is the same 40-second example script.
 | | |
 | --- | --- |
 | **studio**: a product film; plain surfaces on a calm desk (a window, a prompt box, a list that ticks, a terminal), a cursor that does the work, a camera that pushes in on each action, a line drawing that grows into the first window, and a quiet music bed with interface sounds under the voice. For product updates, features, workflows. | ![studio](skills/make/styles/studio/preview.jpg) |
-| **launch**: a keynote title sequence like a Swiss poster: warm black, very large type that rises out of a mask, one signal colour as solid fields, flat panels joined by square wires, hard cuts, and a camera with parallax. For launches, features, tools. | ![launch](skills/make/styles/launch/preview.jpg) |
-| **blueprint**: one large technical drawing; the camera flies between its parts, wires draw themselves, and data travels along them. For architecture, integrations, data flows, incidents. | ![blueprint](skills/make/styles/blueprint/preview.jpg) |
-| **newsroom**: a data-desk graphic; serif headlines, charts drawn from the numbers, documents with highlighter marks, figures that count. For results, policy, audits. | ![newsroom](skills/make/styles/newsroom/preview.jpg) |
-| **code**: an editor and a terminal; real code, diffs that build line by line, a camera that zooms into the lines. For PR walkthroughs, fixes, API changes. | ![code](skills/make/styles/code/preview.jpg) |
-| **slides**: headings, cards, and bars on light paper. For internal status updates. | ![slides](skills/make/styles/slides/preview.jpg) |
+| **paper**: the reader's own documents on a desk; printed sheets land, a highlighter sweeps the line the voice reads, a pen circles the figure that matters and writes a short note in the margin. For results, reports, policy, audits. | ![paper](skills/make/styles/paper/preview.jpg) |
+| **system**: the parts of a system on a dot-grid desk; one request travels the wires and lights its route, each part writes a log line, a timer counts while the user waits, and the code that matters opens with its line lit. For architecture, integrations, performance, incidents, PR walkthroughs. | ![system](skills/make/styles/system/preview.jpg) |
 
 Every style follows the same rules against the generated look: the screen never reads the
 narration aloud, there are no walls of text, what is shown is the real thing (the data, the
@@ -63,9 +60,9 @@ To make your own style, a brand or a team look, see [`references/styles.md`](ski
 - An MP4 in 1080p with captions and a chapter for each scene, a 720p copy, the `.srt`, and a poster
   image of the title frame
 - A script and a sources file, so each number in the video can be traced
-- Six styles, fonts bundled so the video looks the same on every machine, and your accent colour
+- Three styles, fonts bundled so the video looks the same on every machine, and your accent colour
   and logo with one command (`theme.py`)
-- In the studio style, a music bed and interface sounds made on your machine from numbers (no
+- A music bed for each style and sounds at each action, made on your machine from numbers (no
   samples, no download); the music goes quieter while the voice speaks
 - A pacing report of the recording: words per minute, pauses, and sentences that are too long
 - Checks the agent runs before it reports: layout, captions, pronunciation as phonemes, and frames
@@ -105,7 +102,7 @@ for Linux x64 and arm64 (glibc and musl), macOS, and Windows.
 
 ```bash
 S=skills/make; W=$(mktemp -d)
-python3 $S/scripts/style.py apply studio $W             # or launch, blueprint, newsroom, code, slides
+python3 $S/scripts/style.py apply studio $W             # or paper, system
 python3 $S/scripts/prov_timing.py $S/example/script.md $W/prov.json
 python3 $S/scripts/combine.py $W/prov.json $W/all.json
 python3 $W/build/gen.py $W/scenes/page.html $W/all.json $W/prov.json
@@ -148,8 +145,8 @@ See [SECURITY.md](SECURITY.md).
 
 ## License
 
-[MIT](LICENSE), except the bundled fonts in [`skills/make/fonts`](skills/make/fonts) (Inter, IBM Plex
-Sans and Mono, JetBrains Mono, Newsreader, Libre Franklin), which keep their SIL Open Font License;
+[MIT](LICENSE), except the bundled fonts in [`skills/make/fonts`](skills/make/fonts) (IBM Plex
+Sans and Mono, Newsreader, Libre Franklin), which keep their SIL Open Font License;
 each folder holds its licence. The skill also installs or calls third-party tools that it does not
 bundle; they keep their own licenses, and two of them (`phonemizer`, eSpeak NG) are GPL. See
 [Third-party licences](skills/make/references/voice.md#third-party-licences).
