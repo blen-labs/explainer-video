@@ -3,7 +3,7 @@ name: studio
 description: A product film; a calm sage desk with a grid, real surfaces (a window, a prompt box, a list, a terminal) that float on it, a cursor that does the work, a camera that pushes in on each action, a line drawing that opens the film and grows into the first window, a quiet music bed and soft interface sounds under the voice.
 best_for: product updates, feature launches, a workflow or a tool shown step by step, anything a person does on a screen
 fonts: libre-franklin, ibm-plex-sans, ibm-plex-mono
-music: on
+music: bright
 ---
 
 # studio
@@ -33,7 +33,7 @@ and each panel has a soft sound of its own.
 - Show the user's material on plain surfaces: their prompt in `prompt()`, their steps in `checklist()`,
   their commands in `terminal()`, their own markup in a `window()` body, their screens in `shot()`. Never draw another company's app (no
   browser chrome, no chat-app look-alike, no logos you do not own).
-- Text is readable in every shot: `check.mjs` reports text under 16 px as TOO SMALL TO READ, and text
+- Text is readable in every shot: `check.mjs` reports text under 24 px on screen as TOO SMALL TO READ, and text
   that a close-up cuts as CUT BY THE FRAME. A wide shot shows the whole surface; push in to read it.
 - One action at a time: the cursor finishes a click before the camera moves on.
 - One `chapter()` card between parts of the story, two or three in a film.
@@ -64,7 +64,7 @@ the text on a fill. Say "no music" to `sound.py --no-music`; the interface sound
 | `push(cam, cue, box, d=1.1)`, `cut(cam, cue, box)` | camera: an eased push in or out (with a soft sound), or a hard cut (under a chapter card) |
 | `chapter(cue, text, tout)` | a plain card with one line: the next part of the story |
 | `endcard(cue, name, line)` | the last card: the name, and where to try it |
-| `logo()` | the logo that `theme.py --logo` copied in, top right |
+| (on the cards) | the logo that `theme.py --logo` copied in shows top right on each chapter card and the end card |
 | `icon(name)` | a line icon: doc, mic, page, film, play, check, wave, eye, ear, spark, term, user, list, search |
 
 Motion: `GLIDE` (in look.py) is the house ease: a soft start and a long settle. Panels pop on a small
