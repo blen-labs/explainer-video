@@ -26,7 +26,10 @@ python3 S/scripts/slopcheck.py P/script.md P/scenes/page.html                # n
 node S/scripts/render.mjs P/scenes/page.html P/prov-all.json P/stills stills "$T"
 python3 S/scripts/frames.py --stills P/stills                           # the stills on contact sheets, in time order: look at them
 
-# pronunciation, then the recording (see voice.md for the environment and the model)
+# the recording with ElevenLabs, when ELEVENLABS_API_KEY is set and the user agreed (see voice.md)
+python3 S/scripts/tts_elevenlabs.py P/script.md P/audio --say P/build/say.json
+
+# or with Kokoro, locally: pronunciation, then the recording (see voice.md for the environment and the model)
 VENV/bin/python -I S/scripts/phonemes.py P/script.md --say P/build/say.json
 VENV/bin/python -I S/scripts/tts.py P/script.md MODEL_DIR P/audio --say P/build/say.json
 VENV/bin/python -I S/scripts/tts.py P/script.md MODEL_DIR P/audio --say P/build/say.json --only s08   # one scene again

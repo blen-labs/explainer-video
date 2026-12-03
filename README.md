@@ -4,8 +4,8 @@
 
 A Claude Code plugin that makes a narrated explainer video with motion graphics. You give Claude
 the material; it writes the script, animates a page in step with the narration, records a voice,
-and renders an MP4 with captions. The voice and the render run on your machine: no browser, no API
-key, no upload.
+and renders an MP4 with captions. The render runs on your machine, with no browser. The voice is
+ElevenLabs when you have a key, or a local voice (Kokoro) with no key and no upload.
 
 ## Install
 
@@ -61,9 +61,13 @@ page. To make your own style, see [`references/styles.md`](skills/make/reference
 - The renderer: [Takumi](https://github.com/kane50613/takumi) (MIT or Apache-2.0), about 8 MB from npm,
   pinned by [`package-lock.json`](skills/make/scripts/renderer/package-lock.json) and installed once
   with `npm ci --ignore-scripts`, only after you say yes. No browser.
-- For the voice: a Python environment with the packages pinned in
-  [`requirements-tts.lock`](skills/make/scripts/requirements-tts.lock) (versions and hashes), and the Kokoro
-  model (about 326 MB, fetched at a pinned revision with a checksum, only after you say yes)
+- For the voice, one of:
+  - **ElevenLabs** (the most natural sound): an API key in your shell profile, nothing to install.
+    Add `export ELEVENLABS_API_KEY="..."` to `~/.zshrc` (or your shell's profile) and restart
+    Claude Code. The narration text goes to ElevenLabs; Claude asks before the first recording.
+  - **Kokoro** (local, nothing sent out): a Python environment with the packages pinned in
+    [`requirements-tts.lock`](skills/make/scripts/requirements-tts.lock) (versions and hashes), and the
+    Kokoro model (about 326 MB, fetched at a pinned revision with a checksum, only after you say yes)
 
 Tested on macOS (Apple silicon) with Python 3.14, Node 24, and FFmpeg 6; CI renders every style
 on Linux (x86_64).

@@ -15,6 +15,9 @@ public issue for a vulnerability.
   only: it stops on a URL, an absolute path, a path that leaves the folder, or `@import`. Scripts in
   the page do not run.
 - It downloads nothing by itself. The skill tells the agent to ask before each download.
+- With `ELEVENLABS_API_KEY` set, `tts_elevenlabs.py` sends the narration text (and nothing else) to
+  `api.elevenlabs.io` over HTTPS, after the agent asks you. It reads the key from the environment
+  only: never from an argument or a file, and it never prints it. Without the key, nothing is sent.
 
 ## Pins
 

@@ -66,8 +66,9 @@ rendering) come after the checks that would make you redo them.
 4. **Picture with provisional timing.** `prov_timing.py`, `combine.py`, your generator, then
    `check.mjs`, `slopcheck.py`, and stills. Look at the stills. Fix the layout now, while a change
    costs seconds.
-5. **Pronunciation.** `phonemes.py` on the script. Read every line of its output.
-6. **Voice.** Ask before any download. Record with `tts.py`, then read `pacing.py`.
+5. **Pronunciation.** With Kokoro, `phonemes.py` on the script; read every line of its output.
+6. **Voice.** Pick the engine (below). Ask before any download, and before text goes to ElevenLabs.
+   Record with `tts_elevenlabs.py` or `tts.py`, then read `pacing.py`.
 7. **Final page.** `combine.py` on the real timing, the generator again with the cue table,
    `check.mjs`, `slopcheck.py`.
 8. **Render and join.** `render.mjs` in video mode, `srt.py`, `sound.py` (the style's music bed and
@@ -188,16 +189,24 @@ the generator, the camera, the helpers every style shares, and how to make a new
 
 Read `references/voice.md` before the first recording in a project. The rules in short:
 
+- **Pick the engine.** Check whether a key is set, without printing it:
+  `test -n "$ELEVENLABS_API_KEY" && echo set`. If it is set, record with `tts_elevenlabs.py`: one
+  request per scene, natural flow across sentences, no download. Before the first recording in a
+  project, tell the user that the narration text goes to ElevenLabs, and wait for a yes. If no key
+  is set, or the user says no, record with Kokoro (`tts.py`), locally. Use one engine and one voice
+  for the whole video; both scripts write the same `audio/` files. Never ask for the key in chat,
+  never put it in a command, a file, or a log; the user sets it in their shell profile.
 - **Ask before each download** and state the file, the source, and the size: the model (326 MB)
   and voice file, the Python packages, the renderer (about 8 MB from npm). Ask once whether to keep the model
   until the video is accepted; a video usually needs a second recording.
-- **Print phonemes before recording** (`phonemes.py`), for every name, acronym, number, unit,
+- **Print phonemes before recording** with Kokoro (`phonemes.py`), for every name, acronym, number, unit,
   and symbol, and read the sentences it prints as the voice will get them. Respell
   only where the print shows a wrong reading, and only in `build/say.json`, which changes the text
   sent to the voice and nothing else. The script and captions keep the correct spelling. A
   respelling can make things worse (a single letter "A" reads as the article), so print again
-  after each change.
-- **Natural flow** comes from the wording, speed 1.0, several sentences per call (`tts.py` does
+  after each change. ElevenLabs has no phoneme print: `say.json` still works for it, and the
+  names, acronyms, and units are the places you ask the user to listen.
+- **Natural flow** comes from the wording first. With Kokoro: speed 1.0, several sentences per call (`tts.py` does
   this and checks the pauses), and short gaps. Speed and gap are arguments; with the model on
   disk, a different pace is one command.
 - **Measure the pacing** with `pacing.py` after each recording: words per minute, the pauses
@@ -210,7 +219,7 @@ Read `references/voice.md` before the first recording in a project. The rules in
 
 - Before each render, check again every claim that can change: states ("merged", "in review",
   "in production"), counts, and anything measured since the last render. A corrected fact is a
-  new recording of that scene (`tts.py --only s08`), then a new render of the whole page, because
+  new recording of that scene (`--only s08`, with the engine the video was recorded with), then a new render of the whole page, because
   later scenes move.
 - When a wider sample weakens a claim, change the claim. Do not keep a sentence because it is
   already recorded.
@@ -245,7 +254,7 @@ Read `references/voice.md` before the first recording in a project. The rules in
 ## When the user asks for a change
 
 - Wording or a number in one scene: edit `script.md`, read the cue table, record that scene with
-  `--only`, then steps 7 to 9. `tts.py` names any scene whose recording no longer matches the
+  `--only`, then steps 7 to 9. Both voice scripts name any scene whose recording no longer matches the
   script, and it deletes the recording of a scene that is no longer in the script.
 - Picture only: edit the generator, then steps 7 to 9 (no recording, no download).
 - A different style: `style.py apply <style> <folder>`, then write the generator again with the new
