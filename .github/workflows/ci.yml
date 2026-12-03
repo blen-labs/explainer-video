@@ -1,0 +1,45 @@
+# Runs on every pull request and on main: builds each style's example with provisional timing (no
+# voice, nothing downloaded beyond the pinned renderer) and checks layout, the generated look and the
+# sound; checks that the Python and shell scripts parse; and lints the workflows.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  selftest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install the renderer from its lockfile
+        run: npm ci --ignore-scripts --no-audit --no-fund --prefix skills/make/scripts/renderer
+      - name: Scripts parse
+        run: |
+          python -m py_compile skills/make/scripts/*.py skills/make/styles/*/look.py skills/make/styles/*/example/gen.py
+          for f in skills/make/scripts/*.sh evals/*/scaffold.sh; do bash -n "$f"; done
+      - name: Every style's example passes the checks
+        env:
+          TAKUMI_PATH: ${{ github.workspace }}/skills/make/scripts/renderer
+        run: bash skills/make/scripts/selftest.sh
+
+  actionlint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Lint the workflows
+        run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 -color

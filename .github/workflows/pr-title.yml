@@ -1,0 +1,22 @@
+# The squash merge makes a pull request's title the commit on main, and the release pull request is
+# built from those commits: the title must be a Conventional Commit, such as "feat: ..." or "fix: ...".
+name: pr title
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions: {}
+
+jobs:
+  conventional:
+    runs-on: ubuntu-latest
+    steps:
+      - name: The title is a Conventional Commit
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          re='^(feat|fix|perf|refactor|docs|test|ci|build|chore|revert|style)(\([a-z0-9._/-]+\))?!?: [^ ].*'
+          if [[ "$TITLE" =~ $re ]]; then echo "ok: $TITLE"; exit 0; fi
+          echo "::error::The title must start with a type, such as 'feat: ' or 'fix: ' (feat, fix, perf, refactor, docs, test, ci, build, chore, revert, style). It is: $TITLE"
+          exit 1

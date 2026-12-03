@@ -1,5 +1,7 @@
 # explainer-video
 
+[![ci](https://github.com/blen-labs/explainer-video/actions/workflows/ci.yml/badge.svg)](https://github.com/blen-labs/explainer-video/actions/workflows/ci.yml)
+
 A Claude Code skill that makes a narrated explainer video with motion graphics. You give Claude the
 material; it writes a script, builds an HTML page whose animations follow the narration sentence by
 sentence, records a local text-to-speech voice (Kokoro), and renders an MP4 with captions. The
@@ -133,6 +135,12 @@ is a real model call on your account.
 
 The agent cannot hear. It checks pronunciation as phonemes before it records, and it tells you
 where to listen. A person must listen to the final video.
+
+## Contributing
+
+Issues and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) says how to set up, check a
+change, and title a pull request. Everyone who takes part follows the
+[code of conduct](CODE_OF_CONDUCT.md).
 
 ## Security
 
