@@ -141,8 +141,11 @@ for (const t of timesArg.split(",").map(Number)) {
     if (e.tbox) for (let a = e; a && a.tag && a.tag !== "#root"; a = a.parent) {
       const m = a.box && /inset\(([^)]*)\)/.exec(st(a).get("clip-path") || "");
       if (!m) continue;
-      const [ct, , cb = ct] = m[1].trim().split(/\s+/).map(pct), h = a.box.bottom - a.box.top;
-      if (e.tbox.top < a.box.top + h * ct / 100 - 1 || e.tbox.bottom > a.box.bottom - h * cb / 100 + 1) { out.push("CLIP (clip-path cuts the glyphs) " + name(e)); break; }
+      // an inset is a percentage of the box or a length in the box's own pixels, which the camera scales
+      const h = a.box.bottom - a.box.top, k = a.node.height ? h / a.node.height : 1;
+      const len = v => /%$/.test(v) ? h * parseFloat(v) / 100 : (parseFloat(v) || 0) * k;
+      const [ct, , cb = ct] = m[1].trim().split(/\s+/).map(len);
+      if (e.tbox.top < a.box.top + ct - 1 || e.tbox.bottom > a.box.bottom - cb + 1) { out.push("CLIP (clip-path cuts the glyphs) " + name(e)); break; }
     }
   }
   // a picture shown larger than its pixels looks soft: the box (with the camera's zoom) against the image
@@ -151,7 +154,8 @@ for (const t of timesArg.split(",").map(Number)) {
     const s = st(e), src = e.tag === "img" ? e.attrs.src : (/url\(\s*['"]?([^"')]+)/.exec((s.get("background-image") || "") + " " + (s.get("background") || "")) || [])[1];
     const px = src && imageSize(src); if (!px) continue;
     const w = e.box.right - e.box.left, h = e.box.bottom - e.box.top;
-    const k = /contain/.test(s.get("background") || s.get("background-size") || s.get("object-fit") || "") ? Math.min(w / px[0], h / px[1]) : Math.max(w / px[0], h / px[1]);
+    const fit = e.tag === "img" ? s.get("object-fit") || "" : (s.get("background-size") || "") + " " + (/url\(/.test(s.get("background") || "") ? s.get("background") : "");
+    const k = /contain/.test(fit) ? Math.min(w / px[0], h / px[1]) : Math.max(w / px[0], h / px[1]);
     if (k > 1.2) out.push(`SOFT IMAGE (${src} is ${px[0]}x${px[1]}, shown ${k.toFixed(2)}x larger; give it at least ${Math.ceil(px[0] * k)}x${Math.ceil(px[1] * k)}) ` + name(e));
   }
   const bg = e => { const s = st(e); return norm(s.get("background-color") || s.get("background") || ""); };
