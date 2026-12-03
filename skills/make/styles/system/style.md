@@ -12,7 +12,8 @@ The film is a desk with the system laid out on it once: each part (an app, a ser
 database) is a plain panel with its name. Something always does the work: a request leaves one part,
 travels the wire to the next and lights its route; the part writes a line in its log as the request
 arrives; a timer counts while the user waits. When the story needs the reason, the code opens under
-its part and the line that matters is lit. The camera follows the request: it pushes in on each hop
+its part and the line that matters is lit. The camera follows the request: it travels in a shot of
+the parts it joins, the camera pushes in on the part it reaches as that part writes its log line,
 and pulls back to show the whole route. Between parts of the story a plain card names the next part
 in one line.
 
@@ -54,15 +55,16 @@ a log line that went well, and `--on-accent` the text on the request. Say "no mu
 | `cam = desk(first=..)` ... `cam.close()` | open the desk (a dot grid that moves with the camera) |
 | `node(id, x, y, name, cue, ic="term")` | a part of the system: its name and a line icon (`icon()` names) |
 | `wire(a, b, cue)` | the wire between two parts, side to side or top to bottom |
-| `r = Request(label, at, cue).place(a, b)`; `r.hop(cue, a, b)`; `r.leave(cue)`; `r.clear(cue)` | a request (or, with `back=True`, its answer) that travels the wires and lights its route; `clear()` turns the route off |
+| `r = request(label, a, b, cue)` | one hop: the request travels from part a to part b, lights the wire, and goes into b (for a close-up of b) |
+| `r = Request(label, at, cue).place(a, b)`; `r.hop(cue, a, b)`; `r.leave(cue)`; `r.clear(cue)` | a request (or, with `back=True`, its answer) that stays on the wire over several hops, for a wide shot; `clear()` turns the lit route off |
 | `log(id, text, cue, slot=0, tout=None, ok=False)` | a line in a part's log, typed as the request arrives |
 | `timer(id, x, y, label, cue)`; `count(id, cue, to, d)` | a timer, and its run from 0 to `to` over `d` seconds (measure `d` with `at()`) |
 | `code(id, x, y, w, path, lines, cue, lit=[(i, cue)])` | a code file with numbered lines; each `lit` line lights when its cue comes |
 | `veil(id, cue)` | dim a part the request no longer needs |
-| `push(cam, cue, box)`, `cut(cam, cue, box)` | camera: an eased push (with a soft sound), or a hard cut (under a chapter card); `BOX[id]` and `union()` give the boxes |
+| `push(cam, cue, box)`, `cut(cam, cue, box)` | camera: an eased push (`BOX[part]` with `pad=110` for a close-up of one part) (with a soft sound), or a hard cut (under a chapter card); `BOX[id]` and `union()` give the boxes |
 | `chapter(cue, text, tout)` | a plain card with one line: the next part of the story |
 | `endcard(cue, name, line)` | the last card: the name, and where to find it |
-| `logo()` | the logo that `theme.py --logo` copied in, top right |
+| (on the cards) | the logo that `theme.py --logo` copied in shows top right on each chapter card and the end card |
 
 Motion: `GLIDE` (in stage.py) is the house ease: a soft start and a long settle. Panels pop on a
 small spring; a request eases out of one part and into the next.

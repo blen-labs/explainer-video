@@ -58,7 +58,7 @@ Say "no music" to `sound.py --no-music`; the paper and pen sounds stay.
 | `push(cam, cue, box)`, `cut(cam, cue, box)` | camera: an eased push in or out (with a soft sound), or a hard cut (under a chapter card); `BOX[id]` and `union()` give the boxes |
 | `chapter(cue, text, tout)` | a plain card with one line: the next part of the story |
 | `endcard(cue, name, line)` | the last card: the name, and where to read more |
-| `logo()` | the logo that `theme.py --logo` copied in, top right |
+| (on the cards) | the logo that `theme.py --logo` copied in shows top right on each chapter card and the end card |
 
 Motion: `GLIDE` (in stage.py) is the house ease: a soft start and a long settle. A sheet lands on it
 with a small turn; nothing bounces.

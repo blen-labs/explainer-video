@@ -141,8 +141,8 @@ See [SECURITY.md](SECURITY.md).
 
 ## License
 
-[MIT](LICENSE), except the bundled fonts in [`skills/make/fonts`](skills/make/fonts) (Inter, IBM Plex
-Sans and Mono, JetBrains Mono, Newsreader, Libre Franklin), which keep their SIL Open Font License;
+[MIT](LICENSE), except the bundled fonts in [`skills/make/fonts`](skills/make/fonts) (IBM Plex
+Sans and Mono, Newsreader, Libre Franklin), which keep their SIL Open Font License;
 each folder holds its licence. The skill also installs or calls third-party tools that it does not
 bundle; they keep their own licenses, and two of them (`phonemizer`, eSpeak NG) are GPL. See
 [Third-party licences](skills/make/references/voice.md#third-party-licences).

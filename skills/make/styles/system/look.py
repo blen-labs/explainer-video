@@ -2,8 +2,9 @@
 a plain panel with its name and its own log. A request travels the wires between the parts and lights
 its route; each part writes a log line as the request reaches it; a timer counts while the user waits;
 the code that matters opens under its part, with the line that matters lit. The camera follows the
-request: it pushes in on each hop and pulls back to the whole route. Each helper records its sound (a
-part landing, a request leaving and arriving, a log line typing) at its own cue; sound.py reads them.
+request: it pushes in on each part as the request reaches it and pulls back to the whole route.
+Each helper records its sound (a part landing, a request leaving and arriving, a log line typing) at
+its own cue; sound.py reads them.
 
 Place parts in world coordinates between desk() and cam.close(); chapter cards and the end card are
 fixed on screen and go after cam.close()."""
@@ -27,8 +28,9 @@ def desk(first=None, w=4400, h=2400, pad=90, safe=(0, 0, 0, 150), step=160):
     return cam
 
 
-def node(id, x, y, name, cue, ic="term", w=640, h=280, tout=None):
-    """A part of the system: its name, a line icon (stage.ICONS), and room for two log lines (log())."""
+def node(id, x, y, name, cue, ic="term", w=640, h=300, tout=None):
+    """A part of the system: its name, a line icon (stage.ICONS), and room for two log lines (log()) under
+    the middle, where a request that waits at the part does not cover them."""
     BOX[id] = (x, y, w, h)
     e(f'<div class="node" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px"{timing(cue, tout, "pop", 0.55, ease=POP)}>'
       f'<div class="ic">{icon(ic, 48, "var(--ink)", 3.5)}</div><div class="nm">{esc(name)}</div></div>')
@@ -36,12 +38,12 @@ def node(id, x, y, name, cue, ic="term", w=640, h=280, tout=None):
 
 
 def log(id, text, cue, slot=0, tout=None, ok=False):
-    """A line in a part's log, typed at `cue` (slot 0 or 1); keep it within the panel (about 18
+    """A line in a part's log, typed at `cue` (slot 0 or 1); keep it within the panel (about 28
     characters for the default width). ok=True draws it in the accent ink."""
     x, y, w, h = BOX[id]
     n = max(1, len(text)); d = round(min(1.0, 0.03 * n), 2)
-    BOX[f"{id}.log{slot}"] = (x + 30, y + 112 + 60 * slot, 0.6 * 34 * n, 42)
-    e(f'<div class="lg abs" data-raw style="left:{x + 30}px;top:{y + 112 + 60 * slot}px"'
+    BOX[f"{id}.log{slot}"] = (x + 30, y + 190 + 52 * slot, 0.6 * 34 * n, 42)
+    e(f'<div class="lg abs" data-raw style="left:{x + 30}px;top:{y + 190 + 52 * slot}px"'
       f'{timing(cue, tout, "type", d, ease=f"steps({n},end)")}><span{" class=\"ok\"" if ok else ""}>{esc(text)}</span></div>')
     sfx("type", cue, d)
 
@@ -114,6 +116,16 @@ class Request:
         self.lit_out = cue
 
 
+def request(label, a, b, cue, d=0.8, back=False):
+    """One hop: the request shows at part a's end of the wire at `cue`, travels to part b, and goes into
+    it, so a close-up of b shows its log line, not the request waiting at its edge. Returns the Request,
+    for clear()."""
+    r = Request(label, a, cue, back).place(a, b)
+    r.hop(plus(str(cue), 0.1), a, b, d)
+    r.leave(plus(str(cue), 0.1 + d))
+    return r
+
+
 COUNTS = {}                            # timer id -> (cue, to, seconds, decimals, suffix)
 
 
@@ -162,11 +174,11 @@ def veil(id, cue, tout=None):
 
 def chapter(cue, text, tout, d=0.5):
     """A plain card in the desk colour with one line: the next part of the story. Fixed on screen."""
-    e(f'<div class="card"{timing(cue, tout, "fade", d)}><div class="line"{timing(plus(str(cue), 0.15), None, "rise", 0.6, ease=GLIDE)}>{esc(text)}</div></div>')
+    e(f'<div class="card"{timing(cue, tout, "fade", d)}>{logo()}<div class="line"{timing(plus(str(cue), 0.15), None, "rise", 0.6, ease=GLIDE)}>{esc(text)}</div></div>')
 
 
 def endcard(cue, name, line=None):
     """The last card: the name, and where to find it (a repository, a command). Fixed on screen."""
     sub = f'<div class="sub"{timing(plus(str(cue), 0.7), None, "fade", 0.5)}>{esc(line)}</div>' if line else ""
-    e(f'<div class="card"{timing(cue, None, "fade", 0.6)}><div class="name"{timing(plus(str(cue), 0.3), None, "rise", 0.7, ease=GLIDE)}>{esc(name)}</div>{sub}</div>')
+    e(f'<div class="card"{timing(cue, None, "fade", 0.6)}>{logo()}<div class="name"{timing(plus(str(cue), 0.3), None, "rise", 0.7, ease=GLIDE)}>{esc(name)}</div>{sub}</div>')
     sfx("chime", plus(str(cue), 0.3))

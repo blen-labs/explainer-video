@@ -64,7 +64,7 @@ the text on a fill. Say "no music" to `sound.py --no-music`; the interface sound
 | `push(cam, cue, box, d=1.1)`, `cut(cam, cue, box)` | camera: an eased push in or out (with a soft sound), or a hard cut (under a chapter card) |
 | `chapter(cue, text, tout)` | a plain card with one line: the next part of the story |
 | `endcard(cue, name, line)` | the last card: the name, and where to try it |
-| `logo()` | the logo that `theme.py --logo` copied in, top right |
+| (on the cards) | the logo that `theme.py --logo` copied in shows top right on each chapter card and the end card |
 | `icon(name)` | a line icon: doc, mic, page, film, play, check, wave, eye, ear, spark, term, user, list, search |
 
 Motion: `GLIDE` (in look.py) is the house ease: a soft start and a long settle. Panels pop on a small

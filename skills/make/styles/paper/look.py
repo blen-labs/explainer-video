@@ -169,14 +169,14 @@ def note(x, y, text, cue, to=None):
 
 def chapter(cue, text, tout, d=0.5):
     """A plain card in the desk colour with one line: the next part of the story. Fixed on screen."""
-    e(f'<div class="card"{timing(cue, tout, "fade", d)}><div class="rule"{timing(plus(str(cue), 0.1), None, "grow", 0.5, ease=GLIDE)}></div>'
+    e(f'<div class="card"{timing(cue, tout, "fade", d)}>{logo()}<div class="rule"{timing(plus(str(cue), 0.1), None, "grow", 0.5, ease=GLIDE)}></div>'
       f'<div class="line"{timing(plus(str(cue), 0.2), None, "rise", 0.6, ease=GLIDE)}>{esc(text)}</div></div>')
 
 
 def endcard(cue, name, line=None):
     """The last card: the name, and where to read more. Fixed on screen."""
     sub = f'<div class="sub"{timing(plus(str(cue), 0.7), None, "fade", 0.5)}>{esc(line)}</div>' if line else ""
-    e(f'<div class="card"{timing(cue, None, "fade", 0.6)}><div class="rule"{timing(plus(str(cue), 0.2), None, "grow", 0.5, ease=GLIDE)}></div>'
+    e(f'<div class="card"{timing(cue, None, "fade", 0.6)}>{logo()}<div class="rule"{timing(plus(str(cue), 0.2), None, "grow", 0.5, ease=GLIDE)}></div>'
       f'<div class="name"{timing(plus(str(cue), 0.3), None, "rise", 0.7, ease=GLIDE)}>{esc(name)}</div>{sub}</div>')
     sfx("chime", plus(str(cue), 0.3))
 

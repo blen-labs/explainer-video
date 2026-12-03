@@ -164,7 +164,7 @@ def chip(x, y, text, cue, hot=False, tout=None, size=None):
 
 def chapter(cue, text, tout, d=0.5):
     """A plain card in the desk colour with one line: the next part of the story. Fixed on screen."""
-    e(f'<div class="card"{timing(cue, tout, "fade", d)}><div class="line"{timing(plus(str(cue), 0.15), None, "rise", 0.6, ease=GLIDE)}>{esc(text)}</div></div>')
+    e(f'<div class="card"{timing(cue, tout, "fade", d)}>{logo()}<div class="line"{timing(plus(str(cue), 0.15), None, "rise", 0.6, ease=GLIDE)}>{esc(text)}</div></div>')
 
 
 def endcard(cue, name, line=None, ic=None):
@@ -172,6 +172,6 @@ def endcard(cue, name, line=None, ic=None):
     mark = (f'<svg class="draw" style="left:930px;top:290px" width="60" height="60" viewBox="0 0 40 40"><path d="{ICONS[ic]}" pathLength="1" '
             f'style="stroke:var(--accent-ink);stroke-width:3;stroke-dasharray:1"{timing(plus(str(cue), 0.2), None, "draw", 0.8, ease=GLIDE)}/></svg>') if ic else ""
     sub = f'<div class="sub"{timing(plus(str(cue), 0.7), None, "fade", 0.5)}>{esc(line)}</div>' if line else ""
-    e(f'<div class="card"{timing(cue, None, "fade", 0.6)}>{mark}<div class="name"{timing(plus(str(cue), 0.3), None, "rise", 0.7, ease=GLIDE)}>{esc(name)}</div>{sub}</div>')
+    e(f'<div class="card"{timing(cue, None, "fade", 0.6)}>{logo()}{mark}<div class="name"{timing(plus(str(cue), 0.3), None, "rise", 0.7, ease=GLIDE)}>{esc(name)}</div>{sub}</div>')
     sfx("chime", plus(str(cue), 0.3))
 

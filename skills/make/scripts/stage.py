@@ -291,10 +291,12 @@ def progress(color="var(--accent)", track="var(--rule)", h=10, gap=6):
 
 
 def logo(x=1668, y=84, w=124):
-    """The logo that theme.py copied into the scenes folder, if there is one."""
+    """The logo that theme.py copied into the scenes folder, as an <img> for a card ("" if there is none).
+    The chapter cards and the end card carry it: a logo fixed over the desk would sit on the parts that
+    a wide shot puts in the top right corner."""
     for f in sorted(OUT.parent.glob("logo.*")):
-        e(f'<img class="abs" src="{f.name}" alt="" style="left:{x}px;top:{y}px;width:{w}px;height:auto">')
-        return
+        return f'<img class="abs" src="{f.name}" alt="" style="left:{x}px;top:{y}px;width:{w}px;height:auto">'
+    return ""
 
 
 def finish(title="Explainer"):
