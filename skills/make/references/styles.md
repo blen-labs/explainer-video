@@ -115,7 +115,7 @@ Copy the style closest to what you want to `styles/<name>/` and change:
 1. `style.md`: the frontmatter (`name`, `description`, `best_for`, `fonts` as folder names in
    `fonts/`, and `music: on` for a music bed), the rules, and the table of helpers.
 2. `style.css`: `@font-face` for local font files only (the page is offline), the colour variables
-   (`--paper`, `--ink`, `--accent`, `--accent-ink`, `--rule`), and the classes the helpers use.
+   (`--paper`, `--ink`, `--accent`, `--accent-ink`, `--rule`; `theme.py` reads `--paper` and `--panel` to pick an `--accent-ink` that reads on them), and the classes the helpers use.
 3. `look.py`: the scene helpers. Write markup with `e()` and time it with `timing()`.
 4. `example/gen.py`: the shared `example/script.md` in this style.
 

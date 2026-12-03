@@ -44,7 +44,7 @@ and each panel has a soft sound of its own.
   `sound.py` reads them from the page; a new voice moves them with it.
 
 The brand colour from `theme.py --accent` replaces the cobalt everywhere: `--accent` for fills,
-`--accent-ink` (a darker shade) for text and thin lines on the light surfaces, and `--on-accent` for
+`--accent-ink` (a shade that reads at 4.5:1 on the surfaces) for text and thin lines, and `--on-accent` for
 the text on a fill. Say "no music" to `sound.py --no-music`; the interface sounds stay.
 
 ## Helpers (look.py)

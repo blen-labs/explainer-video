@@ -22,5 +22,5 @@ p{font-size:29px;line-height:1.4;color:var(--body)}
 .item{display:flex;gap:22px;align-items:flex-start}
 .dot{width:14px;height:14px;background:var(--accent);margin-top:13px;flex:none}
 .box{position:absolute;width:190px;height:64px;background:#fff;border:2px solid var(--rule);border-left:8px solid var(--ink);display:flex;align-items:center;padding-left:14px;font-family:var(--mono);font-size:19px;color:var(--ink);white-space:nowrap}
-.box.lit{background:var(--accent);border-color:var(--accent);border-left-color:var(--accent-ink);color:#fff}
+.box.lit{background:var(--accent);border-color:var(--accent);border-left-color:var(--accent-ink);color:var(--on-accent,#fff)}
 .tick{font-family:var(--mono);font-size:20px;color:var(--muted);white-space:nowrap}

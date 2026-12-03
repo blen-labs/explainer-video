@@ -14,7 +14,7 @@
 section{background:#e6eae2}
 .grid div{position:absolute;background:var(--grid)}
 /* surfaces: one short shadow under each, nothing else. Fills use --accent; text and thin strokes on
-   the light surfaces use --accent-ink, which theme.py darkens for a light brand colour */
+   the light surfaces use --accent-ink, a shade theme.py picks to read on --paper and --panel */
 .win,.prompt,.list,.term,.chip,.shot,.paperpanel{position:absolute;background:var(--panel);border:2px solid var(--line);
   box-shadow:0 2px 3px rgba(23,33,28,.06),0 18px 30px -20px rgba(23,33,28,.4)}
 .win{border-radius:22px;overflow:hidden}
