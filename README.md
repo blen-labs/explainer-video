@@ -59,7 +59,6 @@ Tested on macOS (Apple silicon) and Linux (x86_64), with Python 3.14, Node 22, a
 | `scripts/` | The narration parser, timing, recording, phoneme print, render, layout check, caption check, join |
 | `assets/` | The page runtime: `cue.js` and a base `style.css` |
 | `example/` | A complete small video: script, generator, respelling list |
-| `evals/` | Two test cases for `claude plugin eval` |
 
 ## Try the example without a voice
 
@@ -74,6 +73,19 @@ node $S/scripts/render.js $W/scenes/page.html $W/all.json $W/stills stills "$(py
 The last command needs Playwright. If it is not installed in the current folder, install it
 (`npm i playwright && npx playwright install chromium`) or set `PLAYWRIGHT_PATH` to an installed
 `playwright` package.
+
+## Evals
+
+Two test cases for `claude plugin eval` are in [`evals/`](evals), outside the skill so the agent
+under test cannot read them. The cases write files and run the scripts, so grant those tools, and
+let the fix case build its starting project with its scaffold script:
+
+```bash
+claude plugin eval . --allow-tools Write Edit Bash --scaffold
+```
+
+Bash runs inside Claude Code's sandbox: on Linux install `bubblewrap` and `socat` first. Each run
+is a real model call on your account.
 
 ## What the agent cannot check
 
