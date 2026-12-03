@@ -1,7 +1,7 @@
 # Commands
 
 `S` is this skill's base directory; `P` is the project folder. Tools needed: `python3`, `node`,
-`ffmpeg`, Playwright with Chromium, and for the voice a Python environment with the pinned
+`ffmpeg`, Playwright 1.48 or later with Chromium, and for the voice a Python environment with the pinned
 packages. Install nothing and download nothing before the user says yes.
 
 ```bash

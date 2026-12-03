@@ -11,6 +11,9 @@ const TIMING = JSON.parse(fs.readFileSync(timingPath, 'utf8'));
   const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
   const blocked = [];
   await ctx.route('**/*', r => { const u = r.request().url(); if (/^(file|data|about|blob):/.test(u)) return r.continue(); blocked.push(u); return r.abort(); });
+  // route() does not see WebSockets. Close them here and report them with the other blocked requests.
+  if (typeof ctx.routeWebSocket !== 'function') throw new Error('Playwright 1.48 or later is needed: older versions cannot block WebSockets');
+  await ctx.routeWebSocket(/.*/, ws => { blocked.push(ws.url()); ws.close(); });
   await ctx.addInitScript(t => { window.TIMING = t; }, TIMING);
   const page = await ctx.newPage();
   await page.goto('file://' + path.resolve(pagePath));

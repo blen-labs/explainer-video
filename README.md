@@ -42,7 +42,7 @@ pronunciation check, recording, render, and a check of the final file. It asks b
 ## What it needs
 
 - `python3`, `node`, and `ffmpeg`
-- Playwright with Chromium
+- Playwright 1.48 or later, with Chromium
 - For the voice: a Python environment with the packages pinned in
   [`requirements-tts.lock`](skills/make/scripts/requirements-tts.lock) (versions and hashes), and the Kokoro
   model (about 326 MB, fetched at a pinned revision with a checksum, only after you say yes)
