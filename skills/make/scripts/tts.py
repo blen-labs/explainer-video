@@ -119,7 +119,7 @@ with tempfile.TemporaryDirectory() as tmpdir:
                         cues.append({"text": s, "start": round(t, 3), "end": round(t + len(x) / SR, 3)})
                         parts += [x, np.zeros(int(a.gap * SR), np.float32)]; t += len(x) / SR + a.gap
                         stats["single"] += 1
-            parts.append(np.zeros(int(max(0.0, TAIL - a.gap) * SR), np.float32))
+            parts[-1] = np.zeros(int(TAIL * SR), np.float32)   # the last gap becomes the tail, so a tail shorter than the gap holds
             audio = np.concatenate(parts)
         with wave.open(str(OUT / f"{key}.wav"), "wb") as w:
             w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
