@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Joins the silent picture, the narration, and the captions into the final files.
 #   mux.sh <video.mp4> <audio dir with s01.wav ...> <captions.srt> <out base name, no extension> [sound dir]
-# Writes <out>.mp4 (1080p, soft captions, one chapter for each scene), <out>-small.mp4 (720p),
+# Writes <out>.mp4 (the picture's own size, 4K from render.mjs; soft captions, one chapter for each
+# scene), <out>-small.mp4 (1080p from a 4K picture, the copy most people share; 720p from a 1080p draft),
 # <out>.srt, and <out>-poster.png (the title frame), then prints the duration, the chapters, the
 # sound level, and the caption stream it extracted back from the file (<out>.from-mp4.srt).
 # Chapters and the poster time come from <audio dir>/timing.json. With a sound dir (sound.py), its
@@ -44,7 +45,8 @@ PY2
 fi
 ffmpeg -loglevel error -y -i "$VIDEO" -i "$TMP/narration-norm.wav" -i "$SRT" ${CH[@]+"${CH[@]}"} -map 0:v -map 1:a -map 2:s \
   -c:v copy -c:a aac -b:a 160k -c:s mov_text -metadata:s:s:0 language=eng -movflags +faststart "$OUT.mp4"
-ffmpeg -loglevel error -y -i "$OUT.mp4" -map 0:v -map 0:a -map 0:s -vf scale=1280:720 \
+SMALL=720; [ "$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 "$VIDEO")" -gt 1080 ] && SMALL=1080
+ffmpeg -loglevel error -y -i "$OUT.mp4" -map 0:v -map 0:a -map 0:s -vf "scale=-2:$SMALL:flags=lanczos" \
   -c:v libx264 -preset medium -crf 23 -c:a aac -b:a 128k -c:s mov_text -movflags +faststart "$OUT-small.mp4"
 cp "$SRT" "$OUT.srt"
 ffmpeg -loglevel error -y -ss "$POSTER_AT" -i "$OUT.mp4" -frames:v 1 "$OUT-poster.png"

@@ -43,7 +43,7 @@ In one project folder (ask where, or use a folder beside the source material):
 
 - `script.md`: the scenes: what is on screen, and the narration.
 - `sources.md`: one row for each claim and number: where it comes from.
-- `<name>.mp4` (1080p, soft captions, a chapter for each scene), `<name>-small.mp4` (720p),
+- `<name>.mp4` (4K, soft captions, a chapter for each scene), `<name>-small.mp4` (1080p, the copy to share),
   `<name>.srt`, and `<name>-poster.png` (the title frame, for the message that shares the video).
 - `build/` (your scene generator, the style's `look.py`, `say.json`), `scenes/` (the page),
   `audio/` (WAVs, `timing.json`), and `style.json` (the style it uses).
