@@ -62,18 +62,22 @@ def save_timing():
 # Keep only the scenes that are still in the script, in script order.
 old = json.loads((OUT / "timing.json").read_text()) if (OUT / "timing.json").exists() else {}
 timing = {k: old[k] for k in KEYS if k in old}
-for f in sorted(OUT.glob("s*.wav")):
-    if re.fullmatch(r"s\d+", f.stem) and f.stem not in KEYS:
-        f.unlink(); print(f"{f.stem} removed: no such scene in the script now", flush=True)
-for k in sorted(set(old) - set(KEYS)):
-    print(f"{k} dropped from timing.json: no such scene in the script now", flush=True)
-save_timing()
+
+def drop_stale():
+    for f in sorted(OUT.glob("s*.wav")):
+        if re.fullmatch(r"s\d+", f.stem) and f.stem not in KEYS:
+            f.unlink(); print(f"{f.stem} removed: no such scene in the script now", flush=True)
+    for k in sorted(set(old) - set(KEYS)):
+        print(f"{k} dropped from timing.json: no such scene in the script now", flush=True)
+    save_timing()
 
 stats = {"chunks": 0, "single": 0, "fallback": 0}
 with tempfile.TemporaryDirectory() as tmpdir:
     voice = np.fromfile(MODEL_DIR / f"{a.voice}.bin", dtype=np.float32).reshape(-1, 1, 256)
     np.savez(Path(tmpdir) / "voices.npz", **{a.voice: voice})
     k = Kokoro(str(MODEL_DIR / "model.onnx"), str(Path(tmpdir) / "voices.npz"))
+    # Only now, with the model loaded, touch the recordings: a wrong model path leaves them as they were.
+    drop_stale()
     say = lambda t: trim(k.create(narration.spoken(t, SAY), voice=a.voice, speed=a.speed, lang=a.lang)[0].astype(np.float32))
     for sc in SCENES:
         key = sc["key"]
