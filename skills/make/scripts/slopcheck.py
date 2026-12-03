@@ -26,7 +26,8 @@ class Units(HTMLParser):
         if tag in VOID: return
         a = dict(attrs)
         quiet = tag in ("h1", "h2", "h3") or "data-raw" in a or bool(self.stack and self.stack[-1]["quiet"])
-        self.stack.append({"tag": tag, "timed": "data-in" in a, "quiet": quiet, "counts": [], "all": [], "raw": "data-raw" in a})
+        raw = "data-raw" in a or bool(self.stack and self.stack[-1]["raw"])
+        self.stack.append({"tag": tag, "timed": "data-in" in a, "quiet": quiet, "counts": [], "all": [], "raw": raw})
 
     def handle_endtag(self, tag):
         if tag in ("script", "style"): self.skip -= 1

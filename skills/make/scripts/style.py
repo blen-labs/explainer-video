@@ -6,7 +6,8 @@ python3 style.py apply <style> <project dir> [--force]
 apply copies into the project: scenes/base.css, scenes/cue.js, the style's scenes/style.css and its
 fonts (with their licences) into scenes/fonts/, build/stage.py and the style's build/look.py, an
 empty scenes/theme.css if there is none (theme.py writes it), and the style's example generator as
-build/gen.py if the project has none (--force replaces it). It records the style in style.json."""
+build/gen.py if the project has none (--force replaces it, keeping build/gen.py.bak). It records the
+style in style.json. It refuses, without --force, a project made before styles (no style.json)."""
 import json, re, shutil, sys
 from pathlib import Path
 
@@ -46,19 +47,27 @@ def apply(name, project, force=False):
     scenes, build = P / "scenes", P / "build"
     scenes.mkdir(parents=True, exist_ok=True); build.mkdir(parents=True, exist_ok=True)
     old = json.loads((P / "style.json").read_text()).get("style") if (P / "style.json").exists() else None
+    gen = build / "gen.py"
+    if old is None and gen.exists() and not force:
+        sys.exit("this project was made before styles: its build/gen.py does not use stage.py or base.css, so a style "
+                 "would break its page. Run again with --force to start build/gen.py from the style's example "
+                 "(the old one is kept as build/gen.py.bak), then move your scenes into it.")
     for f in ("base.css", "cue.js"):
         shutil.copyfile(SKILL / "assets" / f, scenes / f)
     shutil.copyfile(S / "style.css", scenes / "style.css")
     if not (scenes / "theme.css").exists():
         (scenes / "theme.css").write_text("/* Project theme. theme.py writes this file; the page loads it after style.css. */\n")
-    if (scenes / "fonts").exists():
-        shutil.rmtree(scenes / "fonts")
+    # replace only the font families this plugin ships; a font the user added stays
+    for fam in (p.name for p in (SKILL / "fonts").iterdir() if p.is_dir()):
+        if (scenes / "fonts" / fam).exists():
+            shutil.rmtree(scenes / "fonts" / fam)
     for fam in meta(name)["fonts"]:
         shutil.copytree(SKILL / "fonts" / fam, scenes / "fonts" / fam)
     shutil.copyfile(SKILL / "scripts" / "stage.py", build / "stage.py")
     shutil.copyfile(S / "look.py", build / "look.py")
-    gen = build / "gen.py"
     if force or not gen.exists():
+        if gen.exists():
+            shutil.copyfile(gen, build / "gen.py.bak"); print("kept the old generator as build/gen.py.bak")
         shutil.copyfile(S / "example" / "gen.py", gen)
         print("wrote build/gen.py from the style's example: replace its scenes with yours")
     elif old and old != name:

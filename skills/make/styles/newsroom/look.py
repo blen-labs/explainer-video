@@ -55,8 +55,9 @@ def stack(x, y, w, parts, tin, tout=None, total=None, h=64):
 
 def figure(x, y, a, b, label, tin, tout=None, dec=0, suffix="", d=1.2):
     """A number that counts from a to b at its cue (drawn by the page's time hook), with its label."""
+    a, b, d, dec = float(a), float(b), float(d), int(dec)
     e(f'<div class="abs" style="left:{x}px;top:{y}px"{timing(tin, tout, "fade", 0.3)}>'
-      f'<div class="fig" data-count="{a},{b},{tin},{d},{dec},{suffix}">{a}</div><p class="figl" style="margin-top:34px">{esc(label)}</p></div>')
+      f'<div class="fig" data-count="{a:g},{b:g},{tin},{d:g},{dec},{esc(suffix)}">{a:.{dec}f}{esc(suffix)}</div><p class="figl" style="margin-top:34px">{esc(label)}</p></div>')
 
 
 def caveat(text, tin, tout=None):

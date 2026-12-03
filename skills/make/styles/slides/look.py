@@ -11,7 +11,7 @@ def heading(n, title, kicker=None):
 
 
 def txt(x, y, s, tin, tout=None, style="", cls="", a="fade", d=None):
-    e(f'<p class="abs {cls}" style="left:{x:.0f}px;top:{y}px;{style}"{timing(tin, tout, a, d)}>{s}</p>')
+    e(f'<p class="abs {cls}" style="left:{x:.0f}px;top:{y}px;{style}"{timing(tin, tout, a, d)}>{esc(s)}</p>')
 
 
 def bar(x, y, w, h, color, tin, d=0.7, lin=False, tout=None):
@@ -21,7 +21,7 @@ def bar(x, y, w, h, color, tin, d=0.7, lin=False, tout=None):
 
 def card(x, y, w, tag, items, tout, hot=False):
     """items = [(cue, text)]: each line rises at its own cue; the card rises just before the first."""
-    rows = "".join(f'<div class="item"{timing(t, None, "rise")}><span class="dot"></span><p style="font-size:30px;line-height:1.3;color:var(--ink)">{s}</p></div>' for t, s in items)
+    rows = "".join(f'<div class="item"{timing(t, None, "rise")}><span class="dot"></span><p style="font-size:30px;line-height:1.3;color:var(--ink)">{esc(s)}</p></div>' for t, s in items)
     e(f'<div class="card{" hot" if hot else ""} abs" style="left:{x}px;top:{y}px;width:{w}px"{timing(plus(items[0][0], -0.4), tout, "rise")}><p class="tag">{esc(tag)}</p>{rows}</div>')
 
 

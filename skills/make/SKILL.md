@@ -213,7 +213,9 @@ Read `references/voice.md` before the first recording in a project. The rules in
   script, and it deletes the recording of a scene that is no longer in the script.
 - Picture only: edit the generator, then steps 7 to 9 (no recording, no download).
 - A different style: `style.py apply <style> <folder>`, then write the generator again with the new
-  style's helpers (start from its example), then steps 4 and 7 to 9. The recording stays.
+  style's helpers (start from its example), then steps 4 and 7 to 9. The recording stays. A project
+  made before styles (no `style.json`) needs `--force`, which keeps the old generator as
+  `build/gen.py.bak`.
 - "Less robotic": first look at the wording and the pauses (`pacing.py`),
   then speed and gap. Change the model only if the user asks, and treat it as a new download.
 

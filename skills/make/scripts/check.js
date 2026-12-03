@@ -37,7 +37,11 @@ const TIMING = JSON.parse(fs.readFileSync(timingPath, 'utf8'));
         const b = e.getBoundingClientRect();
         const cut = b.left < -1 || b.top < -1 || b.right > 1921 || b.bottom > 1081;
         if (cut && !e.closest('.world')) out.push('OFF ' + name(e) + ' ' + [b.left, b.top, b.right, b.bottom].map(Math.round));
-        else if (cut && e.children.length === 0 && e.textContent.trim()) out.push('CUT BY THE FRAME ' + name(e) + ' ' + [b.left, b.top, b.right, b.bottom].map(Math.round));
+        else if (e.closest('.world') && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) {
+          // Text can sit between child spans (syntax colours, highlights), so measure the text itself, not only leaf elements.
+          const rg = document.createRange(); rg.selectNodeContents(e); const q = rg.getBoundingClientRect();
+          if (q.left < -1 || q.top < -1 || q.right > 1921 || q.bottom > 1081) out.push('CUT BY THE FRAME ' + name(e) + ' ' + [q.left, q.top, q.right, q.bottom].map(Math.round));
+        }
         if (e.children.length === 0 && e.textContent.trim() && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== 'visible') out.push('CLIP ' + name(e) + ' ' + e.scrollWidth + '>' + e.clientWidth);
       }
       all.forEach(e => { e.style.pointerEvents = 'auto'; });

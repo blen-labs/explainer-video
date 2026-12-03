@@ -84,9 +84,10 @@ def union(*boxes):
 
 class Camera:
     """A world: a canvas larger than the stage, and a camera that moves over it. Place elements in
-    world coordinates between open() and close(), then plan shots with frame() and move():
-    each shot is a box (x, y, w, h) that the camera fits into the 1920 x 1080 frame with a margin.
-    The moves are written into the page when it is written, so plan them in any order of code."""
+    world coordinates between open() and close(), then plan shots with move(): each shot is a box
+    (x, y, w, h) that the camera fits into the 1920 x 1080 frame with a margin. Call move() in the
+    order the shots play: each move starts from where the one before it ended. The moves are written
+    into the page when it is written, so move() can come after close()."""
     n = 0
 
     def __init__(self, w=3840, h=2160, first=None, pad=140, tin="1", safe=(0, 0, 0, 0)):
@@ -175,6 +176,8 @@ def _finish(title):
             t0 = at(cue)
             if t0 < last - 1e-6:
                 bad += 1; print("A MOVE STARTS BEFORE THE ONE BEFORE IT HAS ENDED:", cue, tag[:80])
+            if o and t0 > at(o.group(1)) - 0.5 + 1e-6:
+                bad += 1; print("A MOVE STARTS AFTER THE ELEMENT HAS LEFT:", cue, o.group(1), tag[:80])
             last = t0 + dur
     for m in re.finditer(r'data-count="[^"]*?,[^"]*?,([^",]+)', html_out):
         at(m.group(1))
@@ -182,7 +185,8 @@ def _finish(title):
     OUT.write_text(html_out)
 
     if CUES:
-        refs = sorted({m.group(1) for m in re.finditer(r'(?:data-(?:in|out)="|\[")(\d+\.\d+)(?![\d.])', html_out)},
+        found = re.finditer(r'(?:data-(?:in|out)="|\["|data-count="[^,"]*,[^,"]*,)(\d+\.\d+)(?![\d.])', html_out)
+        refs = sorted({m.group(1) for m in found},
                       key=lambda r: tuple(map(int, r.split("."))))
         for r in refs:
             n, k = map(int, r.split("."))

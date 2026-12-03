@@ -30,4 +30,4 @@ yellow highlighter.
 | `bars(x, y, w, rows, tin, tout, unit, source, vmax)` | a bar chart; a row is `(label, value, shown, cue, hot)` |
 | `stack(x, y, w, parts, tin, tout, total)` | one bar in parts that build in order; a part is `(label, value, cue)` |
 | `figure(x, y, a, b, label, tin, tout, dec, suffix)` | a number that counts from a to b |
-| `caveat(text, tin, tout)` | a small note at the bottom: what is an illustration or a model |
+| `caveat(text, tin, tout)` | a small note at the top right: what is an illustration or a model |

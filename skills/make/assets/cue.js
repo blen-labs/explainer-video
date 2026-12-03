@@ -26,7 +26,7 @@
     var ease = el.dataset.ease || (el.dataset.lin ? 'linear' : EASE);
     var list = [anim(el.dataset.a || 'fade', el.dataset.d || 0.7, ease, at(el.dataset.in), 'both')];
     if (el.dataset.moves) JSON.parse(el.dataset.moves).forEach(function (m) {
-      list.push(anim(m[1], m[2] || 1, m[3] || MOVE, at(m[0]), 'forwards'));
+      list.push(anim(m[1], m[2] == null ? 1 : m[2], m[3] || MOVE, at(m[0]), 'forwards'));
     });
     if (el.dataset.out) list.push(anim('out', 0.5, 'ease', at(el.dataset.out) - 0.5, 'forwards'));
     el.style.animation = list.join(', ');
@@ -34,7 +34,7 @@
   // Counters: drawn from the video time only, so every render gives the same frames.
   var counters = [].slice.call(document.querySelectorAll('[data-count]')).map(function (el) {
     var p = el.dataset.count.split(',');
-    return { el: el, a: +p[0], b: +p[1], t0: at(p[2]), d: +p[3] || 1, dec: +p[4] || 0, suf: p[5] || '' };
+    return { el: el, a: +p[0], b: +p[1], t0: at(p[2]), d: +p[3] || 1, dec: +p[4] || 0, suf: p.slice(5).join(',') };
   });
   if (counters.length) {
     window.__seek = function (t) {

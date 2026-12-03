@@ -30,4 +30,4 @@ and prints its real output.
 | `terminal(id, x, y, w, rows, tin, tout)` | rows `("$ command", cue)` are typed, other rows print at their cue |
 | `lines(id, a, b, pad=40)` | the box of lines a to b, for `cam.move()` |
 | `title(n, text, kicker=None)` | the scene title, fixed on screen |
-| `caveat(text, tin, tout)` | a small note at the bottom |
+| `caveat(text, tin, tout)` | a small note at the top right |

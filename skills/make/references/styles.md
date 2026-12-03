@@ -60,11 +60,12 @@ more slowly than a page of CSS animations alone.
 frame. Place elements in world coordinates between `cam.open()` and `cam.close()`, then plan shots:
 
 ```python
-cam.move("2.1+0.4", frame("api", "database"), d=1.6)   # at that cue, frame these parts
+cam.move("2.1+0.4", (1200, 300, 1400, 700), d=1.6)     # at that cue, frame this box of the world
+cam.move("2.2+0.2", union(box_a, box_b))              # boxes joined; blueprint's frame("api", "db") gives them by name
 ```
 
 A shot is a box `(x, y, w, h)`; the camera fits it into the frame, inside the safe area, with a
-margin. Shots in order, each after the one before has ended. `union(*boxes)` joins boxes. Never
+margin. Call `move()` in the order the shots play, each after the one before has ended. `union(*boxes)` joins boxes. Never
 hand-type a transform. `check.js` ignores what is wholly outside the frame and reports text that the
 frame cuts (`CUT BY THE FRAME`): widen or move the shot, or move the text.
 
