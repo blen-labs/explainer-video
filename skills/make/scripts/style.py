@@ -46,7 +46,8 @@ def apply(name, project, force=False):
     P, S = Path(project), STYLES / name
     scenes, build = P / "scenes", P / "build"
     scenes.mkdir(parents=True, exist_ok=True); build.mkdir(parents=True, exist_ok=True)
-    old = json.loads((P / "style.json").read_text()).get("style") if (P / "style.json").exists() else None
+    conf = json.loads((P / "style.json").read_text()) if (P / "style.json").exists() else {}
+    old = conf.get("style")
     gen = build / "gen.py"
     if old is None and gen.exists() and not force:
         sys.exit("this project was made before styles: its build/gen.py does not use stage.py or base.css, so a style "
@@ -72,7 +73,8 @@ def apply(name, project, force=False):
         print("wrote build/gen.py from the style's example: replace its scenes with yours")
     elif old and old != name:
         print(f"the style changed from {old} to {name}: build/gen.py still uses {old}'s helpers; rewrite its scenes with {name}'s look.py")
-    (P / "style.json").write_text(json.dumps({"style": name}) + "\n")
+    # keep the user's other choices (the music) when the style changes
+    (P / "style.json").write_text(json.dumps({**conf, "style": name}) + "\n")
     print(f"style {name} applied to {P}: fonts {', '.join(meta(name)['fonts'])}")
 
 
