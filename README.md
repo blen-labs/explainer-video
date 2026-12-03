@@ -28,8 +28,10 @@ Ask for the video in your own words, and name a style first if you know the one 
 /explainer-video:make a three-minute video of this design document for the team
 ```
 
-If you say little, Claude reads the material and asks once: the style, who will watch, the length,
-and what the video must show. It asks before each download. It checks the layout, the captions and
+If you say little, Claude reads the material and asks what your line left open, in two short
+rounds with its pick first in each: before the script (the style, who will watch, the length, what
+it must show), and at the stills, before the slow part (record or change, the music, the voice).
+Click to accept its picks, or type your own. It asks before each download. It checks the layout, the captions and
 the pronunciation itself, but it cannot hear: listen to the video before you share it.
 
 ## Styles
