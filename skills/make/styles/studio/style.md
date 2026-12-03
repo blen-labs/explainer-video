@@ -1,6 +1,6 @@
 ---
 name: studio
-description: A product film; a calm sage desk with a grid, real surfaces (a window, a prompt box, a list, a terminal) that float on it, a cursor that does the work, a camera that pushes in on each action, a line drawing that opens the film and grows into the first window, a quiet music bed and soft interface sounds under the voice.
+description: A product video; a calm sage desk with a grid, real surfaces (a window, a prompt box, a list, a terminal) that float on it, a cursor that does the work, a camera that pushes in on each action, a line drawing that opens the film and grows into the first window, a quiet music bed and soft interface sounds under the voice.
 best_for: product updates, feature launches, a workflow or a tool shown step by step, anything a person does on a screen
 fonts: libre-franklin, ibm-plex-sans, ibm-plex-mono
 music: bright
@@ -20,7 +20,7 @@ and each panel has a soft sound of its own.
 ## The voice
 
 - Write the script to this section once the style is chosen.
-- A product film, not a tutorial. Open on a hook: the result, or the chore it removes, in one
+- A product video, not a tutorial. Open on a hook: the result, or the chore it removes, in one
   short line. Name the product in the next line or two.
 - Then one real task from start to end, in the present tense, as it happens on screen. Talk to the
   viewer ("you", "we"), and say each action just before the cursor does it: the cue drives it.
