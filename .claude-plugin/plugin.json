@@ -1,7 +1,7 @@
 {
   "name": "explainer-video",
   "description": "Make a narrated explainer video with motion graphics from a script: an HTML page timed against a local text-to-speech voice, rendered to MP4 with captions.",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "author": {
     "name": "BLEN, Inc.",
     "url": "https://blenlabs.com"
