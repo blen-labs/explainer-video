@@ -25,7 +25,7 @@ def doc(x, y, w, source, lines, tin, tout=None):
 
 def bars(x, y, w, rows, tin, tout=None, unit="", source=None, vmax=None, row_h=96):
     """A bar chart on one scale. rows: (label, value, shown, cue, hot). The bars grow at their cues."""
-    vmax = vmax or max(r[1] for r in rows)
+    vmax = vmax or max(r[1] for r in rows) or 1          # all zero: the bars stay at zero, the labels still show
     lw = 340
     for i, (label, v, shown, cue, hot) in enumerate(rows):
         yy = y + i * row_h
@@ -42,14 +42,14 @@ def bars(x, y, w, rows, tin, tout=None, unit="", source=None, vmax=None, row_h=9
 
 def stack(x, y, w, parts, tin, tout=None, total=None, h=64):
     """One bar made of parts that build in order, on one scale. parts: (label, value, cue)."""
-    tot = total or sum(p[1] for p in parts)
+    tot = total or sum(p[1] for p in parts) or 1
     cx = x
     shades = ["#191919", "#4a4640", "#7a746a", "#a39b8d", "#c4122f"]
     for i, (label, v, cue) in enumerate(parts):
         pw = w * v / tot
-        e(f'<div class="abs" style="left:{cx:.0f}px;top:{y}px;width:{pw - 4:.0f}px;height:{h}px;background:{shades[i % len(shades)]};transform-origin:left"'
+        e(f'<div class="abs" style="left:{cx:.0f}px;top:{y}px;width:{max(0, pw - 4):.0f}px;height:{h}px;background:{shades[i % len(shades)]};transform-origin:left"'
           f'{timing(cue, tout, "grow", 0.6)}></div>')
-        e(f'<p class="abs lbl" style="left:{cx:.0f}px;top:{y + h + 14}px;width:{pw - 8:.0f}px;font-size:24px"{timing(plus(cue, 0.3), tout, "fade", 0.4)}>{esc(label)}</p>')
+        e(f'<p class="abs lbl" style="left:{cx:.0f}px;top:{y + h + 14}px;width:{max(120, pw - 8):.0f}px;font-size:24px"{timing(plus(cue, 0.3), tout, "fade", 0.4)}>{esc(label)}</p>')
         cx += pw
 
 
