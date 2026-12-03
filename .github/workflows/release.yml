@@ -1,0 +1,24 @@
+# Keeps one open release pull request, built from the Conventional Commit subjects merged to main:
+# it raises the version in .claude-plugin/plugin.json and adds the changes to CHANGELOG.md. Merging
+# that pull request (and only that) tags vX.Y.Z and publishes the GitHub release; the marketplace
+# (blencorp/claude-plugins) then opens its own pull request to pin the new commit.
+name: release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: googleapis/release-please-action@0dfd8538845b8e92600d271a895a5372865d4062 # v5.0.0
