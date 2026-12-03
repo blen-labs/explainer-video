@@ -18,19 +18,42 @@ The user's request as typed after the command: $ARGUMENTS
 If its first word names a style (`studio`, `paper`, `system`), use that style and
 treat the rest as the request. Otherwise all of it is the request, and you choose the style in step 3.
 
-**When the request is thin, ask once, up front.** If the user typed only the command, or a line
-that does not say what the video is for, read the material you were given first, then ask in one
-question card (the `AskUserQuestion` tool, when you have it), with at most four questions:
+**Ask in two short rounds, and only what the request leaves open.** Most users type one line; two
+question cards (the `AskUserQuestion` tool, or the same questions in one message when you do not
+have it) turn it into the video they meant. Skip each question the request already answers, and skip a card when it answers all of it. Put
+your recommended answer first in each question, marked "(Recommended)", so one click accepts them
+all; the user can also type their own answer ("warm and a bit nerdy", "lo-fi piano", "our brand
+blue"). If no one is there to answer, take the recommended answers and list them in your report.
+A download and text sent to ElevenLabs need a real yes: a click on an option that states the size,
+or that the text goes to ElevenLabs, is one, and so is a request that names ElevenLabs. With no
+answer, download nothing and send nothing: go as far as the files on disk allow, stop at the first
+step that needs a download, and say why.
 
-- the style: the two that fit the material best, your pick first and marked "(Recommended)", each
-  with what it is for (`style.py list` prints the previews; give their paths);
-- who will watch it, and where (a team channel, a customer, a launch post);
-- the length: about 1 minute, about 2 minutes, or as long as the material needs;
-- what it must show, when the material holds more than one story.
+- **Card 1, before the script.** Read the material first, so your picks fit it. At most four
+  questions:
+  - the style: the two that fit the material best, each with what it is for and its preview path
+    (`style.py list` prints them);
+  - who will watch it, and where (a team channel, a customer, a launch post). The tone follows
+    from the answer: plain for a review, lively for a launch. Say in the report which tone you used;
+  - the length: about 1 minute, about 2 minutes, or as long as the material needs;
+  - what it must show, when the material holds more than one story.
+- **Card 2, at the stills, before the voice and the render** (the slow steps). Send the contact
+  sheets (`frames.py --stills`) and the scene titles, then ask at most four questions:
+  - the picture and the story: "Record it" or "Change something" (the user types what);
+  - the music: the style's mood first, then the others by how they sound (bright: upbeat and warm;
+    calm: quiet and slow; pulse: steady and driving) and "No music";
+  - the voice, only when an ElevenLabs key is set: ElevenLabs (the narration text goes to
+    ElevenLabs) or the local voice (nothing leaves the machine). The answer is the yes that the
+    voice section asks for;
+  - the voice download, only when no key is set and the local voice is not on disk yet: the files
+    and packages, their source and size, and whether to keep the model until the video is accepted.
 
-Each question has a default you can take, so the user can accept them all with one click. Ask
-nothing else until the stills, except before a download. If no one is there to answer, take the
-defaults and say which you took in your report.
+  A brand colour or logo is not a question: say in one line under the card that "Change
+  something" can add one. After a change, send the new sheets and ask only "Record it" or "Change
+  something".
+
+Ask nothing else, except before a download that the cards did not cover: the renderer comes
+before card 2, and the voice section lists the others.
 
 The method exists because of three facts about you. You cannot hear, so pronunciation is checked as
 phonemes before recording, and a person must listen at the end. You cannot watch, so you look at
@@ -39,7 +62,7 @@ every number in it must be true on the day it is rendered.
 
 ## What you deliver
 
-In one project folder (ask where, or use a folder beside the source material):
+In one project folder (the one the user names, or a new folder beside the source material):
 
 - `script.md`: the scenes: what is on screen, and the narration.
 - `sources.md`: one row for each claim and number: where it comes from.
@@ -57,25 +80,24 @@ rendering) come after the checks that would make you redo them.
    count, and total from raw data with a script; do not copy a number from a summary. Leave out what
    you cannot source, and say so in a "Left out on purpose" list.
 2. **Script.** Write `script.md` in the format below. Write for the ear.
-3. **Style.** If the user named one, use it. If you asked in the question card, use the answer.
-   Otherwise choose the two styles that fit the material (the table below), show the user their
-   preview images (`style.py list` prints the paths), and ask. If no one is there to answer, take
-   the best fit and say why in your report. Then
+3. **Style.** If the user named one, use it; if not, card 1 asked. If no one answered, take the
+   best fit (the table below) and say why in your report. Then
    `style.py apply`, and `theme.py` if the user has a colour or a logo. If the style's `style.md`
    has a section on the voice, revise the script to it now.
 4. **Picture with provisional timing.** `prov_timing.py`, `combine.py`, your generator, then
    `check.mjs`, `slopcheck.py`, and stills. Look at the stills. Fix the layout now, while a change
-   costs seconds.
+   costs seconds. Then ask card 2.
 5. **Pronunciation.** With Kokoro, `phonemes.py` on the script; read every line of its output.
-6. **Voice.** Pick the engine (below). Ask before any download, and before text goes to ElevenLabs.
+6. **Voice.** Pick the engine (below). Card 2 asks before text goes to ElevenLabs and before the
+   voice download; if you did not ask it, ask now.
    Record with `tts_elevenlabs.py` or `tts.py`, then read `pacing.py`.
 7. **Final page.** `combine.py` on the real timing, the generator again with the cue table,
    `check.mjs`, `slopcheck.py`.
 8. **Render and join.** `render.mjs` in video mode, `srt.py`, `sound.py` (the style's music bed and
    interface sounds, if it has them), `mux.sh` with the `sound/` folder. The music is the user's
-   choice, and the style only gives the default. When the request says anything about music, pass
-   the closest mood: `sound.py --music bright` (upbeat, warm), `calm` (quiet, slow), `pulse`
-   (steady, driving), or `off`; say in the report which one you chose and why. With no word about
+   choice, and the style only gives the default. When the request or card 2 says anything about
+   music, pass the closest mood: `sound.py --music bright` (upbeat, warm), `calm` (quiet, slow),
+   `pulse` (steady, driving), or `off`; say in the report which one you chose and why. With no word about
    it, the style's mood plays. If the user wants no sound at all, skip `sound.py` and run `mux.sh`
    without the `sound/` folder: the voice alone.
 9. **Check the final file.** `frames.py` and look at every sheet; `capcheck.py` on the captions
@@ -197,8 +219,8 @@ Read `references/voice.md` before the first recording in a project. The rules in
 - **Pick the engine.** Check whether a key is set, without printing it:
   `test -n "$ELEVENLABS_API_KEY" && echo set`. If it is set, record with `tts_elevenlabs.py`: one
   request per scene, natural flow across sentences, no download. Before the first recording in a
-  project, tell the user that the narration text goes to ElevenLabs, and wait for a yes. If no key
-  is set, or the user says no, record with Kokoro (`tts.py`), locally. Use one engine and one voice
+  project, tell the user that the narration text goes to ElevenLabs, and wait for a yes (card 2
+  asks it). If no key is set, or the user says no, record with Kokoro (`tts.py`), locally. Use one engine and one voice
   for the whole video; both scripts write the same `audio/` files. Never ask for the key in chat,
   never put it in a command, a file, or a log; the user sets it in their shell profile.
 - **Ask before each download** and state the file, the source, and the size: the model (326 MB)
