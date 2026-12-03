@@ -11,17 +11,17 @@ is never an argument, so it does not reach a command line or a log. The script t
 ElevenLabs: say so to the user before the first recording.
 
 python3 tts_elevenlabs.py <script.md> <out dir> [--voice ID] [--model eleven_v4] [--say say.json]
-                          [--seed 7] [--only s03,s07]
+                          [--seed 7] [--only s03,s07] [--lead 0.4] [--tail 0.9] [--dry-run]
 python3 tts_elevenlabs.py --voices            the voices this key can use: id, name, description
 No packages: the Python standard library only."""
-import argparse, base64, json, os, re, sys, urllib.error, urllib.request, wave
+import argparse, base64, json, os, re, sys, time, urllib.error, urllib.request, wave
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))   # `python -I` leaves this folder off the path
 import narration
 
 API = "https://api.elevenlabs.io"
-SR, LEAD, TAIL = 24000, 0.7, 1.8
-VOICE = "21m00Tcm4TlvDq8ikWAM"         # Rachel, a calm American narrator from the default voices
+SR = 24000
+VOICE = "JBFqnCBsd6RMkjVDRZzb"         # George, a warm narrator from the default voices; --voices lists others
 NO_CONTEXT = {"eleven_v3"}            # models that do not take previous_text / next_text
 
 
@@ -36,14 +36,18 @@ def key():
 def call(method, path, body=None):
     req = urllib.request.Request(API + path, method=method, data=json.dumps(body).encode() if body else None,
                                  headers={"xi-api-key": key(), "Content-Type": "application/json", "Accept": "application/json"})
-    try:
-        with urllib.request.urlopen(req, timeout=300) as r:
-            return json.load(r)
-    except urllib.error.HTTPError as err:
-        detail = err.read().decode("utf-8", "replace")[:400]
-        if err.code == 401:
-            sys.exit("ElevenLabs refused the key (401). Check ELEVENLABS_API_KEY.")
-        raise RuntimeError(f"ElevenLabs answered {err.code}: {detail}") from None
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(req, timeout=300) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as err:
+            detail = err.read().decode("utf-8", "replace")[:400]
+            if err.code == 401:
+                sys.exit("ElevenLabs refused the key (401). Check ELEVENLABS_API_KEY.")
+            if err.code in (429, 500, 502, 503, 504) and attempt < 3:
+                print(f"ElevenLabs answered {err.code}; trying again in {2 ** attempt} s", flush=True)
+                time.sleep(2 ** attempt); continue
+            raise RuntimeError(f"ElevenLabs answered {err.code}: {detail}") from None
 
 
 def list_voices():
@@ -73,11 +77,13 @@ def speak(text, a, prev_text, next_text):
 
 
 def cues_for(sents, starts, ends, offset):
-    """Sentence k starts at its first character and ends at its last, in the joined text."""
+    """Sentence k starts at its first character and ends at its last, in the joined text. Each
+    sentence also keeps the times of its words, for visuals that react inside a sentence."""
     out, pos = [], 0
     for s in sents:
-        i, j = pos, pos + len(s) - 1
-        out.append({"text": s, "start": round(offset + starts[i], 3), "end": round(offset + ends[j], 3)})
+        words = [{"word": m.group(0), "start": round(offset + starts[pos + m.start()], 3), "end": round(offset + ends[pos + m.end() - 1], 3)}
+                 for m in re.finditer(r"\S+", s)]
+        out.append({"start": words[0]["start"], "end": words[-1]["end"], "words": words})
         pos += len(s) + 1
     return out
 
@@ -90,12 +96,16 @@ def main():
     p.add_argument("--say", help="JSON list of [regex, replacement]: respelling for the voice only")
     p.add_argument("--seed", type=int, default=7, help="the same seed gives a close second recording")
     p.add_argument("--only", help="scene keys to record again, comma separated")
+    p.add_argument("--lead", type=float, default=0.4, help="seconds of silence before a scene's speech")
+    p.add_argument("--tail", type=float, default=0.9, help="seconds of silence after it")
+    p.add_argument("--dry-run", action="store_true", help="print what would be sent and its size; send nothing")
     a = p.parse_args()
     if a.voices:
         return list_voices()
     if not (a.script and a.out):
         p.error("give <script.md> and <out dir>, or --voices")
-    key()
+    if not a.dry_run:
+        key()
     SAY = narration.load_say(a.say)
     SCENES = narration.scenes(a.script)
     KEYS = [sc["key"] for sc in SCENES]
@@ -114,7 +124,16 @@ def main():
         tmp.replace(OUT / "timing.json")
 
     # The voice gets each sentence as respelled by say.json; captions keep the script's spelling.
-    said = {sc["key"]: [narration.spoken(s, SAY) for s in sc["sentences"]] for sc in SCENES}
+    said = {sc["key"]: [" ".join(narration.spoken(s, SAY).split()) for s in sc["sentences"]] for sc in SCENES}
+    for sc in SCENES:
+        for s, x in zip(sc["sentences"], said[sc["key"]]):
+            if not x:
+                sys.exit(f"say.json leaves nothing to say for this sentence of {sc['key']}: {s!r}")
+    if a.dry_run:
+        todo = [sc for sc in SCENES if sc["sentences"] and (not ONLY or sc["key"] in ONLY)]
+        n = sum(len(" ".join(said[sc["key"]])) for sc in todo)
+        print(f"would send {len(todo)} scenes, {n} characters, to {engine}; nothing sent")
+        return
     chars = 0
     for n, sc in enumerate(SCENES):
         k = sc["key"]
@@ -128,9 +147,9 @@ def main():
             next_text = next((" ".join(said[x["key"]]) for x in SCENES[n + 1:] if x["sentences"]), "")
             audio, starts, ends = speak(text, a, prev_text, next_text)
             chars += len(text)
-            spoken_cues = cues_for(said[k], starts, ends, LEAD)
-            cues = [{"text": s, "start": c["start"], "end": c["end"]} for s, c in zip(sc["sentences"], spoken_cues)]
-            pcm = b"\0\0" * int(LEAD * SR) + audio + b"\0\0" * int(TAIL * SR)
+            spoken_cues = cues_for(said[k], starts, ends, a.lead)
+            cues = [{"text": s, **c} for s, c in zip(sc["sentences"], spoken_cues)]
+            pcm = b"\0\0" * int(a.lead * SR) + audio + b"\0\0" * int(a.tail * SR)
         with wave.open(str(OUT / f"{k}.wav"), "wb") as w:
             w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm)
         timing[k] = {"title": sc["title"], "duration": round(len(pcm) / 2 / SR, 3), "cues": cues, "voice": engine}

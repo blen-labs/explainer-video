@@ -31,8 +31,14 @@ python3 S/scripts/tts_elevenlabs.py P/script.md P/audio --say P/build/say.json -
   smoothly; a model that does not take it (`eleven_v3`) is recorded scene by scene.
 - `--model` defaults to `eleven_v4`, which ElevenLabs recommends for video narration;
   `eleven_multilingual_v2` is steadier for long text. `--voice` takes a voice id from `--voices`;
-  the default is Rachel, a calm American narrator. `--seed` (default 7) makes a second recording
-  close to the first.
+  the default is George, a warm narrator from ElevenLabs' default voices. `--seed` (default 7)
+  makes a second recording close to the first.
+- Scenes have 0.4 s of silence before the speech and 0.9 s after (`--lead`, `--tail`), so a scene
+  change is a short breath, not dead air. Each sentence in `timing.json` also keeps the times of
+  its words.
+- `--dry-run` prints the scenes and the number of characters a recording would send, and sends
+  nothing. A full recording sends every narrated scene again; use `--only` for one scene.
+- A busy or failing service (429, 5xx) is tried again up to three times.
 - `timing.json` records the engine, model, and voice of each scene. The script warns when scenes
   were recorded with different voices: record them all again with one.
 - `say.json` respellings apply, as for Kokoro. Captions keep the script's spelling.
