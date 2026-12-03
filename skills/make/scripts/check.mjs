@@ -2,7 +2,7 @@
 // At each time: visible elements off the 1920x1080 frame, text cut by the frame in a camera world,
 // text clipped by its box, visible text that intersects other visible text or a drawn block, and text
 // in the caption zone (the middle of the bottom 150 px, where players draw captions), and text too
-// small to read once the video is compressed (a line under 16 px on screen). It prints
+// small to read at a glance or in a small player (a line under 24 px on screen). It prints
 // "t=<time> ok" or the findings. It is a net, not a judge: an overlap drawn on purpose shows here too.
 // Look at the frames as well. No browser: Takumi lays the page out, engine.mjs gives the time.
 import { loadPage, makeRenderer, renderOptions, parseBody, parseStyle, cascade, loadTakumi } from "./engine.mjs";
@@ -127,10 +127,11 @@ for (const t of timesArg.split(",").map(Number)) {
   const blocks = vis.filter(e => painted(e) && bg(e) !== PAPER && !textOf(e).trim() && e.op > 0.5 && !e.svgRoot &&
     !covers.some(c => c !== e && later(e, c) && (q => q.left >= c.box.left && q.right <= c.box.right && q.top >= c.box.top && q.bottom <= c.box.bottom)(e.box)));
   for (const e of leaves) if (hit(e.tbox, CAPTIONS)) out.push("IN THE CAPTION ZONE " + name(e) + " " + R(e.tbox));
-  // a line that a camera shot or a small size leaves under 16 px (a 12 px font) is a smudge in a compressed video
+  // a line that a camera shot or a small size leaves under 24 px on screen (an 18 px font) cannot be read at a
+  // glance, and in a player shrunk to half size it is a smudge: a wide shot shows names, a close-up the detail
   for (const e of leaves) {
     const hs = e.runs.filter(([, q]) => q.text.trim()).map(([tf, q]) => { const b = boxOf(tf, q.x, q.y, q.width, q.height); return b.bottom - b.top; });
-    if (hs.length && Math.max(...hs) < 16) out.push(`TOO SMALL TO READ (${Math.round(Math.max(...hs))} px) ` + name(e));
+    if (hs.length && Math.max(...hs) < 24) out.push(`TOO SMALL TO READ (${Math.round(Math.max(...hs))} px) ` + name(e));
   }
   for (let i = 0; i < leaves.length; i++) {
     const a = leaves[i];
