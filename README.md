@@ -76,7 +76,9 @@ To make your own style, a brand or a team look, see [`references/styles.md`](ski
   [`requirements-tts.lock`](skills/make/scripts/requirements-tts.lock) (versions and hashes), and the Kokoro
   model (about 326 MB, fetched at a pinned revision with a checksum, only after you say yes)
 
-Tested on macOS (Apple silicon) and Linux (x86_64), with Python 3.14, Node 22, and FFmpeg 6.
+Tested on macOS (Apple silicon) with Python 3.14, Node 24, and FFmpeg 6. Release 0.3.0 was also
+tested on Linux (x86_64); the browser-free renderer is not yet tested there. Takumi ships builds
+for Linux x64 and arm64 (glibc and musl), macOS, and Windows.
 
 ## What is in the skill
 

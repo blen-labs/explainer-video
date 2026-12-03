@@ -12,7 +12,8 @@ public issue for a vulnerability.
 - Its scripts run only when Claude Code runs them in your session, under your permission settings.
 - It renders a local HTML page with no browser: `engine.mjs` computes each frame, and Takumi, a
   Rust renderer, draws it. The engine reads stylesheets, fonts, and images from the scene folder
-  only and stops on any other URL. Scripts in the page do not run.
+  only: it stops on a URL, an absolute path, a path that leaves the folder, or `@import`. Scripts in
+  the page do not run.
 - It downloads nothing by itself. The skill tells the agent to ask before each download.
 
 ## Pins

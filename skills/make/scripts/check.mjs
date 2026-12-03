@@ -34,7 +34,10 @@ const fontCovers = page.fonts.map(f => coverage(f.data));
 const missing = new Map();
 (function walk(el) { for (const c of el.children) {
   if (c.tag) { if (!c.svgRoot || c.tag === "text" || c.tag === "tspan") walk(c); continue; }
-  const txt = c.text.replace(/&[a-z]+;|&#\d+;/gi, " ");
+  const NAMED = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", rarr: "\u2192", larr: "\u2190", mdash: "\u2014", ndash: "\u2013", hellip: "\u2026", middot: "\u00b7", times: "\u00d7", check: "\u2713" };
+  // entities are characters too: &rarr; draws an arrow, and needs a font that has one
+  const txt = c.text.replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d))
+    .replace(/&([a-z]+);/gi, (_, n) => NAMED[n.toLowerCase()] ?? "\ufffd");
   for (const ch of txt) { const cp = ch.codePointAt(0); if (cp > 32 && !fontCovers.some(f => f(cp))) missing.set(ch, (missing.get(ch) || new Set()).add(txt.trim().slice(0, 40))); }
 } })(page.doc.root);
 for (const [ch, where] of missing) console.log(`NO FONT HAS ${JSON.stringify(ch)} (U+${ch.codePointAt(0).toString(16).toUpperCase().padStart(4, "0")}): ${[...where].slice(0, 3).join(" | ")}`);

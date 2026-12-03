@@ -4,15 +4,16 @@
 @font-face{font-family:"Inter";src:url(fonts/inter/inter-latin-800-normal.woff2) format("woff2");font-weight:800;font-style:normal}
 @font-face{font-family:"JetBrains Mono";src:url(fonts/jetbrains-mono/jetbrains-mono-latin-400-normal.woff2) format("woff2");font-weight:400;font-style:normal}
 @font-face{font-family:"JetBrains Mono";src:url(fonts/jetbrains-mono/jetbrains-mono-latin-600-normal.woff2) format("woff2");font-weight:600;font-style:normal}
-/* launch: a product film. A dark stage lit by coloured light, glass cards, beams of light between them,
+/* launch: a product film. theme.py's --accent colours the light, the glow, and the tiles; --accent2 is
+   the second light (cyan), for comets and gradients. A dark stage lit by coloured light, glass cards, beams of light between them,
    type that comes into focus, spring motion, depth from parallax and rack focus. */
 :root{--paper:#05050a;--ink:#f4f4f7;--body:#b9b9c6;--muted:#7d7d8c;--line:rgba(255,255,255,.13);--rule:#1a1a26;
-  --accent:#8f7cff;--accent2:#38d6ff;--accent-ink:#cbc2ff;--ok:#3ee58f;
+  --accent:#8f7cff;--accent2:#38d6ff;--ok:#3ee58f;
   --sans:Inter,sans-serif;--mono:"JetBrains Mono",monospace}
 section{background:#05050a}
 /* light: fixed behind the world, larger than the frame so parallax never shows an edge */
 .sky{position:absolute;left:-400px;top:-400px;width:2720px;height:1880px;transform-origin:50% 50%;
-  background:radial-gradient(ellipse 980px 700px at 26% 30%,rgba(112,82,255,.50),rgba(112,82,255,0) 70%),
+  background:radial-gradient(ellipse 980px 700px at 26% 30%,color-mix(in srgb,var(--accent) 50%,transparent),color-mix(in srgb,var(--accent) 0%,transparent) 70%),
     radial-gradient(ellipse 900px 640px at 78% 68%,rgba(34,170,255,.34),rgba(34,170,255,0) 70%),
     radial-gradient(ellipse 760px 520px at 62% 18%,rgba(255,84,196,.16),rgba(255,84,196,0) 70%)}
 .vignette{position:absolute;left:0;top:0;width:1920px;height:1080px;background:radial-gradient(ellipse 1300px 820px at 50% 46%,rgba(0,0,0,0) 55%,rgba(0,0,0,.72) 100%)}
@@ -20,9 +21,9 @@ section{background:#05050a}
 /* cards */
 .card{position:absolute;border-radius:30px;background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.025));
   border:2px solid rgba(255,255,255,.12);box-shadow:0 40px 90px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,255,255,.10)}
-.card.hot{border-color:rgba(160,140,255,.75);box-shadow:0 0 70px rgba(143,124,255,.40),0 40px 90px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,255,255,.16)}
+.card.hot{border-color:color-mix(in srgb,var(--accent) 75%,transparent);box-shadow:0 0 70px color-mix(in srgb,var(--accent) 40%,transparent),0 40px 90px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,255,255,.16)}
 .card .ic{position:absolute;left:34px;top:34px;width:76px;height:76px;border-radius:20px;
-  background:linear-gradient(135deg,rgba(143,124,255,.95),rgba(56,214,255,.85));box-shadow:0 10px 30px rgba(110,90,255,.45)}
+  background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 95%,transparent),rgba(56,214,255,.85));box-shadow:0 10px 30px color-mix(in srgb,var(--accent) 45%,transparent)}
 .card .ic svg{position:absolute;left:18px;top:18px}
 .card .lbl{position:absolute;left:134px;top:34px;font:700 42px/1.1 var(--sans);color:var(--ink);letter-spacing:-.5px;white-space:nowrap}
 .card .sub{position:absolute;left:134px;top:88px;font:400 28px/1.25 var(--sans);color:var(--body);white-space:nowrap}
@@ -30,7 +31,7 @@ section{background:#05050a}
 /* beams of light along wires; sparks travel on them */
 svg.beams{position:absolute;left:0;top:0;overflow:visible}
 svg.beams path{fill:none;stroke-linecap:round}
-.beam-halo{stroke:rgba(143,124,255,.22);stroke-width:18}
+.beam-halo{stroke:color-mix(in srgb,var(--accent) 22%,transparent);stroke-width:18}
 .beam{stroke:rgba(200,190,255,.9);stroke-width:4}
 .spark{position:absolute;left:0;top:0;width:150px;height:14px;margin:-7px 0 0 -136px;border-radius:7px;offset-rotate:auto;
   background:linear-gradient(90deg,rgba(56,214,255,0),rgba(56,214,255,.6) 60%,#ffffff);box-shadow:0 0 26px rgba(56,214,255,.8)}
@@ -45,10 +46,10 @@ svg.beams path{fill:none;stroke-linecap:round}
 .lede{font:400 34px/1.35 var(--sans);color:var(--body);margin-top:22px;width:1100px}
 .chip{position:absolute;padding:12px 22px;border-radius:999px;font:600 26px var(--mono);color:var(--ink);white-space:nowrap;
   background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.14)}
-.chip.hot{background:rgba(143,124,255,.18);border-color:rgba(160,140,255,.6);color:#e4dfff}
-.note{position:absolute;font:500 34px/1.3 var(--sans);color:var(--accent-ink);white-space:nowrap}
+.chip.hot{background:color-mix(in srgb,var(--accent) 18%,transparent);border-color:color-mix(in srgb,var(--accent) 60%,transparent);color:color-mix(in srgb,var(--accent) 25%,#fff)}
+.note{position:absolute;font:500 34px/1.3 var(--sans);color:color-mix(in srgb,var(--accent) 35%,#fff);white-space:nowrap}
 .stat{position:absolute;font:800 150px/1 var(--sans);letter-spacing:-5px;color:#fff;white-space:nowrap;
-  text-shadow:0 0 40px rgba(143,124,255,.65),0 0 110px rgba(56,214,255,.35)}
+  text-shadow:0 0 40px color-mix(in srgb,var(--accent) 65%,transparent),0 0 110px rgba(56,214,255,.35)}
 .statlbl{position:absolute;font:500 30px var(--sans);color:var(--body);white-space:nowrap}
 /* terminal */
 .term{position:absolute;border-radius:22px;background:rgba(9,9,15,.92);border:2px solid rgba(255,255,255,.12);box-shadow:0 40px 100px rgba(0,0,0,.6)}

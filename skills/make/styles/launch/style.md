@@ -25,6 +25,9 @@ dim (rack focus), and comes back after.
 - Draw arrows and ticks as SVG (`icon()`): the fonts have Latin letters only, and `check.mjs`
   reports a character that no font can draw.
 
+The brand colour from `theme.py --accent` colours the light, the glow, the tiles, and the accent
+words; a second light (`--accent2`, cyan) stays for comets and gradients.
+
 ## Helpers (look.py)
 
 | Helper | Use |
@@ -43,6 +46,7 @@ dim (rack focus), and comes back after.
 | `chip(x, y, text, tin, hot=False)`, `note(x, y, text, tin)` | a small tag; a short line of text |
 | `frame(*ids, pad=0)` | the box around some cards, for `cam.move()` |
 | `cam.effect(cue, "defocus")`, `cam.effect(cue, "refocus")` | rack focus on the whole stage |
+| `logo()` | the logo that `theme.py --logo` copied in, top right |
 | `icon(name)` | a stroke icon: doc, mic, page, film, play, check, wave, eye, ear, spark, term, user |
 
 Motion: `SPRING` (from stage.py) is the default spring; `spring(bounce)` makes another. The

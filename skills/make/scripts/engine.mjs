@@ -4,7 +4,7 @@
 // with the page's own @keyframes. Takumi only draws; this file does all the motion, so a frame depends on
 // the time alone and every render gives the same frames.
 import { readFileSync, existsSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { createRequire } from "node:module";
 import { homedir } from "node:os";
 import { fileURLToPath } from "node:url";
@@ -301,18 +301,26 @@ export function loadPage(pagePath, allPath) {
   const dir = dirname(resolve(pagePath));
   const html = readFileSync(pagePath, "utf8");
   const { at, duration } = cueClock(allPath);
-  const cssFiles = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)].map(m => m[1]);
-  let css = cssFiles.map(f => existsSync(join(dir, f)) ? readFileSync(join(dir, f), "utf8") : "");
+  // Every file the page names must be a relative path inside the scene folder: no scheme (http:, file:),
+  // no "//host", no absolute path, no "../" out of the folder. Anything else stops the render.
+  const local = ref => {
+    const r = String(ref).trim();
+    if (/^data:/i.test(r)) return null;
+    if (/^[a-z][\w+.-]*:/i.test(r) || r.startsWith("/") || r.startsWith("\\") || relative(dir, resolve(dir, r)).startsWith(".."))
+      throw new Error(`the page names a file outside its folder or on the network (${r.slice(0, 80)}); scene pages use files in their own folder only`);
+    return join(dir, r);
+  };
+  const cssFiles = [...html.matchAll(/<link\b[^>]*\bhref=["']([^"']+)["'][^>]*>/gi)].map(m => m[1]);
+  let css = cssFiles.map(f => { const p = local(f); return existsSync(p) ? readFileSync(p, "utf8") : ""; });
   css = css.concat([...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(m => m[1]));
-  const remote = [];
-  for (const c of css) for (const m of c.matchAll(/url\(\s*['"]?([a-z]+:)?\/\//gi)) remote.push(m[0]);
-  if (/<(?:img|script|iframe|video|audio)[^>]+src=["']?(?:https?:)?\/\//i.test(html) || remote.length)
-    throw new Error("the page asks for a file from the network; scene pages must use local files only");
+  if (css.some(c => /@import/i.test(c))) throw new Error("the page uses @import; link each stylesheet in the page instead");
+  for (const m of html.matchAll(/\b(?:src|href)=["']([^"']+)["']/gi)) local(m[1]);
+  for (const c of css.concat(html)) for (const m of c.matchAll(/url\(\s*['"]?([^)'"]+)/gi)) local(m[1]);
   const K = parseKeyframes(css.join("\n"));
   const fonts = [];
   for (const c of css) for (const f of c.matchAll(/@font-face\s*\{([^}]*)\}/g)) {
     const name = /font-family\s*:\s*["']?([^;"']+)/.exec(f[1])[1].trim(), url = /url\(\s*['"]?([^)'"]+)/.exec(f[1])[1];
-    fonts.push({ name, data: readFileSync(join(dir, url)), weight: +((/font-weight\s*:\s*(\d+)/.exec(f[1]) || [0, 400])[1]), style: (/font-style\s*:\s*(\w+)/.exec(f[1]) || [0, "normal"])[1] });
+    fonts.push({ name, data: readFileSync(local(url)), weight: +((/font-weight\s*:\s*(\d+)/.exec(f[1]) || [0, 400])[1]), style: (/font-style\s*:\s*(\w+)/.exec(f[1]) || [0, "normal"])[1] });
   }
   css = css.map(c => c.replace(/@font-face\s*\{[^}]*\}/g, ""));
   const body = /<section>([\s\S]*)<\/section>/.exec(html);
@@ -321,7 +329,7 @@ export function loadPage(pagePath, allPath) {
   const images = [];
   for (const m of (src + css.join("")).matchAll(/(?:src=["']|url\(\s*['"]?)([^"')]+?\.(?:png|jpe?g|svg|webp|gif))/gi))
     if (!images.find(i => i.src === m[1]) && !/^data:/.test(m[1])) {
-      const p = join(dir, m[1]);
+      const p = local(m[1]);
       if (!existsSync(p)) throw new Error("image not found: " + m[1]);
       images.push({ src: m[1], data: readFileSync(p) });
     }

@@ -1,9 +1,9 @@
 // node render.mjs <page.html> <all.json> <outDir> stills <t1,t2,...>     -> <outDir>/frame_<t>.png
 // node render.mjs <page.html> <all.json> <outDir> video                  -> <outDir>/video.mp4 (30 fps, no sound)
 // No browser: engine.mjs works out every frame from the time alone, and Takumi draws it.
-// Takumi draws on libuv's thread pool: give it most of the cores (read when the pool first starts).
+// Takumi draws on libuv's thread pool (read when the pool first starts).
 import { availableParallelism } from "node:os";
-process.env.UV_THREADPOOL_SIZE ??= String(Math.max(4, availableParallelism() - 2));
+process.env.UV_THREADPOOL_SIZE ??= String(Math.min(8, Math.max(2, availableParallelism() - 2)));   // 8: more threads add memory (each blurs whole layers), not speed
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { spawn } from "node:child_process";
@@ -39,12 +39,14 @@ if (mode === "stills") {
   const closed = new Promise((res, rej) => ff.on("close", c => c === 0 ? res() : rej(new Error("ffmpeg exited " + c))));
   // Frames are drawn a few at a time; a still picture repeats the last frame.
   let last = null, drawn = 0, shots = 0;
-  const AHEAD = +process.env.UV_THREADPOOL_SIZE, queue = [];
+  const AHEAD = +process.env.UV_THREADPOOL_SIZE, queue = [], held = [];
   for (let f = 0; f < n; f++) {
     const t = f / FPS;
-    if (!last || page.busy(t)) { const k = pictures(t); last = k > 1 ? drawMoving(t, k) : draw(t, "raw"); drawn++; shots += k; }
-    queue.push(last);
-    if (queue.length >= AHEAD) { const buf = await queue.shift(); if (!ff.stdin.write(buf)) await new Promise(res => ff.stdin.once("drain", res)); }
+    let k = 0;
+    if (!last || page.busy(t)) { k = pictures(t); last = k > 1 ? drawMoving(t, k) : draw(t, "raw"); drawn++; shots += k; }
+    queue.push(last); held.push(k);
+    // keep at most AHEAD frames, and at most 64 pictures (about 530 MB), in flight
+    while (queue.length >= AHEAD || held.reduce((a, b) => a + b, 0) > 64) { held.shift(); const buf = await queue.shift(); if (!ff.stdin.write(buf)) await new Promise(res => ff.stdin.once("drain", res)); }
   }
   for (const p of queue) { const buf = await p; if (!ff.stdin.write(buf)) await new Promise(res => ff.stdin.once("drain", res)); }
   ff.stdin.end();
