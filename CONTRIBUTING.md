@@ -30,12 +30,50 @@ bash skills/make/scripts/selftest.sh --previews   # also writes styles/<name>/pr
 
 CI runs the first command on each pull request. For a change to a style or to the renderer, run
 the second one, add the new previews to the pull request, and look at them: a passing check does
-not show that a frame looks right. To try the skill end to end, the evals in [`evals/`](evals) run
-a real model on your account; the README says how.
+not show that a frame looks right. To try the skill end to end, run the [evals](#evals).
 
 A style must pass `check.mjs` (layout and text size) and `slopcheck.py` (no narration on screen,
 no walls of text, none of the generated look). [`references/styles.md`](skills/make/references/styles.md)
 says what a style folder holds.
+
+## How the skill is laid out
+
+| Path | Content |
+| --- | --- |
+| `SKILL.md` | The method and its rules |
+| `references/` | Every command in order, the voice, and the styles, generator, and camera |
+| `styles/` | The looks: each with its rules, stylesheet, scene helpers, example generator, and preview |
+| `scripts/` | The narration parser, timing, recording, phoneme print, the renderer (`engine.mjs`, `render.mjs`) and layout check (`check.mjs`), caption check, slop check, join, self-test |
+| `assets/` | The page runtime every style shares: `cue.js` and `base.css` |
+| `fonts/` | The bundled fonts, each with its licence (SIL Open Font License) |
+| `example/` | The example script that every style renders, and its respelling list |
+
+## Try the example without a voice
+
+```bash
+S=skills/make; W=$(mktemp -d)
+python3 $S/scripts/style.py apply studio $W             # or paper, system
+python3 $S/scripts/prov_timing.py $S/example/script.md $W/prov.json
+python3 $S/scripts/combine.py $W/prov.json $W/all.json
+python3 $W/build/gen.py $W/scenes/page.html $W/all.json $W/prov.json
+node $S/scripts/render.mjs $W/scenes/page.html $W/all.json $W/stills stills "$(python3 $S/scripts/times.py $W/all.json)"
+```
+
+`bash skills/make/scripts/selftest.sh` does this for every style and runs the layout and slop
+checks on each.
+
+## Evals
+
+Two test cases for `claude plugin eval` are in [`evals/`](evals), outside the skill so the agent
+under test cannot read them. The cases write files and run the scripts, so grant those tools, and
+let the fix case build its starting project with its scaffold script:
+
+```bash
+claude plugin eval . --allow-tools Write Edit Bash --scaffold
+```
+
+Bash runs inside Claude Code's sandbox: on Linux install `bubblewrap` and `socat` first. Each run
+is a real model call on your account.
 
 ## Pull requests
 
@@ -47,8 +85,7 @@ says what a style folder holds.
 
 ## Releases
 
-Maintainers merge the release pull request that the release workflow keeps open; the README's
-[Releases](README.md#releases) section says what happens then.
+Maintainers merge the release pull request that the release workflow keeps open.
 
 ## License
 
