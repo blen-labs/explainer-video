@@ -386,7 +386,10 @@ export function loadPage(pagePath, allPath) {
         done.add(prop);
         const base = x.style.get(prop) ?? BASE[prop];
         if (base === undefined && prop === "width") { // "type": no layout here, so reveal with a clip instead
-          const v = keyframeValue(K[a.name], prop, e, "100%"); const w = parseFloat(v);
+          // "from{width:0}" has no unit and "100%" has one: mixString would jump between them at the
+          // half, so read every width as a percentage first
+          const pct = K[a.name].map(f => "width" in f.decl ? { ...f, decl: { ...f.decl, width: `${parseFloat(f.decl.width)}%` } } : f);
+          const v = keyframeValue(pct, prop, e, "100%"); const w = parseFloat(v);
           out.set("clip-path", `inset(0 ${100 - (isNaN(w) ? 100 : Math.min(100, w))}% 0 0)`); continue;
         }
         const v = keyframeValue(K[a.name], prop, e, base ?? "0");
