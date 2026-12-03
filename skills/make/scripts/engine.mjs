@@ -476,4 +476,6 @@ export async function makeRenderer(page) {
   for (const f of page.fonts) await r.registerFont({ name: f.name, data: f.data, weight: f.weight, style: f.style });
   return r;
 }
-export const renderOptions = (page, t, format) => ({ width: 1920, height: 1080, format, timeMs: Math.round(t * 1000), css: page.css, images: page.images });
+// The page is laid out at 1920x1080 CSS pixels whatever the output size: `scale` draws each CSS pixel
+// with scale x scale device pixels (2 gives 3840x2160), so the layout, the checks and the cues do not change.
+export const renderOptions = (page, t, format, scale = 1) => ({ width: 1920 * scale, height: 1080 * scale, devicePixelRatio: scale, format, timeMs: Math.round(t * 1000), css: page.css, images: page.images });
