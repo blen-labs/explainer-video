@@ -43,7 +43,8 @@ to show where it sits. Between parts of the story a plain card names the next pa
 
 The brand colour from `theme.py --accent` replaces the vermilion: `--accent` is the highlighter and
 the bars, and `--accent-ink` (a shade that reads at 4.5:1 on the desk and the sheet) is the pen.
-Say "no music" to `sound.py --no-music`; the paper and pen sounds stay.
+The music is `calm` unless the user asks for another (`sound.py --music bright`, `pulse` or `off`);
+the paper and pen sounds stay.
 
 ## Helpers (look.py)
 

@@ -3,7 +3,9 @@ the page's helpers recorded, and, for a style with `music: bright`, `calm` or `p
 runs from the first frame to the last. mux.sh mixes both under the voice and lowers the music while
 the voice speaks.
 
-python3 sound.py <project dir> [--no-music]
+python3 sound.py <project dir> [--music bright|calm|pulse|off]
+The music is the user's choice: --music sets it and keeps it in style.json, so a later run uses it too.
+With no choice made, the style's own mood plays (its style.md); --no-music is the same as --music off.
 Reads style.json, scenes/page.html (elements with data-sfx) and all.json; writes sound/sfx.wav and
 sound/music.wav (only what the film has), and prints each sound's time. The same page and timing give
 the same sound: the random numbers have a fixed seed."""
@@ -267,9 +269,17 @@ def main():
     if not a:
         sys.exit(__doc__)
     P = Path(a[0])
-    name = json.loads((P / "style.json").read_text())["style"] if (P / "style.json").exists() else None
-    mood = styles.meta(name).get("music", "off") if name else "off"
-    music = mood in MOODS and "--no-music" not in a
+    conf = json.loads((P / "style.json").read_text()) if (P / "style.json").exists() else {}
+    name = conf.get("style")
+    choice = "off" if "--no-music" in a else a[a.index("--music") + 1] if "--music" in a[:-1] else None
+    if choice is not None:
+        if choice not in MOODS and choice != "off":
+            sys.exit(f"--music is one of {', '.join(m for m in MOODS if m != 'on')} or off, not {choice!r}")
+        conf["music"] = choice
+        (P / "style.json").write_text(json.dumps(conf) + "\n")
+    # the user's choice first, then the style's own mood
+    mood = conf.get("music") or (styles.meta(name).get("music", "off") if name else "off")
+    music = mood in MOODS
     at, dur = clock(P / "all.json")
     evs = events((P / "scenes" / "page.html").read_text(), at)
     out = P / "sound"

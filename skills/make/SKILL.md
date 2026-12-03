@@ -72,7 +72,12 @@ rendering) come after the checks that would make you redo them.
 7. **Final page.** `combine.py` on the real timing, the generator again with the cue table,
    `check.mjs`, `slopcheck.py`.
 8. **Render and join.** `render.mjs` in video mode, `srt.py`, `sound.py` (the style's music bed and
-   interface sounds, if it has them), `mux.sh` with the `sound/` folder.
+   interface sounds, if it has them), `mux.sh` with the `sound/` folder. The music is the user's
+   choice, and the style only gives the default. When the request says anything about music, pass
+   the closest mood: `sound.py --music bright` (upbeat, warm), `calm` (quiet, slow), `pulse`
+   (steady, driving), or `off`; say in the report which one you chose and why. With no word about
+   it, the style's mood plays. If the user wants no sound at all, skip `sound.py` and run `mux.sh`
+   without the `sound/` folder: the voice alone.
 9. **Check the final file.** `frames.py` and look at every sheet; `capcheck.py` on the captions
    taken back out of the MP4; duration and sound level from `mux.sh`.
 10. **Report.** What you checked, what you could not check (the sound: the voice, and the music bed

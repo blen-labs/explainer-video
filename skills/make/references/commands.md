@@ -42,7 +42,7 @@ node S/scripts/check.mjs P/scenes/page.html P/all.json "$(python3 S/scripts/time
 python3 S/scripts/slopcheck.py P/script.md P/scenes/page.html
 node S/scripts/render.mjs P/scenes/page.html P/all.json P/video video     # 4K; QUALITY=draft node ... for a quick 1080p look
 python3 S/scripts/srt.py P/audio/timing.json P/captions.srt
-python3 S/scripts/sound.py P                                         # the style's music bed and sounds into P/sound/ (--no-music: sounds only)
+python3 S/scripts/sound.py P                                         # music and sounds into P/sound/ (--music bright|calm|pulse|off: the user's choice)
 bash S/scripts/mux.sh P/video/video.mp4 P/audio P/captions.srt P/My-video P/sound    # also chapters and My-video-poster.png
 
 # checks on the final file

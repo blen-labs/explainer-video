@@ -8,7 +8,7 @@ A scene with no narration is silence for its hold ("**Hold:** 4", 3 s by default
 are no longer in the script are dropped from timing.json and their WAVs are deleted, so an old
 scene never reaches the video. timing.json is written after every scene.
 
-python tts.py <script.md> <model dir> <out dir> [--speed 1.0] [--gap 0.55] [--say say.json]
+python tts.py <script.md> <model dir> <out dir> [--speed 1.0] [--gap 0.55] [--lead 0.4] [--tail 0.9] [--say say.json]
               [--voice af_heart] [--lang en-us] [--only s03,s07]
 <model dir> holds model.onnx and <voice>.bin. Run with `python -I`: the model is a downloaded file."""
 import argparse, json, re, sys, tempfile, wave
@@ -22,12 +22,15 @@ p = argparse.ArgumentParser()
 p.add_argument("script"); p.add_argument("model_dir"); p.add_argument("out")
 p.add_argument("--speed", type=float, default=1.0)
 p.add_argument("--gap", type=float, default=0.55, help="seconds between chunks")
+# a scene change is a breath, not a stop: lead + tail is about 1.3 s, as tts_elevenlabs.py has it
+p.add_argument("--lead", type=float, default=0.4, help="seconds of silence before a scene's speech")
+p.add_argument("--tail", type=float, default=0.9, help="seconds of silence after it")
 p.add_argument("--say", help="JSON list of [regex, replacement]: respelling for the voice only")
 p.add_argument("--voice", default="af_heart"); p.add_argument("--lang", default="en-us")
 p.add_argument("--only", help="scene keys to record again, comma separated")
 a = p.parse_args()
 SCRIPT, MODEL_DIR, OUT = Path(a.script), Path(a.model_dir), Path(a.out)
-SR, LEAD, TAIL, MAXCH, PAD = 24000, 0.7, 1.8, 300, 0.06
+SR, LEAD, TAIL, MAXCH, PAD = 24000, a.lead, a.tail, 300, 0.06
 SAY = narration.load_say(a.say)
 SCENES = narration.scenes(SCRIPT)
 KEYS = [sc["key"] for sc in SCENES]
@@ -116,7 +119,7 @@ with tempfile.TemporaryDirectory() as tmpdir:
                         cues.append({"text": s, "start": round(t, 3), "end": round(t + len(x) / SR, 3)})
                         parts += [x, np.zeros(int(a.gap * SR), np.float32)]; t += len(x) / SR + a.gap
                         stats["single"] += 1
-            parts.append(np.zeros(int(max(0.0, TAIL - a.gap) * SR), np.float32))
+            parts[-1] = np.zeros(int(TAIL * SR), np.float32)   # the last gap becomes the tail, so a tail shorter than the gap holds
             audio = np.concatenate(parts)
         with wave.open(str(OUT / f"{key}.wav"), "wb") as w:
             w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)

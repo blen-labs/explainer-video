@@ -45,8 +45,8 @@ in one line.
 
 The brand colour from `theme.py --accent` replaces the teal: `--accent` is the request and its lit
 route, `--accent-ink` (a shade that reads at 4.5:1 on the desk and the panels) is accent text such as
-a log line that went well, and `--on-accent` the text on the request. Say "no music" to
-`sound.py --no-music`; the sounds stay.
+a log line that went well, and `--on-accent` the text on the request. The music is `pulse` unless
+the user asks for another (`sound.py --music bright`, `calm` or `off`); the sounds stay.
 
 ## Helpers (look.py)
 

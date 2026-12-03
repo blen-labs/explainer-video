@@ -8,7 +8,7 @@ import narration
 
 SCRIPT, OUT = Path(sys.argv[1]), Path(sys.argv[2])
 WPS = float(sys.argv[3]) if len(sys.argv) > 3 else 2.7
-LEAD, GAP, TAIL = 0.7, 0.55, 1.8
+LEAD, GAP, TAIL = 0.4, 0.55, 0.9                  # as tts.py and tts_elevenlabs.py record
 
 timing = {}
 for sc in narration.scenes(SCRIPT):
