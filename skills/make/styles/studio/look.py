@@ -10,48 +10,6 @@ import json
 from stage import *
 import stage
 
-GLIDE = "cubic-bezier(.5,0,.1,1)"     # a soft start and a long settle: the house ease
-POP = spring(0.3)                      # a panel lands with a small overshoot, once
-BOX = {}                               # id -> (x, y, w, h) of each surface, for frame()
-SPOT = {}                              # id -> (x, y) of the thing to press on a surface
-PRESS = {}                             # id -> the presses of its button, written when the page is written
-
-def _circle(cx, cy, r):
-    """A circle as four cubic curves: the renderer measures paths of M, L, H, V, C and Z."""
-    k = 0.5523 * r
-    return (f"M{cx - r} {cy} C{cx - r} {cy - k:.2f} {cx - k:.2f} {cy - r} {cx} {cy - r} C{cx + k:.2f} {cy - r} {cx + r} {cy - k:.2f} {cx + r} {cy} "
-            f"C{cx + r} {cy + k:.2f} {cx + k:.2f} {cy + r} {cx} {cy + r} C{cx - k:.2f} {cy + r} {cx - r} {cy + k:.2f} {cx - r} {cy} Z")
-
-
-ICONS = {
-    "doc": "M10 4 H24 L31 11 V36 H10 Z M24 4 V11 H31 M15 19 H26 M15 25 H26 M15 31 H22",
-    "mic": "M14 11 C14 7.7 16.7 5 20 5 C23.3 5 26 7.7 26 11 V20 C26 23.3 23.3 26 20 26 C16.7 26 14 23.3 14 20 Z M9 19 C9 25.1 13.9 30 20 30 C26.1 30 31 25.1 31 19 M20 30 V36 M14 36 H26",
-    "page": "M5 8 H35 V32 H5 Z M5 14 H35 M10 20 H22 M10 25 H28",
-    "film": "M5 9 H35 V31 H5 Z M11 9 V31 M29 9 V31 M5 15 H11 M5 20 H11 M5 25 H11 M29 15 H35 M29 20 H35 M29 25 H35",
-    "play": "M10 6 L32 20 L10 34 Z",
-    "check": "M8 21 L16 29 L32 11",
-    "wave": "M5 20 H9 M12 13 V27 M17 8 V32 M22 14 V26 M27 10 V30 M32 17 V23",
-    "eye": "M4 20 C10 10 30 10 36 20 C30 30 10 30 4 20 Z " + _circle(20, 20, 5),
-    "ear": "M13 14 C13 9.6 16.6 6 21 6 C25.4 6 29 9.6 29 14 C29 21 22 22 22 29 C22 31.8 19.8 34 17 34 C14.2 34 12 32 12 30",
-    "spark": "M20 4 V14 M20 26 V36 M4 20 H14 M26 20 H36",
-    "term": "M5 8 H35 V32 H5 Z M11 16 L16 20 L11 24 M19 25 H27",
-    "user": _circle(20, 13, 7) + " M7 35 C9 26 31 26 33 35",
-    "list": "M14 10 H34 M14 20 H34 M14 30 H34 M6 10 H8 M6 20 H8 M6 30 H8",
-    "search": _circle(17, 17, 12) + " M26 26 L35 35",
-}
-
-
-def icon(name, size=44, color="var(--ink)", width=3.5):
-    s = size / 40
-    return (f'<svg width="{size}" height="{size}" viewBox="0 0 40 40"><path d="{ICONS[name]}" style="fill:none;stroke:{color};'
-            f'stroke-width:{width / s:.2f};stroke-linecap:round;stroke-linejoin:round"/></svg>')
-
-
-def sfx(name, cue, d=None):
-    """A sound at a cue, for sound.py: click, type (for d seconds), tick, pop, push (for d seconds), chime."""
-    e(f'<div class="sfx deco abs" data-sfx="{name}"{timing(cue, None, "still", d)}></div>')
-
-
 def _grid(w, h, step=80):
     return "".join([f'<div style="left:{x}px;top:0;width:2px;height:{h}px"></div>' for x in range(0, w, step)] +
                    [f'<div style="left:0;top:{y}px;width:{w}px;height:2px"></div>' for y in range(0, h, step)])
@@ -64,24 +22,6 @@ def desk(first=None, w=4000, h=2400, pad=90, safe=(0, 0, 0, 150)):
     cam.open()
     e(f'<div class="grid deco abs" style="left:0;top:0;width:{w}px;height:{h}px">{_grid(w, h)}</div>')
     return cam
-
-
-def push(cam, cue, box, d=1.1, pad=None):
-    """Move the camera to frame `box` on the house ease, with a soft sound under it."""
-    cam.move(cue, box, d=d, pad=pad, ease=GLIDE)
-    sfx("push", cue, d)
-
-
-def cut(cam, cue, box, pad=None):
-    """A hard cut to `box`: the next frame is the new shot. Put a cut under a chapter card, or between
-    shots that share nothing, so the jump reads as an edit."""
-    cam.move(cue, box, d=0.02, pad=pad, ease="steps(1,end)")
-
-
-def frame(*ids, pad=0):
-    """The box around the given surfaces (and margin `pad`), for push() and cut()."""
-    b = union(*(BOX[i] for i in ids))
-    return (b[0] - pad, b[1] - pad, b[2] + 2 * pad, b[3] + 2 * pad)
 
 
 def opening(x, y, name, cue, into, d=0.9, tout=None):
@@ -149,11 +89,6 @@ def prompt(id, x, y, text, cue, button="Run", placeholder="Ask for anything", to
     sfx("pop", cue)
     sfx("type", t0, dur)
     return plus(t0, dur)
-
-
-def press(id, cue):
-    """Press the button of surface `id` (prompt()) at `cue`."""
-    PRESS[id].append([cue, "press", 0.24])
 
 
 def answer(x, y, w, lines, cue, step=0.35, tout=None, lh=46, dim=False):
@@ -227,34 +162,6 @@ def chip(x, y, text, cue, hot=False, tout=None, size=None):
     e(f'<div class="chip{" hot" if hot else ""}" style="left:{x}px;top:{y}px{fs}"{timing(cue, tout, "pop", 0.45, ease=POP)}>{esc(text)}</div>')
 
 
-class Cursor:
-    """The cursor, in world coordinates (the camera scales it with everything else). to() glides it to a
-    point; click() presses it there, with a click sound. Call them in the order they play."""
-    n = 0
-
-    def __init__(self, x, y, cue, tout=None):
-        self.x, self.y, self.moves, self.clicks = x, y, [], []
-        self.tf = f"translate({x}px,{y}px)"
-        e(lambda: (f'<div class="cursor deco" style="transform:{self.tf}"{timing(cue, tout, "fade", 0.3)} '
-                   f'data-moves=\'{json.dumps(self.moves)}\'><svg width="44" height="60" viewBox="0 0 22 30"'
-                   + (f" data-in=\"{cue}\" data-a=\"still\" data-moves='{json.dumps(self.clicks)}'" if self.clicks else "") + '>'
-                   '<path d="M2 2 L2 24 L7.5 18.5 L11.5 27.5 L15 26 L11 17 L19 17 Z" style="fill:#17211c;stroke:#ffffff;stroke-width:1.6;stroke-linejoin:round"/></svg></div>'))
-
-    def to(self, cue, x, y, d=0.8):
-        Cursor.n += 1
-        name = f"cur{Cursor.n}"
-        keyframes(name, f"from{{transform:translate({self.x}px,{self.y}px)}}to{{transform:translate({x}px,{y}px)}}")
-        self.moves.append([cue, name, d, GLIDE])
-        self.x, self.y = x, y
-
-    def click(self, cue, target=None):
-        """Press at `cue`; with `target` (a surface id from prompt()), its button goes down too."""
-        self.clicks.append([cue, "press", 0.24])
-        if target:
-            press(target, cue)
-        sfx("click", cue)
-
-
 def chapter(cue, text, tout, d=0.5):
     """A plain card in the desk colour with one line: the next part of the story. Fixed on screen."""
     e(f'<div class="card"{timing(cue, tout, "fade", d)}><div class="line"{timing(plus(str(cue), 0.15), None, "rise", 0.6, ease=GLIDE)}>{esc(text)}</div></div>')
@@ -268,5 +175,3 @@ def endcard(cue, name, line=None, ic=None):
     e(f'<div class="card"{timing(cue, None, "fade", 0.6)}>{mark}<div class="name"{timing(plus(str(cue), 0.3), None, "rise", 0.7, ease=GLIDE)}>{esc(name)}</div>{sub}</div>')
     sfx("chime", plus(str(cue), 0.3))
 
-
-keyframes("press", "0%{transform:scale(1)}40%{transform:scale(.86)}100%{transform:scale(1)}")
