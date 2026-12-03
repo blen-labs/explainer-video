@@ -79,6 +79,9 @@ frame cuts (`CUT BY THE FRAME`): widen or move the shot, or move the text.
 - Use one scale for one quantity in the whole video, so bars in different scenes can be compared.
 - Mark a drawing that is not data as "illustration", and a model as a model.
 - Keep text at 22 px on screen and up; in a world, remember that a wide shot scales it down.
+- Keep text out of the caption zone: x 240 to 1680 in the bottom 150 px, where players draw
+  captions. `check.js` reports `IN THE CAPTION ZONE`. A camera keeps it clear with `safe`'s bottom
+  of 150; an element the camera would show there leaves while that shot lasts.
 
 ## The cue table
 

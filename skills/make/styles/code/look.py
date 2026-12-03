@@ -27,9 +27,9 @@ def color(line, lang="py"):
     return "".join(out)
 
 
-def desk(w=2400, h=1500, first=None, pad=60, safe=(70, 200, 70, 90)):
+def desk(w=2400, h=1500, first=None, pad=60, safe=(70, 200, 70, 150)):
     """Open the desk: a world the camera moves over. Put editors and terminals between this and cam.close().
-    Shots keep the top of the screen clear for the scene title (safe)."""
+    Shots keep the top clear for the scene title, and the bottom 150 px for captions (safe)."""
     cam = Camera(w, h, first, pad, safe=safe)
     cam.open()
     return cam

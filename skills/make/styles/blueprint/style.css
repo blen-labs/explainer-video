@@ -30,8 +30,8 @@ h1{font:600 92px/1.05 var(--sans);color:var(--ink);letter-spacing:-1px}
 h2{font:500 54px/1.1 var(--sans);color:var(--ink)}
 .hud{position:absolute;left:96px;top:72px}
 .hud .k{font:500 24px var(--mono);color:var(--line);letter-spacing:4px;text-transform:uppercase;margin-bottom:12px}
-.tblock{position:absolute;right:56px;bottom:48px;border:2px solid var(--dim);font:500 20px/1 var(--mono);color:#9fbfe8;letter-spacing:2px;text-transform:uppercase;background:rgba(11,28,49,.85)}
+.tblock{position:absolute;right:56px;top:48px;border:2px solid var(--dim);font:500 20px/1 var(--mono);color:#9fbfe8;letter-spacing:2px;text-transform:uppercase;background:rgba(11,28,49,.85)}
 .tblock div{padding:12px 18px;border-top:2px solid var(--dim)}
 .tblock div:first-child{border-top:0;color:var(--ink)}
-.sheet{position:absolute;right:56px;bottom:48px;width:var(--tw);padding:12px 18px;font:500 20px/1 var(--mono);color:var(--accent-ink);letter-spacing:2px}
-.caveat{position:absolute;left:96px;bottom:56px;font:400 22px var(--mono);color:#9fbfe8;letter-spacing:1px}
+.sheet{position:absolute;right:56px;top:96px;width:var(--tw);padding:12px 18px;font:500 20px/1 var(--mono);color:var(--accent-ink);letter-spacing:2px}
+.caveat{position:absolute;right:56px;top:160px;font:400 22px var(--mono);color:#9fbfe8;letter-spacing:1px;text-align:right}

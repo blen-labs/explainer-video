@@ -1,6 +1,7 @@
 // node check.js <page.html> <all.json> <t1,t2,...>
-// At each time: visible elements off the 1920x1080 frame, text clipped by its box, and visible text
-// that intersects other visible text or a drawn block. It prints "t=<time> ok" or the findings.
+// At each time: visible elements off the 1920x1080 frame, text clipped by its box, visible text that
+// intersects other visible text or a drawn block, and text in the caption zone (the middle of the
+// bottom 150 px, where players draw captions). It prints "t=<time> ok" or the findings.
 // It is a net, not a judge: an overlap you drew on purpose shows here too. Look at the frames as well.
 const { chromium } = require('./_playwright')();
 const fs = require('fs'), path = require('path');
@@ -55,6 +56,9 @@ const TIMING = JSON.parse(fs.readFileSync(timingPath, 'utf8'));
         const q = e.getBoundingClientRect(); const h = document.elementFromPoint(Math.min(1919, q.left + q.width / 2), Math.min(1079, q.top + Math.min(q.height / 2, 3)));
         return h && (e.contains(h) || h.contains(e)); });
       const hit = (a, b) => a.left < b.right - 2 && b.left < a.right - 2 && a.top < b.bottom - 2 && b.top < a.bottom - 2;
+      // Video players draw captions in the middle of the bottom of the frame: keep text out of that zone.
+      const CAPTIONS = {left: 240, right: 1680, top: 930, bottom: 1080};
+      for (const [e, r] of R) if (hit(r, CAPTIONS)) out.push('IN THE CAPTION ZONE ' + name(e) + ' ' + [r.left, r.top, r.right, r.bottom].map(Math.round));
       for (let i = 0; i < R.length; i++) {
         const [a, ra] = R[i];
         for (let j = i + 1; j < R.length; j++) {

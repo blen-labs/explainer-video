@@ -28,6 +28,6 @@ h2{font:600 52px/1.1 var(--sans);color:var(--ink);letter-spacing:-.5px}
 .term .row{font:400 30px/1.6 var(--mono);color:#cdd3e0;white-space:pre}
 .term .cmd{color:var(--ink)} .term .cmd::before{content:"$ ";color:#5fd08b}
 .term .typed{display:inline-block}
-.caveat{position:absolute;left:96px;bottom:44px;font:400 22px var(--mono);color:var(--muted)}
+.caveat{position:absolute;right:96px;top:40px;font:400 22px var(--mono);color:var(--muted);text-align:right}
 .callout{position:absolute;font:600 30px var(--sans);color:#0e1015;background:var(--accent);padding:10px 18px;border-radius:8px;white-space:nowrap}
 @keyframes unmark{from{background-size:100% 100%}to{background-size:0% 100%}}

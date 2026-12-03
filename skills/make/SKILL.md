@@ -141,7 +141,10 @@ the generator, the camera, the helpers every style shares, and how to make a new
 
 - **Stills before recording.** `times.py` gives a middle and an end time for each scene; render
   them with `render.js ... stills` and look at them. `check.js` finds text that overlaps, is
-  clipped, or leaves the frame; it is a net, and it also reports overlaps you drew on purpose.
+  clipped, leaves the frame, or sits in the caption zone; it is a net, and it also reports
+  overlaps you drew on purpose.
+- **The caption zone stays clear.** Video players draw captions in the middle of the bottom of the
+  frame (x 240 to 1680, the bottom 150 px). No text goes there, or the captions cover it.
 - **Frames from the final file.** `frames.py` cuts a middle and an end frame of every scene from
   the MP4 and builds contact sheets. Look at all of them. Say "end frames only" in your report if
   that is all you looked at; a passing `check.js` is not the same as looking.

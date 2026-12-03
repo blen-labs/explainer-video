@@ -36,7 +36,7 @@ bars(128, 440, 1000, [("First lookup", 2.0, "about 2 s", "3.0+0.6", False),
      source="Illustration: one scale for both bars")
 doc(1220, 400, 560, "Example design note · cache", ["The API keeps each answer it fetches.",
     ("It reuses that answer for 15 minutes,", "3.1+0.2"), "then asks the service again."], "3.0+0.4")
-figure(128, 720, 4, 2, "hops on the second lookup", "3.0+1.0", d=1.0)
+figure(128, 680, 4, 2, "hops on the second lookup", "3.0+1.0", d=1.0)
 e(f'<p class="abs deck" style="left:900px;top:820px;width:880px;font-size:36px"{timing("3.2+0.4", None, "rise")}>'
   'Pay once, then reuse it for fifteen minutes.</p>')
 

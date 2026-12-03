@@ -9,7 +9,7 @@ NODES = {}
 
 def world(first=None, w=3840, h=2160, pad=140, safe=(60, 190, 60, 150)):
     """Open the drawing. `first` is the box the camera shows before its first move (default: all).
-    Shots keep the title at the top and the title block at the bottom clear (safe)."""
+    Shots keep the title at the top clear, and the bottom 150 px, where players draw captions (safe)."""
     cam = Camera(w, h, first, pad, safe=safe)
     cam.open()
     e(f'<div class="abs world grid" style="left:0;top:0;width:{w}px;height:{h}px"></div>')
@@ -69,7 +69,7 @@ def note(x, y, text, tin, tout=None):
 
 
 def caveat(text, tin, tout=None):
-    """A small note fixed on screen, bottom left: what is an illustration, what is a model."""
+    """A small note fixed on screen, top right under the title block: what is an illustration, what is a model."""
     e(f'<div class="caveat"{timing(tin, tout, "fade", 0.5)}>{esc(text)}</div>')
 
 
@@ -86,7 +86,8 @@ def title(n, text, kicker=None, tout=None):
 
 
 def titleblock(name, w=460):
-    """The title block of the drawing, bottom right, with the number of the sheet (scene) on screen."""
+    """The title block of the drawing, top right, with the number of the sheet (scene) on screen. The bottom
+    of the frame stays clear for captions."""
     n = len(stage.T)
     e(f'<div class="tblock" style="width:{w}px"><div>{esc(name)}</div><div>&nbsp;</div></div>')
     for i in range(1, n + 1):

@@ -16,8 +16,10 @@ EDITORS.update({"api": (120, 120, 1150), "svc": (1380, 120, 900), "t": (120, 760
 TERM = (120, 760, 1150, 300)
 cam = desk(2400, 1200, first=(TERM[0] - 300, TERM[1] - 120, TERM[2] + 600, TERM[3] + 240))
 
-terminal("t", 120, 760, 1150, [("$ lookup 42", "1.0+0.6"), ("answer in about 2 s", "1.0+2.0"),
-                               ("$ lookup 42", "1.1+0.4"), ("answer in milliseconds", "1.1+1.6")], "1")
+RUNS = [("$ lookup 42", "1.0+0.6"), ("answer in about 2 s", "1.0+2.0"), ("$ lookup 42", "1.1+0.4"), ("answer in milliseconds", "1.1+1.6")]
+terminal("t", 120, 760, 1150, RUNS, "1", "2.0+0.8")             # leaves while the camera is on the code
+terminal("t", 120, 760, 1150, RUNS, "2.3+0.2", "3.0+0.8")       # back for the shot that shows it
+terminal("t", 120, 760, 1150, RUNS, "3.2")
 
 # scene 2: the slow path
 editor("api", 120, 120, 1150, "api.py", '''

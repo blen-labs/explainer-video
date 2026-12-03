@@ -60,7 +60,7 @@ def figure(x, y, a, b, label, tin, tout=None, dec=0, suffix="", d=1.2):
 
 
 def caveat(text, tin, tout=None):
-    """A small note at the bottom left: what is an illustration, what is a model."""
+    """A small note at the top right: what is an illustration, what is a model. The bottom stays clear for captions."""
     e(f'<p class="caveat"{timing(tin, tout, "fade", 0.5)}>{esc(text)}</p>')
 
 

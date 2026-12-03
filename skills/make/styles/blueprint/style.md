@@ -10,7 +10,8 @@ fonts: ibm-plex-sans, ibm-plex-mono
 The whole video is one drawing of the system, larger than the frame. The camera moves over it:
 wide to show the whole, close to show one part. Parts are drawn as outlines that draw themselves,
 wires connect them, a dot travels along a wire to show a request, and dimension lines measure time
-or distance like an engineering drawing. A title block in the corner says which sheet we are on.
+or distance like an engineering drawing. A title block in the top right corner says which sheet we
+are on; the bottom of the frame stays clear for captions.
 
 ## Rules
 

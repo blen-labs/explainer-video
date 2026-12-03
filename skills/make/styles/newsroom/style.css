@@ -23,4 +23,4 @@ h2{font:600 60px/1.08 var(--serif);letter-spacing:-.5px;color:var(--ink)}
 .hl{background-image:linear-gradient(transparent 12%,var(--mark) 12%,var(--mark) 88%,transparent 88%);background-repeat:no-repeat;background-size:0% 100%;color:var(--ink)}
 .fig{font:800 150px/1 var(--sans);color:var(--accent);letter-spacing:-4px;font-variant-numeric:tabular-nums}
 .figl{font:600 28px var(--sans);color:var(--ink);text-transform:uppercase;letter-spacing:2px}
-.caveat{position:absolute;left:128px;bottom:48px;font:italic 400 24px var(--serif);color:var(--muted)}
+.caveat{position:absolute;right:128px;top:36px;font:italic 400 24px var(--serif);color:var(--muted);text-align:right}
