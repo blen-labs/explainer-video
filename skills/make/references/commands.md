@@ -24,6 +24,7 @@ T=$(python3 S/scripts/times.py P/prov-all.json 0.9 P/scenes/page.html)   # scene
 node S/scripts/check.mjs P/scenes/page.html P/prov-all.json "$T"
 python3 S/scripts/slopcheck.py P/script.md P/scenes/page.html                # no reading the narration aloud; no generated look
 node S/scripts/render.mjs P/scenes/page.html P/prov-all.json P/stills stills "$T"
+python3 S/scripts/frames.py --stills P/stills                           # the stills on contact sheets, in time order: look at them
 
 # pronunciation, then the recording (see voice.md for the environment and the model)
 VENV/bin/python -I S/scripts/phonemes.py P/script.md --say P/build/say.json
