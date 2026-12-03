@@ -20,16 +20,14 @@ svg.draw path,svg.draw line,svg.draw polyline,svg.draw rect,svg.draw circle{fill
 @keyframes slidein{from{opacity:0;transform:translateX(160px)}}
 @keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes type{from{width:0}}
-@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes wipe{from{clip-path:inset(0% 100% 0% 0%)}to{clip-path:inset(0% 0% 0% 0%)}}
 @keyframes mark{from{background-size:0% 100%}to{background-size:100% 100%}}
 @keyframes travel{0%{offset-distance:0%;opacity:0}10%{opacity:1}88%{opacity:1}100%{offset-distance:100%;opacity:0}}
-/* entrances that come into focus; give springin a spring easing (stage.spring()) for overshoot.
-   Opacity and blur settle in the first third, so a spring moves the element without a flash. */
-@keyframes springin{0%{opacity:0;filter:blur(14px);transform:translateY(46px) scale(.94)}35%{opacity:1;filter:blur(0px)}}
-@keyframes blurin{from{opacity:0;filter:blur(18px)}}
-@keyframes zoomin{0%{opacity:0;filter:blur(12px);transform:scale(1.14)}40%{opacity:1;filter:blur(0px)}}
-@keyframes popin{0%{opacity:0;transform:scale(.4)}30%{opacity:1}}
+/* cuts and masks: maskup lifts an element out of a parent with overflow:hidden (a line of type rising
+   out of its mask); wipeoff clears an element to the right, the way wipe brought it in */
+@keyframes maskup{from{transform:translateY(130%)}to{transform:translateY(0%)}}
+@keyframes wipeoff{from{clip-path:inset(0% 0% 0% 0%)}to{clip-path:inset(0% 0% 0% 100%)}}
 /* a rack focus on a whole layer (Camera.effect): the world goes soft and dim behind what comes next */
-@keyframes defocus{to{filter:blur(14px) brightness(.45)}}
-@keyframes refocus{from{filter:blur(14px) brightness(.45)}to{filter:blur(0px) brightness(1)}}
+@keyframes defocus{to{filter:blur(14px) brightness(.25)}}
+@keyframes refocus{from{filter:blur(14px) brightness(.25)}to{filter:blur(0px) brightness(1)}}
 @keyframes out{to{opacity:0}}

@@ -87,7 +87,7 @@ its scene helpers (`look.py`), an example generator, and a preview. Read the cho
 
 | Style | What it is | Choose it for |
 | --- | --- | --- |
-| `launch` | a product film on a dark stage lit by coloured light: glass cards joined by beams, type that comes into focus, spring motion, parallax, rack focus | launches, features, tools and workflows, anything that should feel like a keynote |
+| `launch` | a keynote title sequence like a Swiss poster: warm black, very large type out of a mask, one signal colour as solid fields, flat panels, square wires, hard cuts, a camera | launches, features, tools and workflows, anything that should feel like a keynote |
 | `blueprint` | one large technical drawing; the camera flies between its parts, wires draw themselves, data travels along them | architecture, integrations, data flows, incidents |
 | `newsroom` | a data-desk graphic: serif headlines, charts from the numbers, documents with highlighter marks, counting figures | results, policy, audits, anything whose evidence is a number or a document |
 | `code` | an editor and a terminal: real code, diffs that build line by line, a camera that zooms into the lines | PR walkthroughs, bug fixes, API changes |
@@ -96,7 +96,7 @@ its scene helpers (`look.py`), an example generator, and a preview. Read the cho
 ## Not slop
 
 What makes a generated video look generated, and what to do instead. `slopcheck.py` checks the
-first three; the rest is on you.
+first three and the look; the rest is on you.
 
 - **The screen does not read the narration aloud.** On-screen text never repeats five words of a
   sentence the voice says. Show what the voice cannot: the diagram, the number, the code, the
@@ -106,6 +106,10 @@ first three; the rest is on you.
 - **The real thing over a picture of it.** A chart from the data, the sentence from the document,
   the code from the repository, a screenshot of the product. A bullet card is the last resort.
 - **One picture that changes, not a new layout per scene.** The viewer learns it once.
+- **A look, not the generated look.** No gradient text, no soft gradients between two colours (a
+  purple-to-blue sky, a glowing bar), no coloured glow, no glass cards, no icons in gradient tiles.
+  `slopcheck.py` reports these as LOOKS GENERATED, whatever the hue. Use the style's flat colour, one
+  accent, and type with character; a brand colour from `theme.py` goes on flat.
 - **Motion that means something.** A wire draws when the voice names the connection; a bar grows
   to its value; the camera moves to what the voice is about. Nothing fades in just to arrive.
 

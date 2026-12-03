@@ -15,7 +15,9 @@ if a.accent:
     assert m, "accent must be a colour like #1f5fd0"
     r, g, b = (int(m.group(1)[i:i + 2], 16) for i in (0, 2, 4))
     ink = "#%02x%02x%02x" % tuple(round(c * 0.8) for c in (r, g, b))      # a darker shade, for accent text
-    css.append(f":root{{--accent:{a.accent.lower()};--accent-ink:{ink}}}")
+    lum = sum(k * (c / 255) ** 2.2 for k, c in zip((0.2126, 0.7152, 0.0722), (r, g, b)))
+    on = "#0f0f0e" if lum > 0.18 else "#ffffff"                              # the text drawn on a field of the accent
+    css.append(f":root{{--accent:{a.accent.lower()};--accent-ink:{ink};--on-accent:{on}}}")
     print("accent", a.accent.lower(), "accent text", ink)
 if a.logo:
     src = Path(a.logo); assert src.is_file(), f"no logo file at {src}"

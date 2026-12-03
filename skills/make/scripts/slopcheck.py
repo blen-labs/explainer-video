@@ -5,7 +5,12 @@
   document) carries data-raw and is not checked.
 - WALL OF TEXT: one element with more than 20 words of text that is not raw material.
 - NUMBERED EYEBROW: a label like "2 · Title" above a heading; the progress bar already says where we are.
-python3 slopcheck.py <script.md> <page.html>      exit code 1 when on-screen text repeats the narration"""
+- LOOKS GENERATED: the visual habits of generated design, in the page's CSS and style attributes:
+  gradient text, a soft gradient between two colours (light, a glowing bar), a coloured glow (a shadow
+  with no offset and a wide blur), and glass (backdrop-filter). It judges the technique, not the hue:
+  a brand purple drawn flat passes. Hard-stop gradients (grid lines, a marker) pass.
+python3 slopcheck.py <script.md> <page.html>      exit code 1 when on-screen text repeats the narration
+                                                   or the page looks generated"""
 import re, sys
 from html.parser import HTMLParser
 from pathlib import Path
@@ -65,4 +70,72 @@ for label, items in (("REPEATS THE NARRATION", repeats), ("WALL OF TEXT", walls)
     for u in list(dict.fromkeys(items))[:8]:
         print(f"{label}: {u[:90]}")
 print(f"{len(units)} timed texts: {len(set(repeats))} repeat the narration, {len(set(walls))} walls of text, {len(set(eyebrows))} numbered eyebrows")
-sys.exit(1 if repeats else 0)
+
+
+# ---- the look: CSS in the page, its linked style sheets, and style attributes ----
+page = Path(sys.argv[2])
+html = page.read_text()
+css = re.findall(r"<style[^>]*>(.*?)</style>", html, re.S)
+css += [(page.parent / h).read_text() for h in re.findall(r'<link[^>]+href="([^":]+\.css)"', html) if (page.parent / h).is_file()]
+css += re.findall(r'style="([^"]*)"', html) + re.findall(r"style='([^']*)'", html)
+css = re.sub(r"/\*.*?\*/", "", "\n".join(css), flags=re.S).replace("&quot;", '"')
+
+
+def top_split(v):
+    out, depth, cur = [], 0, ""
+    for ch in v:
+        depth += (ch == "(") - (ch == ")")
+        if ch == "," and depth == 0: out.append(cur.strip()); cur = ""
+        else: cur += ch
+    return out + [cur.strip()] if cur.strip() else out
+
+
+def args_of(v, start):
+    depth, i = 0, start
+    for j in range(start, len(v)):
+        depth += (v[j] == "(") - (v[j] == ")")
+        if depth == 0: return v[start + 1:j]
+    return v[start + 1:]
+
+
+COLOR = re.compile(r"#[0-9a-f]{3,8}\b|(?:rgba?|hsla?|color-mix)\((?:[^()]|\([^()]*\))*\)|var\(--[\w-]+\)|\b(?:transparent|white|black)\b", re.I)
+def clear(c):
+    c = c.lower().replace(" ", "")
+    return c == "transparent" or bool(re.match(r"rgba\([^)]*,0?\.?0*\)$", c)) or "0%,transparent" in c or "transparent)" in c and "0%" in c
+
+
+looks = []
+low = css.lower()
+for m in re.finditer(r"(?:repeating-)?(linear|radial|conic)-gradient\(", low):
+    a = args_of(low, m.end() - 1)
+    stops = []
+    for part in top_split(a):
+        c = COLOR.search(part)
+        if not c: continue                                              # a direction, a shape, "at 30% 20%"
+        pos = re.findall(r"(-?[\d.]+)(px|%)", part[c.end():])
+        stops.append((c.group(0).replace(" ", ""), [float(x) for x, _ in pos]))
+    soft_two = soft_fade = False
+    for (c1, p1), (c2, p2) in zip(stops, stops[1:]):
+        if c1 == c2: continue
+        hard = p1 and p2 and abs(p1[-1] - p2[0]) <= 1                   # a hard stop: a line, a stripe, a dot
+        if hard: continue
+        if clear(c1) or clear(c2): soft_fade = True
+        else: soft_two = True
+    if soft_two: looks.append("a soft gradient between colours: " + m.group(0) + a[:60])
+    elif soft_fade and m.group(1) == "radial": looks.append("a radial fade (coloured light, a vignette): " + m.group(0) + a[:60])
+if re.search(r"background-clip\s*:\s*text", low): looks.append("gradient text (background-clip: text)")
+if re.search(r"backdrop-filter\s*:\s*(?!none)", low): looks.append("glass (backdrop-filter)")
+for m in re.finditer(r"(?:box|text)-shadow\s*:\s*([^;}\"']+)", low):
+    for sh in top_split(m.group(1)):
+        n = [float(x) for x in re.findall(r"(?<![\w.#-])(-?[\d.]+)(?:px)?(?![\w.%])", COLOR.sub(" ", sh))]
+        c = COLOR.search(sh)
+        dark = c and re.match(r"(rgba?\(0,0,0|#000|black)", c.group(0).replace(" ", ""))
+        if "inset" not in sh and len(n) >= 3 and n[0] == 0 and n[1] == 0 and n[2] >= 20 and not dark:
+            looks.append("a glow (a shadow with no offset): " + sh[:60])
+for m in re.finditer(r"drop-shadow\(\s*0(?:px)?\s+0(?:px)?\s+(\d+)px", low):
+    if int(m.group(1)) >= 20: looks.append("a glow (drop-shadow with no offset)")
+looks = list(dict.fromkeys(looks))
+for u in looks[:8]:
+    print(f"LOOKS GENERATED: {u}")
+print(f"look: {len(looks)} generated-looking effects (gradient text, soft colour gradients, glow, glass)")
+sys.exit(1 if repeats or looks else 0)

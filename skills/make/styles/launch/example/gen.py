@@ -20,17 +20,17 @@ cam = world(first=(100, 640, 2840, 560), w=3100, h=2000)
 # scene 1: the parts come into focus under the title
 for i, (k, label, ic) in enumerate(PARTS):
     x, y, w, h = NODES[k]
-    card(k, x, y, label, f"1.0+{1.0 + 0.2 * i:.1f}", w=w, h=h, ic=ic, tout="3.1+0.3" if k == "api" else None)
+    card(k, x, y, label, f"1.0+{1.0 + 0.2 * i:.1f}", w=w, h=h, ic=ic, idx=f"0{i + 1}", tout="3.1+0.3" if k == "api" else None)
 
 # scene 2: the slow path, hop by hop; then the time it takes
 cam.move("2.0", frame("app", "api", "service", "db"), d=1.6)
 for (a, b), t in zip([("app", "api"), ("api", "service"), ("service", "db")], ["2.0+0.4", "2.0+1.6", "2.1+0.3"]):
-    spark(beam(a, b, t), plus(t, 0.5))
+    packet(wire(a, b, t), plus(t, 0.5))
 
 # scene 3: the fast path stops at the API, which kept the answer
 cam.move("3.0", frame("app", "api"), d=1.6)
-# glass shows what is under it: the API card leaves as this one arrives
-card("api2", 860, 900, "API", "3.1", w=560, h=130, ic="spark", hot=True, tout="3.2")
+# the API card leaves as this one, which kept the answer, takes its place
+card("api2", 860, 900, "API", "3.1", w=560, h=130, ic="spark", idx="02", hot=True, tout="3.2")
 cam.effect("3.2-0.4", "defocus", 1.0)
 cam.close()
 

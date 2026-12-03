@@ -22,7 +22,7 @@ python3 S/scripts/combine.py P/prov.json P/prov-all.json
 python3 P/build/gen.py P/scenes/page.html P/prov-all.json P/prov.json     # prints the cue table
 T=$(python3 S/scripts/times.py P/prov-all.json 0.9 P/scenes/page.html)   # scene middles and ends, and where each camera move rests
 node S/scripts/check.mjs P/scenes/page.html P/prov-all.json "$T"
-python3 S/scripts/slopcheck.py P/script.md P/scenes/page.html                # the screen must not read the narration aloud
+python3 S/scripts/slopcheck.py P/script.md P/scenes/page.html                # no reading the narration aloud; no generated look
 node S/scripts/render.mjs P/scenes/page.html P/prov-all.json P/stills stills "$T"
 
 # pronunciation, then the recording (see voice.md for the environment and the model)

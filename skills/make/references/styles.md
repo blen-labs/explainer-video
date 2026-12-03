@@ -44,8 +44,10 @@ as `steps(24,end)` for typing), `data-lin` (linear). The shared keyframes are `f
 `grow`, `growy`, `slidein`, `draw` (an SVG line draws itself; give it `pathLength="1"`), `type`,
 `wipe` (reveal left to right), `mark` (a highlighter sweeps a background), and `travel` (a dot moves
 along an `offset-path` and shows only while it moves; `offset-rotate: auto` turns it along the path).
-Entrances that come into focus: `springin` (rises out of a blur; give it a spring), `blurin`,
-`zoomin`, `popin`. On a whole world: `defocus` and `refocus` (a rack focus).
+Cuts and masks: `maskup` (an element rises out of a parent with `overflow:hidden`: a word out of its
+mask) and `wipeoff` (the reverse of `wipe`). On a whole world: `defocus` and `refocus` (a rack
+focus). A clip-path that hides an element (a wipe that has not started) and a word still under its
+mask count as hidden in `check.mjs`.
 
 `stage.spring(bounce=0.35)` returns a spring as a CSS `linear()` easing; `SPRING` is the default.
 Use it as `data-ease` (or `ease=SPRING` in `timing()`): the element passes its end and settles
@@ -116,9 +118,9 @@ Copy the style closest to what you want to `styles/<name>/` and change:
 3. `look.py`: the scene helpers. Write markup with `e()` and time it with `timing()`.
 4. `example/gen.py`: the shared `example/script.md` in this style.
 
-Give layers that are decoration (light, grain, a vignette, a comet) the class `deco`: `check.mjs`
+Give layers that are decoration (marks, grain, a packet, a slate) the class `deco`: `check.mjs`
 does not check them. Text in a layer blurred by 6 px or more (a rack focus) is not checked either.
-A see-through fill (alpha under 0.9) hides nothing, so text under glass is still checked.
+A see-through fill (alpha under 0.9) hides nothing, so text under a tint is still checked.
 
 Fonts go in `fonts/<family>/` with the font's licence file; ship only fonts whose licence allows
 it (the bundled ones are SIL Open Font License). Then run `scripts/selftest.sh --previews`: it builds

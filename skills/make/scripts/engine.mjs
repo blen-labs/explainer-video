@@ -127,7 +127,7 @@ function mix(prop, a, b, k) {
   return prop === "opacity" ? String(Math.min(1, Math.max(0, +v))) : v;
 }
 // the value a property has when no animation sets it
-const BASE = { opacity: "1", transform: "none", "stroke-dashoffset": "0", "clip-path": "inset(0 0 0 0)", "offset-distance": "0%", filter: "blur(0px)" };
+const BASE = { opacity: "1", transform: "none", "stroke-dashoffset": "0", "clip-path": "inset(0% 0% 0% 0%)", "offset-distance": "0%", filter: "blur(0px)" };
 
 // ---- CSS ----
 export function parseKeyframes(css) {

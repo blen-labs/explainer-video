@@ -44,15 +44,17 @@ things move. Each one below is the same 40-second example script.
 
 | | |
 | --- | --- |
-| **launch**: a product film on a dark stage lit by coloured light; glass cards joined by beams of light, type that comes into focus word by word, spring motion, parallax, and rack focus. For launches, features, tools. | ![launch](skills/make/styles/launch/preview.jpg) |
+| **launch**: a keynote title sequence like a Swiss poster: warm black, very large type that rises out of a mask, one signal colour as solid fields, flat panels joined by square wires, hard cuts, and a camera with parallax. For launches, features, tools. | ![launch](skills/make/styles/launch/preview.jpg) |
 | **blueprint**: one large technical drawing; the camera flies between its parts, wires draw themselves, and data travels along them. For architecture, integrations, data flows, incidents. | ![blueprint](skills/make/styles/blueprint/preview.jpg) |
 | **newsroom**: a data-desk graphic; serif headlines, charts drawn from the numbers, documents with highlighter marks, figures that count. For results, policy, audits. | ![newsroom](skills/make/styles/newsroom/preview.jpg) |
 | **code**: an editor and a terminal; real code, diffs that build line by line, a camera that zooms into the lines. For PR walkthroughs, fixes, API changes. | ![code](skills/make/styles/code/preview.jpg) |
 | **slides**: headings, cards, and bars on light paper. For internal status updates. | ![slides](skills/make/styles/slides/preview.jpg) |
 
 Every style follows the same rules against the generated look: the screen never reads the
-narration aloud, there are no walls of text, and what is shown is the real thing (the data, the
-document, the code) rather than a card about it. `slopcheck.py` checks the first two on every page.
+narration aloud, there are no walls of text, what is shown is the real thing (the data, the
+document, the code) rather than a card about it, and the look has none of the generated habits:
+no gradient text, purple-to-blue light, glow, or glass. `slopcheck.py` checks the text and the look
+on every page.
 To make your own style, a brand or a team look, see [`references/styles.md`](skills/make/references/styles.md).
 
 ## What you get

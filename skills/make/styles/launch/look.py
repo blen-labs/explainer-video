@@ -1,18 +1,22 @@
-"""launch: the scene helpers. A product film: a dark stage lit by coloured light, glass cards joined by
-beams of light, type that comes into focus word by word, spring motion, depth from parallax and rack
-focus, and real material on screen (a terminal, a waveform of the voice, pictures of frames).
+"""launch: the scene helpers. A keynote title sequence in the manner of a Swiss poster: a warm black
+stage, very large tight type that rises out of a mask, one signal colour used as solid fields, flat
+panels with square corners joined by square wires, a packet that runs along a wire when work moves,
+and real material on screen (a terminal, a waveform of the voice, pictures of frames). Motion cuts and
+wipes on a sharp ease; nothing glows, nothing is glass, nothing comes out of a blur.
 
-Place cards, beams, and the rest in world coordinates between world() and cam.close(); titles, the
-terminal on its own, and end cards are fixed on screen and go after cam.close()."""
+Place cards, wires, and the rest in world coordinates between world() and cam.close(); titles, the
+terminal on its own, slates, and end cards are fixed on screen and go after cam.close()."""
 import array, json
 import wave as _wav
 from stage import *
 import stage
 
 NODES = {}
-BEAMS = []
+WIRES = []
+SNAP = "cubic-bezier(.16,1,.3,1)"      # fast out, long settle: the house ease
+INK = "#f2efe8"
 
-# icons: drawn here as strokes on a 40 x 40 grid, white on the card's coloured tile
+# icons: drawn here as strokes on a 40 x 40 grid
 ICONS = {
     "doc": "M10 4 H24 L31 11 V36 H10 Z M24 4 V11 H31 M15 19 H26 M15 25 H26 M15 31 H22",
     "mic": "M20 5 A6 6 0 0 1 26 11 V20 A6 6 0 0 1 14 20 V11 A6 6 0 0 1 20 5 Z M9 19 A11 11 0 0 0 31 19 M20 30 V36 M14 36 H26",
@@ -29,77 +33,94 @@ ICONS = {
 }
 
 
-def icon(name, size=40, color="#fff", width=3):
+def icon(name, size=44, color=INK, width=3.5):
     s = size / 40
     return (f'<svg width="{size}" height="{size}" viewBox="0 0 40 40"><path d="{ICONS[name]}" style="fill:none;stroke:{color};'
-            f'stroke-width:{width / s:.2f};stroke-linecap:round;stroke-linejoin:round"/></svg>')
+            f'stroke-width:{width / s:.2f};stroke-linecap:square;stroke-linejoin:miter"/></svg>')
+
+
+def _marks(w=2720, h=1880, step=240, size=28):
+    out = []
+    for gx in range(step // 2, w, step):
+        for gy in range(step // 2, h, step):
+            out.append(f'<div style="left:{gx - size // 2}px;top:{gy - 1}px;width:{size}px;height:2px"></div>'
+                       f'<div style="left:{gx - 1}px;top:{gy - size // 2}px;width:2px;height:{size}px"></div>')
+    return "".join(out)
 
 
 def world(first=None, w=3840, h=2160, pad=120, safe=(60, 230, 60, 150), depth=0.14):
-    """Open the stage. The light behind it follows the camera by `depth` of each move (parallax).
-    Shots keep the title at the top clear, and the bottom 150 px, where players draw captions (safe)."""
+    """Open the stage. Registration marks behind it follow the camera by `depth` of each move
+    (parallax). Shots keep the title at the top clear, and the bottom 150 px, where players draw
+    captions (safe)."""
     cam = Camera(w, h, first, pad, safe=safe)
-    cam.layer("sky deco", k=depth)
-    e('<div class="vignette deco"></div>')
+    cam.layer("marks deco", k=depth, inner=_marks())
     cam.open()
-    e(f'<div class="abs world dots deco" style="left:0;top:0;width:{w}px;height:{h}px"></div>')
-    e(f'<svg class="beams deco" width="{w}" height="{h}">')
-    e(lambda: "".join(BEAMS))
+    e(f'<svg class="wires deco" width="{w}" height="{h}">')
+    e(lambda: "".join(WIRES))
     e('</svg>')
     return cam
 
 
 def backdrop():
-    """The light and the vignette, for a video with no world (no camera)."""
-    e('<div class="sky deco"></div><div class="vignette deco"></div>')
+    """The registration marks, for a video with no world (no camera)."""
+    e(f'<div class="marks deco">{_marks()}</div>')
 
 
-def card(id, x, y, label, tin, sub=None, w=520, h=150, ic=None, hot=False, body="", tout=None, a="springin", d=0.9):
-    """A glass card: an icon tile, a label, a line under it, and optional `body` markup below (h must
-    leave room: the body starts 150 px down). It comes into focus on a spring."""
+def card(id, x, y, label, tin, sub=None, w=520, h=150, ic=None, hot=False, body="", tout=None, idx=None, d=0.7):
+    """A flat panel: a stroke icon, a label, a line of mono under it, an optional index ("01") at the
+    right, and optional `body` markup under a rule (h must leave room: the body starts 160 px down).
+    It wipes in from the left. hot=True gives it the signal colour: one for each scene, at most."""
     NODES[id] = (x, y, w, h)
-    tile = f'<div class="ic">{icon(ic)}</div>' if ic else ""
-    left = "" if ic else ' style="left:34px"'
+    ico = f'<div class="ic">{icon(ic)}</div>' if ic else ""
+    left = "" if ic else ' style="left:36px"'
     s = f'<div class="lbl"{left}>{esc(label)}</div>' + (f'<div class="sub"{left}>{esc(sub)}</div>' if sub else "")
+    n = f'<div class="idx">{esc(idx)}</div>' if idx else ""
     b = f'<div class="body">{body}</div>' if body else ""
+    tab = '<div class="tab"></div>' if hot else ""
     e(f'<div class="card{" hot" if hot else ""}" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px"'
-      f'{timing(tin, tout, a, d, ease=SPRING)}>{tile}{s}{b}</div>')
+      f'{timing(tin, tout, "wipe", d, ease=SNAP)}>{tab}{ico}{s}{n}{b}</div>')
 
 
 def _ends(a, b):
+    """A square path from card a to card b: out of a side, one bend at the middle, into b."""
     ax, ay, aw, ah = NODES[a]; bx, by, bw, bh = NODES[b]
     dx = (bx + bw / 2) - (ax + aw / 2); dy = (by + bh / 2) - (ay + ah / 2)
     if abs(dx) >= abs(dy):
         x1, y1 = (ax + aw, ay + ah / 2) if dx > 0 else (ax, ay + ah / 2)
         x2, y2 = (bx, by + bh / 2) if dx > 0 else (bx + bw, by + bh / 2)
-        c = (x2 - x1) * 0.5
-        return f"M {x1:.0f} {y1:.0f} C {x1 + c:.0f} {y1:.0f}, {x2 - c:.0f} {y2:.0f}, {x2:.0f} {y2:.0f}"
+        if abs(y2 - y1) < 2:
+            return f"M {x1:.0f} {y1:.0f} H {x2:.0f}"
+        m = (x1 + x2) / 2
+        return f"M {x1:.0f} {y1:.0f} H {m:.0f} V {y2:.0f} H {x2:.0f}"
     x1, y1 = (ax + aw / 2, ay + ah) if dy > 0 else (ax + aw / 2, ay)
     x2, y2 = (bx + bw / 2, by) if dy > 0 else (bx + bw / 2, by + bh)
-    c = (y2 - y1) * 0.5
-    return f"M {x1:.0f} {y1:.0f} C {x1:.0f} {y1 + c:.0f}, {x2:.0f} {y2 - c:.0f}, {x2:.0f} {y2:.0f}"
+    if abs(x2 - x1) < 2:
+        return f"M {x1:.0f} {y1:.0f} V {y2:.0f}"
+    m = (y1 + y2) / 2
+    return f"M {x1:.0f} {y1:.0f} V {m:.0f} H {x2:.0f} V {y2:.0f}"
 
 
-def beam(a, b, tin, d=0.8, tout=None):
-    """A beam of light from card a to card b that draws itself. Returns its path, for spark()."""
+def wire(a, b, tin, d=0.6, tout=None):
+    """A square wire from card a to card b that draws itself. Returns its path, for packet()."""
     p = _ends(a, b)
-    for cls in ("beam-halo", "beam"):
-        BEAMS.append(f'<path class="{cls}" d="{p}" pathLength="1" style="stroke-dasharray:1"{timing(tin, tout, "draw", d, lin=True)}/>')
+    WIRES.append(f'<path class="wire" d="{p}" pathLength="1" style="stroke-dasharray:1"{timing(tin, tout, "draw", d, ease=SNAP)}/>')
     return p
 
 
-def spark(path, tin, d=0.9):
-    """A comet of light that runs along a beam: work moving from one part to the next."""
-    e(f'<div class="spark deco" style="offset-path:path(\'{path}\')"{timing(tin, None, "travel", d, ease="cubic-bezier(.5,0,.3,1)")}></div>')
+def packet(path, tin, d=0.8, tout=None):
+    """A square of the signal colour that runs along a wire and lights it behind itself: work
+    moving from one part to the next."""
+    WIRES.append(f'<path class="wire on" d="{path}" pathLength="1" style="stroke-dasharray:1"{timing(tin, tout, "draw", d, ease="cubic-bezier(.6,0,.3,1)")}/>')
+    e(f'<div class="packet deco" style="offset-path:path(\'{path}\')"{timing(tin, None, "travel", d, ease="cubic-bezier(.6,0,.3,1)")}></div>')
 
 
-def words(text, tin, size="h2", step=0.07, accent=(), cls="", tout=None):
-    """Words that come into focus one after another, on a spring. `accent` lists words drawn in the
-    accent gradient. Returns the markup; put it in hud() or a card."""
+def words(text, tin, size="h2", step=0.06, accent=(), cls="", tout=None, d=0.8):
+    """Words that rise one after another out of a mask, on the house ease. `accent` lists words
+    drawn in the signal colour. Returns the markup; put it in hud() or a card."""
     out = []
     for i, wd in enumerate(text.split()):
         acc = ' class="acc"' if wd.strip(".,:;") in accent else ""
-        out.append(f'<div{acc}{timing(plus(str(tin), round(step * i, 2)), tout, "springin", 0.9, ease=SPRING)}>{esc(wd)}</div>')
+        out.append(f'<div class="m"><div{acc}{timing(plus(str(tin), round(step * i, 2)), tout, "maskup", d, ease=SNAP)}>{esc(wd)}</div></div>')
     return f'<div class="words {size} {cls}">{"".join(out)}</div>'
 
 
@@ -110,7 +131,8 @@ def hud(inner, top=76, left=100, tin=None, tout=None):
 
 
 def kicker(text, tin, tout=None):
-    return f'<div class="kick"{timing(tin, tout, "blurin", 0.6)}>{esc(text)}</div>'
+    """Small capitals in the signal colour after a solid square, for hud()."""
+    return f'<div class="kick"{timing(tin, tout, "wipe", 0.5, ease=SNAP)}><div class="sq"></div>{esc(text)}</div>'
 
 
 def title(n, text, kick=None, accent=()):
@@ -118,49 +140,59 @@ def title(n, text, kick=None, accent=()):
     hud((kicker(kick, n) if kick else "") + words(text, plus(str(n), 0.1), "h2", accent=accent), tin=n, tout=f"{n}e")
 
 
+def slate(cue, text=None, hold=0.5, d=0.35):
+    """A solid field of the signal colour that wipes across the whole frame and off again, with
+    optional big type on it: a hard cut between parts of the video. Use it two or three times in a
+    video, not at every scene."""
+    off = plus(str(cue), round(d + hold, 2))
+    t = (f'<div class="st"><div class="words h1" style="width:1700px;color:var(--on-accent)">'
+         + "".join(f'<div class="m"><div{timing(plus(str(cue), round(0.08 + 0.05 * i, 2)), None, "maskup", 0.6, ease=SNAP)}>{esc(w)}</div></div>'
+                   for i, w in enumerate(text.split())) + '</div></div>') if text else ""
+    e(f'<div class="slate deco"{timing(cue, None, "wipe", d, ease=SNAP)} data-moves=\'[["{off}", "wipeoff", {d}, "{SNAP}"]]\'>{t}</div>')
+
+
 def chip(x, y, text, tin, hot=False, tout=None):
-    e(f'<div class="chip{" hot" if hot else ""}" style="left:{x}px;top:{y}px"{timing(tin, tout, "popin", 0.7, ease=SPRING)}>{esc(text)}</div>')
+    """A small square tag in mono. hot=True fills it with the signal colour."""
+    e(f'<div class="chip{" hot" if hot else ""}" style="left:{x}px;top:{y}px"{timing(tin, tout, "wipe", 0.45, ease=SNAP)}>{esc(text)}</div>')
 
 
 def note(x, y, text, tin, tout=None):
-    e(f'<div class="note" style="left:{x}px;top:{y}px"{timing(tin, tout, "blurin", 0.6)}>{esc(text)}</div>')
+    e(f'<div class="note" style="left:{x}px;top:{y}px"{timing(tin, tout, "wipe", 0.6, ease=SNAP)}>{esc(text)}</div>')
 
 
-def stat(x, y, value, label, tin, frm=0, dec=0, suffix="", d=1.6, tout=None):
-    """A large glowing number that counts up from `frm`, with its label under it."""
+def stat(x, y, value, label, tin, frm=0, dec=0, suffix="", d=1.4, tout=None):
+    """A very large number in the signal colour that counts up from `frm`, with its label under it."""
     e(f'<div class="stat" style="left:{x}px;top:{y}px" data-count="{frm},{value},{tin},{d},{dec},{esc(suffix)}"'
-      f'{timing(tin, tout, "zoomin", 0.8)}>{frm}{esc(suffix)}</div>')
-    e(f'<div class="statlbl" style="left:{x + 6}px;top:{y + 170}px"{timing(plus(str(tin), 0.3), tout, "blurin", 0.6)}>{esc(label)}</div>')
+      f'{timing(tin, tout, "wipe", 0.5, ease=SNAP)}>{frm}{esc(suffix)}</div>')
+    e(f'<div class="statlbl" style="left:{x + 10}px;top:{y + 230}px"{timing(plus(str(tin), 0.3), tout, "wipe", 0.5, ease=SNAP)}>{esc(label)}</div>')
 
 
-def shot(x, y, w, h, src, tin, tout=None, a="zoomin"):
-    """A picture (a frame, a screenshot) with rounded corners and a shadow."""
-    e(f'<div class="shot" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px;background-image:url({src})"{timing(tin, tout, a, 0.9)}></div>')
+def shot(x, y, w, h, src, tin, tout=None, a="wipe"):
+    """A picture (a frame, a screenshot) with a thin border and square corners."""
+    e(f'<div class="shot" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px;background-image:url({src})"{timing(tin, tout, a, 0.7, ease=SNAP)}></div>')
 
 
-def terminal(x, y, w, lines, tin, title="zsh", step=0.45, lh=50, tout=None, a="springin", prompt="$"):
-    """A terminal window. `lines` are (kind, text, cue or None): kind "$" is a command, typed out after
-    its prompt; "ok" is a result with a green tick; "" is plain output. Lines without a cue follow the
+def terminal(x, y, w, lines, tin, title="zsh", step=0.45, lh=50, tout=None, a="wipe", prompt="$"):
+    """A terminal panel. `lines` are (kind, text, cue or None): kind "$" is a command, typed out after
+    its prompt; "ok" is a result with a tick; "" is plain output. Lines without a cue follow the
     line before by `step` seconds. `prompt` is drawn before commands. Text is verbatim material: it goes through esc() and is marked data-raw."""
-    h = 58 + 34 + lh * len(lines) + 20
+    h = 60 + 34 + lh * len(lines) + 20
     body, t = [], plus(str(tin), 0.5)
     for i, (kind, text, cue) in enumerate(lines):
         t = cue or (t if i == 0 else plus(t, step))
-        top = 58 + 34 + lh * i
+        top = 60 + 34 + lh * i
         if kind == "$":
             n = max(1, len(text))
-            body.append(f'<div class="ln" style="top:{top}px"{timing(t, None, "fade", 0.1)}><span class="p">{esc(prompt)} </span></div>'
+            body.append(f'<div class="ln" style="top:{top}px"{timing(t, None, "fade", 0.08)}><span class="p">{esc(prompt)} </span></div>'
                         f'<div class="ln" style="top:{top}px;left:{34 + 36}px"{timing(t, None, "type", round(0.03 * n, 2), ease=f"steps({n},end)")}>{esc(text)}</div>')
             t = plus(t, round(0.03 * n, 2))
         elif kind == "ok":
-            body.append(f'<div class="tick" style="left:30px;top:{top - 4}px"{timing(t, None, "popin", 0.6, ease=SPRING)}>'
-                        f'<div style="position:absolute;left:5px;top:5px">{icon("check", 24, "#3ee58f", 3)}</div></div>'
-                        f'<div class="ln" style="top:{top}px;left:82px"{timing(t, None, "blurin", 0.5)}>{esc(text)}</div>')
+            body.append(f'<div class="tick" style="left:32px;top:{top - 3}px"{timing(t, None, "fade", 0.08)}></div>'
+                        f'<div class="ln" style="top:{top}px;left:82px"{timing(t, None, "wipe", 0.4, ease=SNAP)}>{esc(text)}</div>')
         else:
-            body.append(f'<div class="ln dim" style="top:{top}px"{timing(t, None, "blurin", 0.5)}><span class="dim">{esc(text)}</span></div>')
-    dots = "".join(f'<div class="dot" style="left:{24 + 30 * i}px;background:{c}"></div>' for i, c in enumerate(["#ff5f57", "#febc2e", "#28c840"]))
-    e(f'<div class="term" data-raw style="left:{x}px;top:{y}px;width:{w}px;height:{h}px"{timing(tin, tout, a, 0.9, ease=SPRING)}>'
-      f'<div class="tbar">{dots}<div class="ttl">{esc(title)}</div></div>{"".join(body)}</div>')
+            body.append(f'<div class="ln dim" style="top:{top}px"{timing(t, None, "wipe", 0.4, ease=SNAP)}><span class="dim">{esc(text)}</span></div>')
+    e(f'<div class="term" data-raw style="left:{x}px;top:{y}px;width:{w}px;height:{h}px"{timing(tin, tout, a, 0.6, ease=SNAP)}>'
+      f'<div class="tbar"><div class="ttl">{esc(title)}</div><div class="sq"></div></div>{"".join(body)}</div>')
     return h
 
 
@@ -182,20 +214,24 @@ def levels(wav_path, n=96, t0=0.0, t1=None):
 
 def wave(x, y, w, h, lv, tin, d=1.2, sweep=None, marks=(), tout=None):
     """A waveform of real sound (levels()). The bars rise one after another from `tin`; with
-    sweep=(cue, seconds) a playhead runs across. marks = [(share 0..1, label)] are sentence starts."""
+    sweep=(cue, seconds) a playhead runs across and the bars behind it turn the signal colour.
+    marks = [(share 0..1, label)] are sentence starts."""
     n = len(lv); bw = w / n
-    bars = "".join(f'<div style="left:{i * bw + bw * 0.2:.1f}px;top:{h / 2 - max(4, v * h) / 2:.1f}px;width:{bw * 0.6:.1f}px;height:{max(4, v * h):.1f}px"'
-                   f'{timing(plus(str(tin), round(d * i / n, 2)), None, "growy", 0.5, ease=SPRING)}></div>' for i, v in enumerate(lv))
-    e(f'<div class="abs wave" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px"{timing(tin, tout, "still")}>{bars}</div>')
+    def bars(t=None):
+        return "".join(f'<div style="left:{i * bw + bw * 0.2:.1f}px;top:{h / 2 - max(4, v * h) / 2:.1f}px;width:{bw * 0.6:.1f}px;height:{max(4, v * h):.1f}px"'
+                       + (timing(plus(str(t), round(d * i / n, 2)), None, "growy", 0.45, ease=SNAP) if t else "") + '></div>' for i, v in enumerate(lv))
+    e(f'<div class="abs wave" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px"{timing(tin, tout, "still")}>{bars(tin)}</div>')
     for share, label in marks:
         mx = x + share * w
-        e(f'<div class="mark" style="left:{mx:.0f}px;top:{y - 30}px;height:{h + 60}px"{timing(plus(str(tin), d), tout, "growy", 0.5)}></div>')
-        e(f'<div class="marklbl" style="left:{mx + 10:.0f}px;top:{y - 40}px"{timing(plus(str(tin), d + 0.2), tout, "blurin", 0.5)}>{esc(label)}</div>')
+        e(f'<div class="mark" style="left:{mx:.0f}px;top:{y - 30}px;height:{h + 60}px"{timing(plus(str(tin), d), tout, "growy", 0.4, ease=SNAP)}></div>')
+        e(f'<div class="marklbl" style="left:{mx + 10:.0f}px;top:{y - 40}px"{timing(plus(str(tin), d + 0.2), tout, "wipe", 0.4, ease=SNAP)}>{esc(label)}</div>')
     if sweep:
         cue, secs = sweep
+        e(f'<div class="abs wave lit deco" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px;clip-path:inset(0% 100% 0% 0%)"{timing(tin, tout, "still")} '
+          f'data-moves=\'[["{cue}", "wipe", {secs}, "linear"]]\'>{bars()}</div>')
         stage.keyframes(f"sweep{len(stage.HEAD)}", f"from{{transform:translateX(0px)}}to{{transform:translateX({w:.0f}px)}}")
         name = f"sweep{len(stage.HEAD) - 1}"
-        e(f'<div class="playhead" style="left:{x}px;top:{y - 20}px;height:{h + 40}px"{timing(cue, tout, "fade", 0.3)} '
+        e(f'<div class="playhead" style="left:{x}px;top:{y - 20}px;height:{h + 40}px"{timing(cue, tout, "fade", 0.1)} '
           f'data-moves=\'[["{cue}", "{name}", {secs}, "linear"]]\'></div>')
 
 

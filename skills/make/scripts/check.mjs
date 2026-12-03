@@ -88,7 +88,19 @@ for (const t of timesArg.split(",").map(Number)) {
   const deco = el => { for (let e = el; e && e.tag; e = e.parent) if ((e.attrs.class || "").split(/\s+/).includes("deco")) return true; return false; };
   // text in a layer that is out of focus (filter: blur of 6 px or more, as in a rack focus) is background, not text to read
   const soft = el => { for (let e = el; e && e.tag; e = e.parent) { const m = /blur\(([\d.]+)px\)/.exec(st(e).get("filter") || ""); if (m && +m[1] >= 6) return true; } return false; };
-  const vis = all.filter(e => e.node && !deco(e) && !soft(e) && e.op > 0.15 && e.box.right - e.box.left > 0 && (!inWorld(e) || inFrame(e.box)));
+  // hidden by a clip: a wipe that has not started (clip-path inset of 99% or more), or a box that sits
+  // wholly outside a parent with overflow:hidden (a word still under its mask)
+  const pct = v => { const m = /([\d.]+)%/.exec(v || ""); return m ? +m[1] : 0; };
+  const clipped = el => {
+    for (let e = el; e && e.tag && e.tag !== "#root"; e = e.parent) {
+      const m = /inset\(([^)]*)\)/.exec(st(e).get("clip-path") || "");
+      if (m) { const [t, r = t, b = t, l = r] = m[1].trim().split(/\s+/).map(pct); if (t + b >= 99 || l + r >= 99) return true; }
+      const p = e.parent;
+      if (p && p.tag && p.box && e.box && /hidden|clip/.test(st(p).get("overflow") || "") && !hit(e.box, p.box)) return true;
+    }
+    return false;
+  };
+  const vis = all.filter(e => e.node && !deco(e) && !soft(e) && !clipped(e) && e.op > 0.15 && e.box.right - e.box.left > 0 && (!inWorld(e) || inFrame(e.box)));
   for (const e of vis) {
     const b = e.box;
     const cut = b.left < -1 || b.top < -1 || b.right > 1921 || b.bottom > 1081;
