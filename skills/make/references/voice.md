@@ -100,6 +100,7 @@ redistribute a derived work.
 | ONNX Runtime | MIT | the package metadata |
 | NumPy | BSD-3-Clause and others | the package metadata |
 | Playwright | Apache-2.0 | `package.json` |
+| The bundled fonts (`fonts/`) | SIL Open Font License 1.1 | `OFL.txt` in each font folder (from the Fontsource packages) |
 | FFmpeg | LGPL or GPL, by build | `ffmpeg -version` (a build with `--enable-gpl` is GPL) |
 
 `phonemizer` and eSpeak NG are copyleft. The skill's own scripts are MIT and only call them at run

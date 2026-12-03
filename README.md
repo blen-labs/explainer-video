@@ -23,19 +23,41 @@ for an explainer video.
 
 ## Use
 
-Ask for the video in your own words, for example:
+Ask for the video in your own words, and name a style first if you know the one you want:
 
-> Make a three-minute explainer video of this design document for the team.
+```text
+/explainer-video:make blueprint explain how our FHIR sync works, for the new engineers
+/explainer-video:make a three-minute video of this design document for the team
+```
 
-Claude then works in this order: facts and sources, script, picture with provisional timing,
+Without a style, Claude picks the two that fit the material, shows you their previews, and asks.
+Then it works in this order: facts and sources, script, picture with provisional timing,
 pronunciation check, recording, render, and a check of the final file. It asks before each download.
+
+## Styles
+
+A style is more than colours: it decides what the camera does, what carries the meaning, and how
+things move. Each one below is the same 40-second example script.
+
+| | |
+| --- | --- |
+| **blueprint**: one large technical drawing; the camera flies between its parts, wires draw themselves, and data travels along them. For architecture, integrations, data flows, incidents. | ![blueprint](skills/make/styles/blueprint/preview.jpg) |
+| **newsroom**: a data-desk graphic; serif headlines, charts drawn from the numbers, documents with highlighter marks, figures that count. For results, policy, audits. | ![newsroom](skills/make/styles/newsroom/preview.jpg) |
+| **code**: an editor and a terminal; real code, diffs that build line by line, a camera that zooms into the lines. For PR walkthroughs, fixes, API changes. | ![code](skills/make/styles/code/preview.jpg) |
+| **slides**: headings, cards, and bars on light paper. For internal status updates. | ![slides](skills/make/styles/slides/preview.jpg) |
+
+Every style follows the same rules against the generated look: the screen never reads the
+narration aloud, there are no walls of text, and what is shown is the real thing (the data, the
+document, the code) rather than a card about it. `slopcheck.py` checks the first two on every page.
+To make your own style, a brand or a team look, see [`references/styles.md`](skills/make/references/styles.md).
 
 ## What you get
 
 - An MP4 in 1080p with captions and a chapter for each scene, a 720p copy, the `.srt`, and a poster
   image of the title frame
 - A script and a sources file, so each number in the video can be traced
-- A scene progress bar, and your accent colour and logo with one command (`theme.py`)
+- Four styles, fonts bundled so the video looks the same on every machine, and your accent colour
+  and logo with one command (`theme.py`)
 - A pacing report of the recording: words per minute, pauses, and sentences that are too long
 - Checks the agent runs before it reports: layout, captions, pronunciation as phonemes, and frames
   from the final file
@@ -55,20 +77,26 @@ Tested on macOS (Apple silicon) and Linux (x86_64), with Python 3.14, Node 22, a
 | Path | Content |
 | --- | --- |
 | `SKILL.md` | The method and its rules |
-| `references/` | Every command in order, the voice, and the scene generator |
-| `scripts/` | The narration parser, timing, recording, phoneme print, render, layout check, caption check, join |
-| `assets/` | The page runtime: `cue.js` and a base `style.css` |
-| `example/` | A complete small video: script, generator, respelling list |
+| `references/` | Every command in order, the voice, and the styles, generator, and camera |
+| `styles/` | The looks: each with its rules, stylesheet, scene helpers, example generator, and preview |
+| `scripts/` | The narration parser, timing, recording, phoneme print, render, layout check, caption check, slop check, join, self-test |
+| `assets/` | The page runtime every style shares: `cue.js` and `base.css` |
+| `fonts/` | The bundled fonts, each with its licence (SIL Open Font License) |
+| `example/` | The example script that every style renders, and its respelling list |
 
 ## Try the example without a voice
 
 ```bash
-S=skills/make; W=$(mktemp -d); mkdir -p $W/scenes && cp $S/assets/* $W/scenes/
+S=skills/make; W=$(mktemp -d)
+python3 $S/scripts/style.py apply blueprint $W          # or newsroom, code, slides
 python3 $S/scripts/prov_timing.py $S/example/script.md $W/prov.json
 python3 $S/scripts/combine.py $W/prov.json $W/all.json
-python3 $S/example/gen_example.py $W/scenes/page.html $W/all.json $W/prov.json
+python3 $W/build/gen.py $W/scenes/page.html $W/all.json $W/prov.json
 node $S/scripts/render.js $W/scenes/page.html $W/all.json $W/stills stills "$(python3 $S/scripts/times.py $W/all.json)"
 ```
+
+`bash skills/make/scripts/selftest.sh` does this for every style and runs the layout and slop
+checks on each.
 
 The last command needs Playwright. If it is not installed in the current folder, install it
 (`npm i playwright && npx playwright install chromium`) or set `PLAYWRIGHT_PATH` to an installed
@@ -99,6 +127,8 @@ See [SECURITY.md](SECURITY.md).
 
 ## License
 
-[MIT](LICENSE). The skill installs or calls third-party tools and does not bundle them; they keep
-their own licenses, and two of them (`phonemizer`, eSpeak NG) are GPL. See
+[MIT](LICENSE), except the bundled fonts in [`skills/make/fonts`](skills/make/fonts) (Inter, IBM Plex
+Sans and Mono, JetBrains Mono, Newsreader, Libre Franklin), which keep their SIL Open Font License;
+each folder holds its licence. The skill also installs or calls third-party tools that it does not
+bundle; they keep their own licenses, and two of them (`phonemizer`, eSpeak NG) are GPL. See
 [Third-party licences](skills/make/references/voice.md#third-party-licences).

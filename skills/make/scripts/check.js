@@ -1,6 +1,7 @@
 // node check.js <page.html> <all.json> <t1,t2,...>
-// At each time: visible elements off the 1920x1080 frame, text clipped by its box, and visible text
-// that intersects other visible text or a drawn block. It prints "t=<time> ok" or the findings.
+// At each time: visible elements off the 1920x1080 frame, text clipped by its box, visible text that
+// intersects other visible text or a drawn block, and text in the caption zone (the middle of the
+// bottom 150 px, where players draw captions). It prints "t=<time> ok" or the findings.
 // It is a net, not a judge: an overlap you drew on purpose shows here too. Look at the frames as well.
 const { chromium } = require('./_playwright')();
 const fs = require('fs'), path = require('path');
@@ -14,7 +15,7 @@ const TIMING = JSON.parse(fs.readFileSync(timingPath, 'utf8'));
   // route() does not see WebSockets. Close them here and report them with the other blocked requests.
   if (typeof ctx.routeWebSocket !== 'function') throw new Error('Playwright 1.48 or later is needed: older versions cannot block WebSockets');
   await ctx.routeWebSocket(/.*/, ws => { blocked.push(ws.url()); ws.close(); });
-  await ctx.addInitScript(t => { window.TIMING = t; }, TIMING);
+  await ctx.addInitScript(t => { window.TIMING = t; window.__rendering = true; }, TIMING);
   const page = await ctx.newPage();
   await page.goto('file://' + path.resolve(pagePath));
   await page.waitForLoadState('load');
@@ -22,17 +23,25 @@ const TIMING = JSON.parse(fs.readFileSync(timingPath, 'utf8'));
   await page.evaluate(() => document.fonts.ready);
   await page.evaluate(() => document.getAnimations().forEach(a => a.pause()));
   for (const t of timesArg.split(',').map(Number)) {
-    await page.evaluate(ms => document.getAnimations().forEach(a => { a.currentTime = ms; }), t * 1000);
+    await page.evaluate(ms => { document.getAnimations().forEach(a => { a.currentTime = ms; }); if (window.__seek) window.__seek(ms / 1000); }, t * 1000);
     const r = await page.evaluate(() => {
       const paper = getComputedStyle(document.body).backgroundColor;
       const all = [...document.querySelectorAll('section *')];
       const op = el => { let o = 1; for (let e = el; e && e !== document.body; e = e.parentElement) o *= +getComputedStyle(e).opacity; return o; };
-      const vis = all.filter(e => op(e) > 0.15 && e.getBoundingClientRect().width > 0);
+      // In a camera world, what is wholly outside the frame is simply not in the shot: skip it.
+      const inFrame = b => b.right > 0 && b.bottom > 0 && b.left < 1920 && b.top < 1080;
+      const vis = all.filter(e => op(e) > 0.15 && e.getBoundingClientRect().width > 0 && (!e.closest('.world') || inFrame(e.getBoundingClientRect())));
       const out = [];
       const name = e => (e.className && e.className.baseVal === undefined ? e.className + ' ' : '') + (e.textContent || '').trim().slice(0, 40);
       for (const e of vis) {
         const b = e.getBoundingClientRect();
-        if (b.left < -1 || b.top < -1 || b.right > 1921 || b.bottom > 1081) out.push('OFF ' + name(e) + ' ' + [b.left, b.top, b.right, b.bottom].map(Math.round));
+        const cut = b.left < -1 || b.top < -1 || b.right > 1921 || b.bottom > 1081;
+        if (cut && !e.closest('.world')) out.push('OFF ' + name(e) + ' ' + [b.left, b.top, b.right, b.bottom].map(Math.round));
+        else if (e.closest('.world') && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) {
+          // Text can sit between child spans (syntax colours, highlights), so measure the text itself, not only leaf elements.
+          const rg = document.createRange(); rg.selectNodeContents(e); const q = rg.getBoundingClientRect();
+          if (q.left < -1 || q.top < -1 || q.right > 1921 || q.bottom > 1081) out.push('CUT BY THE FRAME ' + name(e) + ' ' + [q.left, q.top, q.right, q.bottom].map(Math.round));
+        }
         if (e.children.length === 0 && e.textContent.trim() && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== 'visible') out.push('CLIP ' + name(e) + ' ' + e.scrollWidth + '>' + e.clientWidth);
       }
       all.forEach(e => { e.style.pointerEvents = 'auto'; });
@@ -51,6 +60,9 @@ const TIMING = JSON.parse(fs.readFileSync(timingPath, 'utf8'));
         const q = e.getBoundingClientRect(); const h = document.elementFromPoint(Math.min(1919, q.left + q.width / 2), Math.min(1079, q.top + Math.min(q.height / 2, 3)));
         return h && (e.contains(h) || h.contains(e)); });
       const hit = (a, b) => a.left < b.right - 2 && b.left < a.right - 2 && a.top < b.bottom - 2 && b.top < a.bottom - 2;
+      // Video players draw captions in the middle of the bottom of the frame: keep text out of that zone.
+      const CAPTIONS = {left: 240, right: 1680, top: 930, bottom: 1080};
+      for (const [e, r] of R) if (hit(r, CAPTIONS)) out.push('IN THE CAPTION ZONE ' + name(e) + ' ' + [r.left, r.top, r.right, r.bottom].map(Math.round));
       for (let i = 0; i < R.length; i++) {
         const [a, ra] = R[i];
         for (let j = i + 1; j < R.length; j++) {

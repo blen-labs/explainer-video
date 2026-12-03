@@ -1,0 +1,26 @@
+@font-face{font-family:"Newsreader";src:url(fonts/newsreader/newsreader-latin-400-normal.woff2) format("woff2");font-weight:400;font-style:normal}
+@font-face{font-family:"Newsreader";src:url(fonts/newsreader/newsreader-latin-400-italic.woff2) format("woff2");font-weight:400;font-style:italic}
+@font-face{font-family:"Newsreader";src:url(fonts/newsreader/newsreader-latin-600-normal.woff2) format("woff2");font-weight:600;font-style:normal}
+@font-face{font-family:"Newsreader";src:url(fonts/newsreader/newsreader-latin-700-normal.woff2) format("woff2");font-weight:700;font-style:normal}
+@font-face{font-family:"Libre Franklin";src:url(fonts/libre-franklin/libre-franklin-latin-400-normal.woff2) format("woff2");font-weight:400;font-style:normal}
+@font-face{font-family:"Libre Franklin";src:url(fonts/libre-franklin/libre-franklin-latin-600-normal.woff2) format("woff2");font-weight:600;font-style:normal}
+@font-face{font-family:"Libre Franklin";src:url(fonts/libre-franklin/libre-franklin-latin-800-normal.woff2) format("woff2");font-weight:800;font-style:normal}
+/* newsroom: a data-desk graphic on warm paper. */
+:root{--paper:#f5f0e6;--ink:#191919;--body:#3b3833;--muted:#7a746a;--rule:#d8cfbf;--accent:#c4122f;--accent-ink:#a50e27;--mark:#ffe14d;
+  --serif:Newsreader,serif;--sans:"Libre Franklin",sans-serif}
+section{background:var(--paper)}
+.kick{font:800 22px var(--sans);letter-spacing:3px;color:var(--accent);text-transform:uppercase}
+h1{font:700 100px/1.02 var(--serif);letter-spacing:-1.5px;color:var(--ink)}
+h2{font:600 60px/1.08 var(--serif);letter-spacing:-.5px;color:var(--ink)}
+.deck{font:italic 400 40px/1.3 var(--serif);color:var(--body)}
+.hed{position:absolute;left:128px;top:80px;width:1500px;border-top:3px solid var(--ink);padding-top:22px}
+.lbl{font:600 26px var(--sans);color:var(--ink)}
+.val{font:800 30px var(--sans);color:var(--ink);white-space:nowrap}
+.src{font:400 20px var(--sans);color:var(--muted);letter-spacing:.5px}
+.doc{position:absolute;background:#fffdf8;border:1px solid var(--rule);box-shadow:0 18px 40px rgba(60,40,10,.12);padding:40px 46px}
+.doc .from{font:600 18px var(--sans);letter-spacing:2px;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--rule);padding-bottom:14px;margin-bottom:22px}
+.doc p{font:400 32px/1.5 var(--serif);color:var(--body)}
+.hl{background-image:linear-gradient(transparent 12%,var(--mark) 12%,var(--mark) 88%,transparent 88%);background-repeat:no-repeat;background-size:0% 100%;color:var(--ink)}
+.fig{font:800 150px/1 var(--sans);color:var(--accent);letter-spacing:-4px;font-variant-numeric:tabular-nums}
+.figl{font:600 28px var(--sans);color:var(--ink);text-transform:uppercase;letter-spacing:2px}
+.caveat{position:absolute;right:128px;top:36px;font:italic 400 24px var(--serif);color:var(--muted);text-align:right}
