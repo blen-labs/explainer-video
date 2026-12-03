@@ -6,7 +6,7 @@ body{font-family:var(--sans,sans-serif);color:var(--ink,#111)}
 section{position:relative;width:1920px;height:1080px;overflow:hidden;background:var(--paper,#fff)}
 .abs{position:absolute}
 /* A world is a large canvas that the camera moves over (stage.py Camera). Its children are placed in
-   world coordinates; check.js ignores what is outside the frame. */
+   world coordinates; check.mjs ignores what is outside the frame. */
 .world{position:absolute;left:0;top:0;transform-origin:0 0}
 svg.draw{position:absolute;left:0;top:0;overflow:visible}
 svg.draw path,svg.draw line,svg.draw polyline,svg.draw rect,svg.draw circle{fill:none;stroke-dasharray:1;stroke-linecap:round;stroke-linejoin:round}
@@ -23,4 +23,13 @@ svg.draw path,svg.draw line,svg.draw polyline,svg.draw rect,svg.draw circle{fill
 @keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 @keyframes mark{from{background-size:0% 100%}to{background-size:100% 100%}}
 @keyframes travel{0%{offset-distance:0%;opacity:0}10%{opacity:1}88%{opacity:1}100%{offset-distance:100%;opacity:0}}
+/* entrances that come into focus; give springin a spring easing (stage.spring()) for overshoot.
+   Opacity and blur settle in the first third, so a spring moves the element without a flash. */
+@keyframes springin{0%{opacity:0;filter:blur(14px);transform:translateY(46px) scale(.94)}35%{opacity:1;filter:blur(0px)}}
+@keyframes blurin{from{opacity:0;filter:blur(18px)}}
+@keyframes zoomin{0%{opacity:0;filter:blur(12px);transform:scale(1.14)}40%{opacity:1;filter:blur(0px)}}
+@keyframes popin{0%{opacity:0;transform:scale(.4)}30%{opacity:1}}
+/* a rack focus on a whole layer (Camera.effect): the world goes soft and dim behind what comes next */
+@keyframes defocus{to{filter:blur(14px) brightness(.45)}}
+@keyframes refocus{from{filter:blur(14px) brightness(.45)}to{filter:blur(0px) brightness(1)}}
 @keyframes out{to{opacity:0}}

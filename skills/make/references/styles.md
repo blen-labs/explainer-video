@@ -43,16 +43,26 @@ finish("Title")          # checks every cue, writes the page, prints the cue tab
 as `steps(24,end)` for typing), `data-lin` (linear). The shared keyframes are `fade`, `rise`, `pop`,
 `grow`, `growy`, `slidein`, `draw` (an SVG line draws itself; give it `pathLength="1"`), `type`,
 `wipe` (reveal left to right), `mark` (a highlighter sweeps a background), and `travel` (a dot moves
-along an `offset-path` and shows only while it moves).
+along an `offset-path` and shows only while it moves; `offset-rotate: auto` turns it along the path).
+Entrances that come into focus: `springin` (rises out of a blur; give it a spring), `blurin`,
+`zoomin`, `popin`. On a whole world: `defocus` and `refocus` (a rack focus).
+
+`stage.spring(bounce=0.35)` returns a spring as a CSS `linear()` easing; `SPRING` is the default.
+Use it as `data-ease` (or `ease=SPRING` in `timing()`): the element passes its end and settles
+back within its own `data-d`. Springs suit things that arrive (cards, words, tags); keep camera
+moves on the default ease. The renderer blurs fast motion by itself (`references/commands.md`).
 
 `data-moves` holds later animations on the same element: a JSON list of
 `[cue, keyframes, seconds, easing]`, played in order, each holding its end state. Camera moves and
 line highlights use it.
 
-`data-count="from,to,cue,seconds,decimals,suffix"` makes a number count. It is drawn by the page's
-time hook (`window.__seek`), which `render.js` and `check.js` call with the video time on every
-frame, so every render is the same. A page with a time hook is drawn on every frame, which renders
-more slowly than a page of CSS animations alone.
+`data-count="from,to,cue,seconds,decimals,suffix"` makes a number count. `engine.mjs` writes the
+number for each frame's time, so every render is the same.
+
+The renderer animates any property whose two ends have the same shape: numbers, lengths, colours
+(hex or rgba), and lists of functions in the same order (`transform`, `filter`, `box-shadow` with
+the same number of shadows). A function missing at one end of a `transform` or `filter` starts
+from its neutral value (`scale(1)`, `blur(0px)`). Two ends of different shapes jump at the middle.
 
 ## The camera
 
@@ -66,8 +76,13 @@ cam.move("2.2+0.2", union(box_a, box_b))              # boxes joined; blueprint'
 
 A shot is a box `(x, y, w, h)`; the camera fits it into the frame, inside the safe area, with a
 margin. Call `move()` in the order the shots play, each after the one before has ended. `union(*boxes)` joins boxes. Never
-hand-type a transform. `check.js` ignores what is wholly outside the frame and reports text that the
+hand-type a transform. `check.mjs` ignores what is wholly outside the frame and reports text that the
 frame cuts (`CUT BY THE FRAME`): widen or move the shot, or move the text.
+
+Depth: `cam.layer("sky deco", k=0.14)`, called before `cam.open()`, adds a layer fixed behind the
+world that follows each camera move by the share `k` (parallax); make it `room` px larger than the
+frame on each side. `cam.effect(cue, "defocus")` plays a keyframes on the whole world, in the order
+of the moves: a rack focus before something fixed on screen, `"refocus"` after it.
 
 ## Rules that save a render
 
@@ -81,7 +96,7 @@ frame cuts (`CUT BY THE FRAME`): widen or move the shot, or move the text.
 - Mark a drawing that is not data as "illustration", and a model as a model.
 - Keep text at 22 px on screen and up; in a world, remember that a wide shot scales it down.
 - Keep text out of the caption zone: x 240 to 1680 in the bottom 150 px, where players draw
-  captions. `check.js` reports `IN THE CAPTION ZONE`. A camera keeps it clear with `safe`'s bottom
+  captions. `check.mjs` reports `IN THE CAPTION ZONE`. A camera keeps it clear with `safe`'s bottom
   of 150; an element the camera would show there leaves while that shot lasts.
 
 ## The cue table
@@ -101,6 +116,10 @@ Copy the style closest to what you want to `styles/<name>/` and change:
 3. `look.py`: the scene helpers. Write markup with `e()` and time it with `timing()`.
 4. `example/gen.py`: the shared `example/script.md` in this style.
 
+Give layers that are decoration (light, grain, a vignette, a comet) the class `deco`: `check.mjs`
+does not check them. Text in a layer blurred by 6 px or more (a rack focus) is not checked either.
+A see-through fill (alpha under 0.9) hides nothing, so text under glass is still checked.
+
 Fonts go in `fonts/<family>/` with the font's licence file; ship only fonts whose licence allows
 it (the bundled ones are SIL Open Font License). Then run `scripts/selftest.sh --previews`: it builds
-every style's example, runs `check.js` and `slopcheck.py`, and writes `preview.jpg`.
+every style's example, runs `check.mjs` and `slopcheck.py`, and writes `preview.jpg`.

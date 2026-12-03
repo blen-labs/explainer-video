@@ -1,5 +1,5 @@
 """Per-scene timing.json -> {"video": {duration, scenes: [{key, start, dur, cues: [absolute sentence starts]}]}}
-for cue.js, render.js, check.js, and the scene generator.
+for cue.js, engine.mjs (render.mjs, check.mjs), and the scene generator.
 python3 combine.py <timing.json> <all.json>"""
 import json, sys
 

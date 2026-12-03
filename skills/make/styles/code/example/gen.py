@@ -50,7 +50,8 @@ diff("api2", 120, 120, 1150, "api.py", [
 cam.move("3.0", lines("api2", 1, 7, pad=80), d=1.2)
 cam.move("3.1", lines("api2", 2, 4, pad=50), d=1.2)
 focus("api2", 3, "3.1+0.4", until="3.2")
-cam.move("3.2", union(lines("api2", 1, 7, pad=60), TERM), d=1.6)
+# early enough that the shot rests before the scene ends
+cam.move("3.2-0.6", union(lines("api2", 1, 7, pad=60), TERM), d=1.2)
 cam.close()
 
 # ---- fixed on screen ----

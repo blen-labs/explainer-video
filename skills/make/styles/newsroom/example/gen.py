@@ -20,8 +20,8 @@ caveat("Example. The times in this video are an illustration, not measurements."
 
 # ================= scene 2: the first lookup =================
 headline(2, "First lookup", "Four hops before the user sees an answer")
-stack(128, 430, 1120, [("app → API", 0.3, "2.0+0.4"), ("API → service", 0.5, "2.1+0.2"),
-                       ("service → database", 0.9, "2.1+1.8"), ("answer back", 0.3, "2.2")], "2.0", "2e")
+stack(128, 430, 1120, [("app to API", 0.3, "2.0+0.4"), ("API to service", 0.5, "2.1+0.2"),
+                       ("service to database", 0.9, "2.1+1.8"), ("answer back", 0.3, "2.2")], "2.0", "2e")
 e(f'<p class="abs src" style="left:128px;top:600px"{timing("2.2+0.6", "2e", "fade")}>0 s</p>')
 e(f'<p class="abs val" style="left:1060px;top:600px"{timing("2.2+0.6", "2e", "fade")}>about 2 s</p>')
 figure(1440, 400, 0, 4, "hops", "2.2", "2e", d=1.0)
