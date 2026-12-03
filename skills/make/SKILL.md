@@ -231,8 +231,11 @@ Read `references/voice.md` before the first recording in a project. The rules in
   only where the print shows a wrong reading, and only in `build/say.json`, which changes the text
   sent to the voice and nothing else. The script and captions keep the correct spelling. A
   respelling can make things worse (a single letter "A" reads as the article), so print again
-  after each change. ElevenLabs has no phoneme print: `say.json` still works for it, and the
-  names, acronyms, and units are the places you ask the user to listen.
+  after each change. ElevenLabs has no phoneme print, so run `tts_elevenlabs.py --dry-run` first:
+  it lists every all-caps word the voice would get (BLEN, API, MP4), and the recording stops until
+  you decide each. A name said as a word gets a `say.json` respelling (`BLEN` to `Blen`); an
+  acronym spelled out stays as it is. Then record with `--caps-checked`. Names, acronyms, and units
+  are still the places you ask the user to listen.
 - **Natural flow** comes from the wording first. With Kokoro: speed 1.0, several sentences per call (`tts.py` does
   this and checks the pauses), and short gaps. Speed and gap are arguments; with the model on
   disk, a different pace is one command.
