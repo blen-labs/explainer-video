@@ -1,4 +1,4 @@
-"""studio: the scene helpers. A product film: a sage desk with a fine grid that the camera moves over,
+"""studio: the scene helpers. A product video: a sage desk with a fine grid that the camera moves over,
 plain surfaces on it (a window, a prompt box, a list, a terminal, a picture), a cursor that does the work,
 a camera that pushes in on each action and cuts back out, and a line drawing that opens the film and
 grows into the first window. Each helper also records its sound (a click, typing, a panel, a push)

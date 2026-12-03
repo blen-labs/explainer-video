@@ -5,7 +5,7 @@
 @font-face{font-family:"IBM Plex Sans";src:url(fonts/ibm-plex-sans/ibm-plex-sans-latin-600-normal.woff2) format("woff2");font-weight:600;font-style:normal}
 @font-face{font-family:"IBM Plex Mono";src:url(fonts/ibm-plex-mono/ibm-plex-mono-latin-400-normal.woff2) format("woff2");font-weight:400;font-style:normal}
 @font-face{font-family:"IBM Plex Mono";src:url(fonts/ibm-plex-mono/ibm-plex-mono-latin-500-normal.woff2) format("woff2");font-weight:500;font-style:normal}
-/* studio: a product film. A sage desk with a fine grid, plain surfaces that float on it with one
+/* studio: a product video. A sage desk with a fine grid, plain surfaces that float on it with one
    short shadow each, a cursor that does the work, and one cobalt for the things you press.
    theme.py's --accent replaces the cobalt; --on-accent is the text drawn on it. */
 :root{--paper:#e6eae2;--grid:#d9dfd5;--panel:#fbfcf9;--line:#cdd5ca;--rule:#e6ebe3;--ink:#17211c;--body:#46514a;--muted:#6f7a73;
