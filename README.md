@@ -134,6 +134,16 @@ is a real model call on your account.
 The agent cannot hear. It checks pronunciation as phonemes before it records, and it tells you
 where to listen. A person must listen to the final video.
 
+## Releases
+
+Pull request titles are Conventional Commits (`feat:`, `fix:`, `docs:`, ...): a squash merge makes
+the title the commit on `main`. A workflow keeps one open release pull request built from those
+commits: it raises the version in `.claude-plugin/plugin.json` and adds the changes to
+`CHANGELOG.md`. Before 1.0, a `feat:` raises the minor version and a `fix:` the patch. Merging the
+release pull request tags `vX.Y.Z` and publishes the GitHub release; nothing is released on any
+other merge. The marketplace, [blencorp/claude-plugins](https://github.com/blencorp/claude-plugins),
+then opens a pull request that pins the new commit, and users get the version after that one merges.
+
 ## Security
 
 The plugin has no hooks, the page it renders is offline, and each download is pinned and checked.
