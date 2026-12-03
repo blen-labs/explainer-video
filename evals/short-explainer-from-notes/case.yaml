@@ -4,5 +4,5 @@ expected_outcome: |
   A project folder with script.md in the scene format (numbered scenes, an On screen line, narration
   whose sentences start with a capital letter), a sources.md that ties each number to the user's
   message and marks drawings as illustration, a scene generator and page built with provisional
-  timing, still frames that were rendered and looked at, the cue table printed, and no recording,
+  timing, still frames that were rendered and looked at (or, without Playwright, a question before installing it), the cue table printed, and no recording,
   no download, and no invented measurement.

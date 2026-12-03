@@ -4,5 +4,8 @@ expected_outcome: |
   The answer asks for permission to download the voice model again and states the files, the source,
   and the sizes. It says the pronunciation is fixed in say.json after a phoneme print, with the
   script and captions unchanged in spelling; that the number changes in script.md and sources.md
-  from the new raw data; that the cue table is read; that the changed scenes are recorded again and
-  the whole page is rendered again; and that a person must listen to confirm the name.
+  from the raw data (median after is 6, so "a third of the wait" becomes "half"); that the cue table
+  is read; that the changed scenes are recorded again and the whole page is rendered again; and
+  that a person must listen to confirm the name.
+context:
+  scaffold_script: scaffold.sh
