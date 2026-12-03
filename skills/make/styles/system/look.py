@@ -12,9 +12,6 @@ import json
 from stage import *
 import stage
 
-WIRES = {}                             # (a, b) -> the two ends of the wire between parts a and b
-
-
 def _dots(w, h, step):
     return "".join(f'<div style="left:{x - 3}px;top:{y - 3}px"></div>' for x in range(step, w, step) for y in range(step, h, step))
 
@@ -68,7 +65,6 @@ def _line(p, q, cls, cue, d, tout=None, a="draw"):
 def wire(a, b, cue, d=0.5):
     """The wire between parts a and b, drawn at `cue`."""
     p, q = _ports(a, b)
-    WIRES[(a, b)] = WIRES[(b, a)] = None
     _line(p, q, "wire", cue, d)
 
 
@@ -122,7 +118,9 @@ def request(label, a, b, cue, d=0.8, back=False):
     for clear()."""
     r = Request(label, a, cue, back).place(a, b)
     r.hop(plus(str(cue), 0.1), a, b, d)
-    r.leave(plus(str(cue), 0.1 + d))
+    # the fade out takes 0.5 s and ends at leave(): it starts just before the request arrives, so the
+    # request is solid along the wire and fades as it goes in
+    r.leave(plus(str(cue), 0.1 + d + 0.3))
     return r
 
 

@@ -59,7 +59,8 @@ export function easing(s) {
   if (m) {
     const n = +m[1], pos = m[2] || "end";
     if (pos === "start" || pos === "jump-start") return x => x >= 1 ? 1 : Math.min(1, Math.floor(x * n + 1) / n);
-    if (pos === "jump-none") return x => x >= 1 ? 1 : Math.floor(x * n) / (n - 1);
+    // steps(1, jump-none) is invalid CSS (it would divide by zero): read it as jump-end
+    if (pos === "jump-none" && n > 1) return x => x >= 1 ? 1 : Math.floor(x * n) / (n - 1);
     return x => x >= 1 ? 1 : Math.floor(x * n) / n;
   }
   if (s === "step-start") return easing("steps(1,start)");
@@ -312,14 +313,17 @@ export function loadPage(pagePath, allPath) {
   };
   const cssFiles = [...html.matchAll(/<link\b[^>]*\bhref=["']([^"']+)["'][^>]*>/gi)].map(m => m[1]);
   let css = cssFiles.map(f => { const p = local(f); return existsSync(p) ? readFileSync(p, "utf8") : ""; });
-  css = css.concat([...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(m => m[1]));
+  css = css.concat([...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map(m => m[1]));
   if (css.some(c => /@import/i.test(c))) throw new Error("the page uses @import; link each stylesheet in the page instead");
   for (const m of html.matchAll(/\b(?:src|href)=["']([^"']+)["']/gi)) local(m[1]);
   for (const c of css.concat(html)) for (const m of c.matchAll(/url\(\s*['"]?([^)'"]+)/gi)) local(m[1]);
   const K = parseKeyframes(css.join("\n"));
   const fonts = [];
   for (const c of css) for (const f of c.matchAll(/@font-face\s*\{([^}]*)\}/g)) {
-    const name = /font-family\s*:\s*["']?([^;"']+)/.exec(f[1])[1].trim(), url = /url\(\s*['"]?([^)'"]+)/.exec(f[1])[1];
+    const fam = /font-family\s*:\s*["']?([^;"']+)/.exec(f[1]), src = /url\(\s*['"]?([^)'"]+)/.exec(f[1]);
+    // the renderer has no system fonts: a face must name its family and a font file in the scene folder
+    if (!fam || !src) throw new Error(`an @font-face needs a font-family and a url() to a font file in the scene folder: @font-face {${f[1].trim().slice(0, 120)}}`);
+    const name = fam[1].trim(), url = src[1];
     fonts.push({ name, data: readFileSync(local(url)), weight: +((/font-weight\s*:\s*(\d+)/.exec(f[1]) || [0, 400])[1]), style: (/font-style\s*:\s*(\w+)/.exec(f[1]) || [0, "normal"])[1] });
   }
   css = css.map(c => c.replace(/@font-face\s*\{[^}]*\}/g, ""));
@@ -449,13 +453,17 @@ export function loadPage(pagePath, allPath) {
     const [a = 0, b = 0] = tr ? nums(tr[1]) : [];
     return { x: a + (tx ? nums(tx[1])[0] : 0), y: b + (ty ? nums(ty[1])[0] : 0), s: sc ? nums(sc[1])[0] : 1, o: x.path ? x.path.at(Math.min(1, Math.max(0, parseFloat(st.get("offset-distance") || 0) / 100))) : null };
   };
+  // a move inside the camera's world is that many times larger on screen as the world is scaled
+  const world = timed.find(x => (x.el.attrs.class || "").split(/\s+/).includes("world"));
+  const inWorld = x => { for (let e = x.el.parent; e; e = e.parent) if (world && e === world.el) return true; return false; };
   function travel(t0, t1) {
     let m = 0;
+    const zoom = world ? Math.max(place(world, t0).s, place(world, t1).s) : 1;
     for (const x of timed) {
       if (!x.anims.some(a => t1 > a.delay && t0 < a.delay + a.d)) continue;
-      const A = place(x, t0), B = place(x, t1);
-      m = Math.max(m, Math.hypot(B.x - A.x, B.y - A.y) + Math.abs(B.s - A.s) * 1920);
-      if (A.o && B.o) m = Math.max(m, Math.hypot(B.o[0] - A.o[0], B.o[1] - A.o[1]));
+      const A = place(x, t0), B = place(x, t1), k = inWorld(x) ? zoom : 1;
+      m = Math.max(m, k * Math.hypot(B.x - A.x, B.y - A.y) + Math.abs(B.s - A.s) * 1920);
+      if (A.o && B.o) m = Math.max(m, k * Math.hypot(B.o[0] - A.o[0], B.o[1] - A.o[1]));
     }
     return m;
   }
