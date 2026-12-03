@@ -11,7 +11,8 @@ public issue for a vulnerability.
 - It has one skill and no hooks, no agents, and no MCP servers. It pre-approves no tools.
 - Its scripts run only when Claude Code runs them in your session, under your permission settings.
 - It renders a local HTML page in a headless browser. The page is offline: `render.js` and
-  `check.js` block every request that is not a local file and report it.
+  `check.js` block every request that is not a local file, WebSockets included, and report it.
+  They stop with an error on a Playwright older than 1.48, which cannot block WebSockets.
 - It downloads nothing by itself. The skill tells the agent to ask before each download.
 
 ## Pins
