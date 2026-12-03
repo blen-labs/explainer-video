@@ -1,0 +1,37 @@
+@font-face{font-family:"IBM Plex Sans";src:url(fonts/ibm-plex-sans/ibm-plex-sans-latin-400-normal.woff2) format("woff2");font-weight:400;font-style:normal}
+@font-face{font-family:"IBM Plex Sans";src:url(fonts/ibm-plex-sans/ibm-plex-sans-latin-500-normal.woff2) format("woff2");font-weight:500;font-style:normal}
+@font-face{font-family:"IBM Plex Sans";src:url(fonts/ibm-plex-sans/ibm-plex-sans-latin-600-normal.woff2) format("woff2");font-weight:600;font-style:normal}
+@font-face{font-family:"IBM Plex Sans";src:url(fonts/ibm-plex-sans/ibm-plex-sans-latin-700-normal.woff2) format("woff2");font-weight:700;font-style:normal}
+@font-face{font-family:"IBM Plex Mono";src:url(fonts/ibm-plex-mono/ibm-plex-mono-latin-400-normal.woff2) format("woff2");font-weight:400;font-style:normal}
+@font-face{font-family:"IBM Plex Mono";src:url(fonts/ibm-plex-mono/ibm-plex-mono-latin-500-normal.woff2) format("woff2");font-weight:500;font-style:normal}
+@font-face{font-family:"IBM Plex Mono";src:url(fonts/ibm-plex-mono/ibm-plex-mono-latin-600-normal.woff2) format("woff2");font-weight:600;font-style:normal}
+/* blueprint: one technical drawing on dark blue, explored by a camera. */
+:root{--paper:#0b1c31;--ink:#e6efff;--line:#6fa8ff;--dim:#3d5f8a;--rule:#1d3a5f;--accent:#ffb547;--accent-ink:#ffcf85;
+  --sans:"IBM Plex Sans",sans-serif;--mono:"IBM Plex Mono",monospace}
+section{background:radial-gradient(ellipse at 50% 40%,#10294a 0%,#0b1c31 70%)}
+.world.grid{background-image:linear-gradient(var(--rule) 1px,transparent 1px),linear-gradient(90deg,var(--rule) 1px,transparent 1px),
+  linear-gradient(rgba(29,58,95,.45) 1px,transparent 1px),linear-gradient(90deg,rgba(29,58,95,.45) 1px,transparent 1px);
+  background-size:240px 240px,240px 240px,48px 48px,48px 48px}
+.node{position:absolute;background:#0d2240}
+.node svg{position:absolute;left:0;top:0;overflow:visible}
+.node rect{stroke:var(--line);stroke-width:4}
+.node.hot rect{stroke:var(--accent)}
+.node .lbl{position:absolute;left:28px;top:26px;font:600 44px/1.1 var(--mono);color:var(--ink);letter-spacing:1px;white-space:nowrap}
+.node .sub{position:absolute;left:28px;top:84px;font:400 30px/1.2 var(--mono);color:#9fbfe8;white-space:nowrap}
+.node.hot .lbl{color:var(--accent-ink)}
+.wire{stroke:var(--line);stroke-width:5}
+.wire.hot{stroke:var(--accent);stroke-width:7}
+.pulse{position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:var(--accent);
+  box-shadow:0 0 0 10px rgba(255,181,71,.25),0 0 40px rgba(255,181,71,.8);offset-rotate:0deg}
+.dimline{stroke:#9fbfe8;stroke-width:3}
+.dimlbl{position:absolute;font:500 40px var(--mono);color:#cfe0ff;white-space:nowrap;transform:translateX(-50%)}
+.note{position:absolute;font:500 40px/1.25 var(--mono);color:var(--accent-ink);white-space:nowrap;padding-left:26px;border-left:6px solid var(--accent)}
+h1{font:600 92px/1.05 var(--sans);color:var(--ink);letter-spacing:-1px}
+h2{font:500 54px/1.1 var(--sans);color:var(--ink)}
+.hud{position:absolute;left:96px;top:72px}
+.hud .k{font:500 24px var(--mono);color:var(--line);letter-spacing:4px;text-transform:uppercase;margin-bottom:12px}
+.tblock{position:absolute;right:56px;bottom:48px;border:2px solid var(--dim);font:500 20px/1 var(--mono);color:#9fbfe8;letter-spacing:2px;text-transform:uppercase;background:rgba(11,28,49,.85)}
+.tblock div{padding:12px 18px;border-top:2px solid var(--dim)}
+.tblock div:first-child{border-top:0;color:var(--ink)}
+.sheet{position:absolute;right:56px;bottom:48px;width:var(--tw);padding:12px 18px;font:500 20px/1 var(--mono);color:var(--accent-ink);letter-spacing:2px}
+.caveat{position:absolute;left:96px;bottom:56px;font:400 22px var(--mono);color:#9fbfe8;letter-spacing:1px}

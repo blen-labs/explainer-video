@@ -1,16 +1,22 @@
 ---
 name: make
 description: Make a narrated explainer or walkthrough video with motion graphics from a script - an HTML page animated in step with a text-to-speech voice, rendered to MP4 with captions. Use this skill whenever the user asks for an explainer video, a narrated walkthrough, a video summary of a change, a design, a release, an incident or a result, "a video I can share with the team", motion graphics with narration, or wants an existing explainer video corrected, re-recorded, extended, or its voice improved - even if they only say "make a video about this".
+argument-hint: "[style] [what to explain]"
 ---
 
 # Explainer video
 
 You make a narrated video: a 1920x1080 HTML page whose CSS animations are timed against a
 text-to-speech narration, rendered frame by frame to MP4, with captions that equal the narration.
-The voice and the render run on the user's machine. The skill folder is `${CLAUDE_SKILL_DIR}` (the folder that
-holds this file): `scripts/` are the tools, `assets/` the page runtime, `example/` a complete small
-video, and `references/` the detail you read when you reach that step. Start with
+The voice and the render run on the user's machine. The skill folder is `${CLAUDE_SKILL_DIR}` (the
+folder that holds this file): `scripts/` are the tools, `styles/` the looks, `assets/` the page
+runtime they share, `fonts/` the bundled fonts, `example/` a small script that every style renders,
+and `references/` the detail you read when you reach that step. Start with
 `references/commands.md`: it has every command in order.
+
+The user's request as typed after the command: $ARGUMENTS
+If its first word names a style (`slides`, `blueprint`, `newsroom`, `code`), use that style and
+treat the rest as the request. Otherwise all of it is the request, and you choose the style in step 3.
 
 The method exists because of three facts about you. You cannot hear, so pronunciation is checked as
 phonemes before recording, and a person must listen at the end. You cannot watch, so you look at
@@ -25,7 +31,8 @@ In one project folder (ask where, or use a folder beside the source material):
 - `sources.md`: one row for each claim and number: where it comes from.
 - `<name>.mp4` (1080p, soft captions, a chapter for each scene), `<name>-small.mp4` (720p),
   `<name>.srt`, and `<name>-poster.png` (the title frame, for the message that shares the video).
-- `build/` (your scene generator, `say.json`), `scenes/` (the page), `audio/` (WAVs, `timing.json`).
+- `build/` (your scene generator, the style's `look.py`, `say.json`), `scenes/` (the page),
+  `audio/` (WAVs, `timing.json`), and `style.json` (the style it uses).
 
 ## The order of work
 
@@ -36,19 +43,55 @@ rendering) come after the checks that would make you redo them.
    count, and total from raw data with a script; do not copy a number from a summary. Leave out what
    you cannot source, and say so in a "Left out on purpose" list.
 2. **Script.** Write `script.md` in the format below. Write for the ear.
-3. **Picture with provisional timing.** `theme.py` if the user has a colour or a logo, then
-   `prov_timing.py`, `combine.py`, your generator, then
-   `check.js` and stills. Look at the stills. Fix the layout now, while a change costs seconds.
-4. **Pronunciation.** `phonemes.py` on the script. Read every line of its output.
-5. **Voice.** Ask before any download. Record with `tts.py`, then read `pacing.py`.
-6. **Final page.** `combine.py` on the real timing, the generator again with the cue table, `check.js`.
-7. **Render and join.** `render.js` in video mode, `srt.py`, `mux.sh`.
-8. **Check the final file.** `frames.py` and look at every sheet; `capcheck.py` on the captions
+3. **Style.** If the user named one, use it. Otherwise choose the two styles that fit the material
+   (the table below), show the user their preview images (`style.py list` prints the paths), and
+   ask. If no one is there to answer, take the best fit and say why in your report. Then
+   `style.py apply`, and `theme.py` if the user has a colour or a logo.
+4. **Picture with provisional timing.** `prov_timing.py`, `combine.py`, your generator, then
+   `check.js`, `slopcheck.py`, and stills. Look at the stills. Fix the layout now, while a change
+   costs seconds.
+5. **Pronunciation.** `phonemes.py` on the script. Read every line of its output.
+6. **Voice.** Ask before any download. Record with `tts.py`, then read `pacing.py`.
+7. **Final page.** `combine.py` on the real timing, the generator again with the cue table,
+   `check.js`, `slopcheck.py`.
+8. **Render and join.** `render.js` in video mode, `srt.py`, `mux.sh`.
+9. **Check the final file.** `frames.py` and look at every sheet; `capcheck.py` on the captions
    taken back out of the MP4; duration and sound level from `mux.sh`.
-9. **Report.** What you checked, what you could not check (the sound), and where to listen.
+10. **Report.** What you checked, what you could not check (the sound), and where to listen.
 
-If the project is new to you, run the example in `${CLAUDE_SKILL_DIR}/example` through steps 3
-and 6 first: it takes under a minute and shows every file the chain makes.
+If the project is new to you, run the style's example (`style.py apply <style> <folder>` writes it
+as `build/gen.py`) on `${CLAUDE_SKILL_DIR}/example/script.md` through steps 4 and 7 first: it takes
+under a minute and shows every file the chain makes.
+
+## Styles
+
+A style is a look and a way of showing: what the camera does, what carries the meaning, how
+things move. Each is a folder in `styles/` with its rules (`style.md`), its stylesheet and fonts,
+its scene helpers (`look.py`), an example generator, and a preview. Read the chosen style's
+`style.md` before you write the generator.
+
+| Style | What it is | Choose it for |
+| --- | --- | --- |
+| `blueprint` | one large technical drawing; the camera flies between its parts, wires draw themselves, data travels along them | architecture, integrations, data flows, incidents |
+| `newsroom` | a data-desk graphic: serif headlines, charts from the numbers, documents with highlighter marks, counting figures | results, policy, audits, anything whose evidence is a number or a document |
+| `code` | an editor and a terminal: real code, diffs that build line by line, a camera that zooms into the lines | PR walkthroughs, bug fixes, API changes |
+| `slides` | headings, cards, boxes, and bars on light paper | internal status updates |
+
+## Not slop
+
+What makes a generated video look generated, and what to do instead. `slopcheck.py` checks the
+first three; the rest is on you.
+
+- **The screen does not read the narration aloud.** On-screen text never repeats five words of a
+  sentence the voice says. Show what the voice cannot: the diagram, the number, the code, the
+  document. Headings may echo it; verbatim material is marked `data-raw`.
+- **No walls of text.** One element holds 20 words at most, unless it is the real material.
+- **No numbered eyebrows** ("2 · Overview") above headings. The style shows where we are.
+- **The real thing over a picture of it.** A chart from the data, the sentence from the document,
+  the code from the repository, a screenshot of the product. A bullet card is the last resort.
+- **One picture that changes, not a new layout per scene.** The viewer learns it once.
+- **Motion that means something.** A wire draws when the voice names the connection; a bar grows
+  to its value; the camera moves to what the voice is about. Nothing fades in just to arrive.
 
 ## The script format
 
@@ -85,13 +128,14 @@ The narration, as plain sentences. Captions are these sentences, word for word.
 An element appears with `data-in` and leaves with `data-out`. A time is `N` (start of scene N),
 `N.K` (start of sentence K of scene N, counted from 0), or `Ne` (end of scene N), with an optional
 offset in seconds: `3.2+0.5`, `4e-2.6`. `assets/cue.js` resolves them against the narration timing,
-so the picture follows the voice when the voice changes.
+so the picture follows the voice when the voice changes. Camera moves, highlights, and other later
+animations on one element use the same times (`data-moves`); the helpers write them for you.
 
 The cost of this design: **a new or removed sentence shifts the index of every sentence after it
 in that scene.** The generator's validation catches only a cue that points past the end. So after
 any wording change, run the generator with the timing file as third argument and read the cue
-table it prints: each cue beside the sentence it now points to. `references/scenes.md` explains
-the generator, the persistent picture, the helpers, and layout rules.
+table it prints: each cue beside the sentence it now points to. `references/styles.md` explains
+the generator, the camera, the helpers every style shares, and how to make a new style.
 
 ## Checks you run with your own eyes
 
@@ -103,6 +147,7 @@ the generator, the persistent picture, the helpers, and layout rules.
   that is all you looked at; a passing `check.js` is not the same as looking.
 - **Captions.** `capcheck.py` must report 0 mismatches for the `.srt` and for
   `<name>.from-mp4.srt`, the stream `mux.sh` extracts back from the file.
+- **Slop.** `slopcheck.py` must report 0 repeats of the narration; read its other findings.
 
 ## The voice
 
@@ -161,9 +206,11 @@ Read `references/voice.md` before the first recording in a project. The rules in
 ## When the user asks for a change
 
 - Wording or a number in one scene: edit `script.md`, read the cue table, record that scene with
-  `--only`, then steps 6 to 8. `tts.py` names any scene whose recording no longer matches the
+  `--only`, then steps 7 to 9. `tts.py` names any scene whose recording no longer matches the
   script, and it deletes the recording of a scene that is no longer in the script.
-- Picture only: edit the generator, then steps 6 to 8 (no recording, no download).
+- Picture only: edit the generator, then steps 7 to 9 (no recording, no download).
+- A different style: `style.py apply <style> <folder>`, then write the generator again with the new
+  style's helpers (start from its example), then steps 4 and 7 to 9. The recording stays.
 - "Less robotic": first look at the wording and the pauses (`pacing.py`),
   then speed and gap. Change the model only if the user asks, and treat it as a new download.
 

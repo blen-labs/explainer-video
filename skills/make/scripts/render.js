@@ -15,7 +15,7 @@ fs.mkdirSync(outDir, { recursive: true });
   // route() does not see WebSockets. Close them here and report them with the other blocked requests.
   if (typeof ctx.routeWebSocket !== 'function') throw new Error('Playwright 1.48 or later is needed: older versions cannot block WebSockets');
   await ctx.routeWebSocket(/.*/, ws => { blocked.push(ws.url()); ws.close(); });
-  await ctx.addInitScript(t => { window.TIMING = t; }, TIMING);
+  await ctx.addInitScript(t => { window.TIMING = t; window.__rendering = true; }, TIMING);
   const page = await ctx.newPage();
   await page.goto('file://' + path.resolve(pagePath));
   await page.evaluate(() => document.fonts.ready);
@@ -25,7 +25,10 @@ fs.mkdirSync(outDir, { recursive: true });
   const key = await page.evaluate(() => document.body.dataset.scene || 'video');
   const dur = TIMING[key].duration;
   const spans = await page.evaluate(() => document.getAnimations().map(a => { a.pause(); a.currentTime = 0; const c = a.effect.getComputedTiming(); return [c.delay, c.endTime]; }));
-  const seek = t => page.evaluate(ms => { document.getAnimations().forEach(a => { a.currentTime = ms; }); }, t);
+  // window.__seek(seconds), if the page defines it, draws what CSS cannot (counters, canvas) from the
+  // video time alone. Such a page changes on every frame, so every frame is drawn.
+  const hook = await page.evaluate(() => typeof window.__seek === 'function');
+  const seek = t => page.evaluate(ms => { document.getAnimations().forEach(a => { a.currentTime = ms; }); if (window.__seek) window.__seek(ms / 1000); }, t);
   if (mode === 'stills') {
     for (const t of (timesArg ? timesArg.split(',').map(Number) : [dur - 0.1])) {
       await seek(t * 1000);
@@ -39,7 +42,7 @@ fs.mkdirSync(outDir, { recursive: true });
     for (let f = 0; f < n; f++) {
       const ms = f * 1000 / FPS;
       // a frame is drawn again only while an animation runs; a still picture repeats the last frame
-      if (!last || spans.some(([a, b]) => ms >= a - 40 && ms <= b + 70)) { await seek(ms); last = await page.screenshot({ type: 'jpeg', quality: 92 }); shots++; }
+      if (!last || hook || spans.some(([a, b]) => ms >= a - 40 && ms <= b + 70)) { await seek(ms); last = await page.screenshot({ type: 'jpeg', quality: 92 }); shots++; }
       if (!ff.stdin.write(last)) await new Promise(r => ff.stdin.once('drain', r));
     }
     ff.stdin.end();

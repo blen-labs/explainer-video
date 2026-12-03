@@ -14,7 +14,7 @@ const TIMING = JSON.parse(fs.readFileSync(timingPath, 'utf8'));
   // route() does not see WebSockets. Close them here and report them with the other blocked requests.
   if (typeof ctx.routeWebSocket !== 'function') throw new Error('Playwright 1.48 or later is needed: older versions cannot block WebSockets');
   await ctx.routeWebSocket(/.*/, ws => { blocked.push(ws.url()); ws.close(); });
-  await ctx.addInitScript(t => { window.TIMING = t; }, TIMING);
+  await ctx.addInitScript(t => { window.TIMING = t; window.__rendering = true; }, TIMING);
   const page = await ctx.newPage();
   await page.goto('file://' + path.resolve(pagePath));
   await page.waitForLoadState('load');
@@ -22,17 +22,21 @@ const TIMING = JSON.parse(fs.readFileSync(timingPath, 'utf8'));
   await page.evaluate(() => document.fonts.ready);
   await page.evaluate(() => document.getAnimations().forEach(a => a.pause()));
   for (const t of timesArg.split(',').map(Number)) {
-    await page.evaluate(ms => document.getAnimations().forEach(a => { a.currentTime = ms; }), t * 1000);
+    await page.evaluate(ms => { document.getAnimations().forEach(a => { a.currentTime = ms; }); if (window.__seek) window.__seek(ms / 1000); }, t * 1000);
     const r = await page.evaluate(() => {
       const paper = getComputedStyle(document.body).backgroundColor;
       const all = [...document.querySelectorAll('section *')];
       const op = el => { let o = 1; for (let e = el; e && e !== document.body; e = e.parentElement) o *= +getComputedStyle(e).opacity; return o; };
-      const vis = all.filter(e => op(e) > 0.15 && e.getBoundingClientRect().width > 0);
+      // In a camera world, what is wholly outside the frame is simply not in the shot: skip it.
+      const inFrame = b => b.right > 0 && b.bottom > 0 && b.left < 1920 && b.top < 1080;
+      const vis = all.filter(e => op(e) > 0.15 && e.getBoundingClientRect().width > 0 && (!e.closest('.world') || inFrame(e.getBoundingClientRect())));
       const out = [];
       const name = e => (e.className && e.className.baseVal === undefined ? e.className + ' ' : '') + (e.textContent || '').trim().slice(0, 40);
       for (const e of vis) {
         const b = e.getBoundingClientRect();
-        if (b.left < -1 || b.top < -1 || b.right > 1921 || b.bottom > 1081) out.push('OFF ' + name(e) + ' ' + [b.left, b.top, b.right, b.bottom].map(Math.round));
+        const cut = b.left < -1 || b.top < -1 || b.right > 1921 || b.bottom > 1081;
+        if (cut && !e.closest('.world')) out.push('OFF ' + name(e) + ' ' + [b.left, b.top, b.right, b.bottom].map(Math.round));
+        else if (cut && e.children.length === 0 && e.textContent.trim()) out.push('CUT BY THE FRAME ' + name(e) + ' ' + [b.left, b.top, b.right, b.bottom].map(Math.round));
         if (e.children.length === 0 && e.textContent.trim() && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== 'visible') out.push('CLIP ' + name(e) + ' ' + e.scrollWidth + '>' + e.clientWidth);
       }
       all.forEach(e => { e.style.pointerEvents = 'auto'; });
