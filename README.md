@@ -44,6 +44,7 @@ things move. Each one below is the same 40-second example script.
 
 | | |
 | --- | --- |
+| **studio**: a product film; plain surfaces on a calm desk (a window, a prompt box, a list that ticks, a terminal), a cursor that does the work, a camera that pushes in on each action, a line drawing that grows into the first window, and a quiet music bed with interface sounds under the voice. For product updates, features, workflows. | ![studio](skills/make/styles/studio/preview.jpg) |
 | **launch**: a keynote title sequence like a Swiss poster: warm black, very large type that rises out of a mask, one signal colour as solid fields, flat panels joined by square wires, hard cuts, and a camera with parallax. For launches, features, tools. | ![launch](skills/make/styles/launch/preview.jpg) |
 | **blueprint**: one large technical drawing; the camera flies between its parts, wires draw themselves, and data travels along them. For architecture, integrations, data flows, incidents. | ![blueprint](skills/make/styles/blueprint/preview.jpg) |
 | **newsroom**: a data-desk graphic; serif headlines, charts drawn from the numbers, documents with highlighter marks, figures that count. For results, policy, audits. | ![newsroom](skills/make/styles/newsroom/preview.jpg) |
@@ -62,8 +63,10 @@ To make your own style, a brand or a team look, see [`references/styles.md`](ski
 - An MP4 in 1080p with captions and a chapter for each scene, a 720p copy, the `.srt`, and a poster
   image of the title frame
 - A script and a sources file, so each number in the video can be traced
-- Five styles, fonts bundled so the video looks the same on every machine, and your accent colour
+- Six styles, fonts bundled so the video looks the same on every machine, and your accent colour
   and logo with one command (`theme.py`)
+- In the studio style, a music bed and interface sounds made on your machine from numbers (no
+  samples, no download); the music goes quieter while the voice speaks
 - A pacing report of the recording: words per minute, pauses, and sentences that are too long
 - Checks the agent runs before it reports: layout, captions, pronunciation as phonemes, and frames
   from the final file
@@ -98,7 +101,7 @@ for Linux x64 and arm64 (glibc and musl), macOS, and Windows.
 
 ```bash
 S=skills/make; W=$(mktemp -d)
-python3 $S/scripts/style.py apply launch $W             # or blueprint, newsroom, code, slides
+python3 $S/scripts/style.py apply studio $W             # or launch, blueprint, newsroom, code, slides
 python3 $S/scripts/prov_timing.py $S/example/script.md $W/prov.json
 python3 $S/scripts/combine.py $W/prov.json $W/all.json
 python3 $W/build/gen.py $W/scenes/page.html $W/all.json $W/prov.json

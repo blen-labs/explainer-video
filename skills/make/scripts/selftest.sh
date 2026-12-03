@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds every style's example with provisional timing (no voice, no download) and checks it:
-# the generator's cue validation, check.mjs (layout), and slopcheck.py. Exit 1 on any finding.
+# the generator's cue validation, check.mjs (layout), slopcheck.py, and sound.py. Exit 1 on any finding.
 #   bash selftest.sh [--previews]      --previews also writes styles/<name>/preview.jpg
 # Needs python3, node, ffmpeg, and Takumi (TAKUMI_PATH or the working folder; see references/commands.md).
 set -u
@@ -19,10 +19,11 @@ for ST in $(python3 "$S/scripts/style.py" list | awk '/^[a-z]/{print $1}'); do
   T="$(python3 "$S/scripts/times.py" "$P/all.json" 0.9 "$P/scenes/page.html")"
   LAYOUT="$(node "$S/scripts/check.mjs" "$P/scenes/page.html" "$P/all.json" "$T" 2>&1 | grep -v ' ok$')"
   SLOP="$(python3 "$S/scripts/slopcheck.py" "$S/example/script.md" "$P/scenes/page.html")"; SLOPRC=$?
+  SOUND="$(python3 "$S/scripts/sound.py" "$P" 2>&1)" || { echo "$ST: FAIL sound.py"; echo "$SOUND" | tail -3; FAIL=1; }
   if [ -n "$LAYOUT" ] || [ $SLOPRC -ne 0 ] || echo "$SLOP" | grep -q "^WALL\|^NUMBERED\|^LOOKS"; then
     echo "$ST: FAIL"; [ -n "$LAYOUT" ] && echo "$LAYOUT"; echo "$SLOP" | grep -v "timed texts\|^look:"; FAIL=1
   else
-    echo "$ST: ok ($(head -1 "$P/gen.log"); layout clean; $(echo "$SLOP" | tail -1))"
+    echo "$ST: ok ($(head -1 "$P/gen.log"); layout clean; $(echo "$SLOP" | tail -1); $(echo "$SOUND" | grep -E '^(sounds|music|no sound)' | tr '\n' ' '))"
   fi
   if [ $PREV -eq 1 ]; then
     # the end of scene 1 and the end of scene 2, side by side

@@ -38,7 +38,8 @@ node S/scripts/check.mjs P/scenes/page.html P/all.json "$(python3 S/scripts/time
 python3 S/scripts/slopcheck.py P/script.md P/scenes/page.html
 node S/scripts/render.mjs P/scenes/page.html P/all.json P/video video
 python3 S/scripts/srt.py P/audio/timing.json P/captions.srt
-bash S/scripts/mux.sh P/video/video.mp4 P/audio P/captions.srt P/My-video    # also chapters and My-video-poster.png
+python3 S/scripts/sound.py P                                         # studio: music bed and interface sounds into P/sound/ (--no-music: sounds only)
+bash S/scripts/mux.sh P/video/video.mp4 P/audio P/captions.srt P/My-video P/sound    # also chapters and My-video-poster.png
 
 # checks on the final file
 python3 S/scripts/capcheck.py P/script.md P/captions.srt
@@ -57,5 +58,10 @@ python3 S/scripts/frames.py P/all.json P/My-video.mp4 P/frames       # then look
   3.3 GB of memory at the peak; run long renders in the background.
 - The example: `S/example/script.md` and `S/example/say.json` in place of the project files; every
   style's example generator renders it.
+- `sound.py` makes the sound from numbers on this machine, with a fixed seed: interface sounds at
+  the cues the style's helpers wrote into the page (`data-sfx`), and a music bed when the style's
+  `style.md` says `music: on`. A style without either gets no `sound/` files, and `mux.sh` joins
+  the voice alone. `mux.sh` sets the bed about 13 LU under the voice and lowers it about 6 dB more
+  while the voice speaks.
 - `bash S/scripts/selftest.sh` builds every style's example without a voice and runs `check.mjs`
   and `slopcheck.py` on it; run it after changing a style. `--previews` also writes the previews.
