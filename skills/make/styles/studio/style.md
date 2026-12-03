@@ -20,12 +20,16 @@ and each panel has a soft sound of its own.
 ## The voice
 
 - Write the script to this section once the style is chosen.
-- Open on what the thing is, in one or two sentences. Then: "Let's see it in action", or the like.
-- Then one real task from start to end, told in the present tense, first person plural: "Here
-  we ask for...", "We pick...". Say each action just before the cursor does it: the cue drives it.
-- About 150 words a minute, 10 to 16 words in a sentence. Leave a gap after an action, so the picture
-  can finish it.
-- End on what to try, and where. No slogans.
+- A product film, not a tutorial. Open on a hook: the result, or the chore it removes, in one
+  short line. Name the product in the next line or two.
+- Then one real task from start to end, in the present tense, as it happens on screen. Talk to the
+  viewer ("you", "we"), and say each action just before the cursor does it: the cue drives it.
+- Short lines with energy: 4 to 14 words, with a two- or three-word beat now and then ("Hit Run.").
+  About 160 words a minute. Leave a gap after an action, so the picture can finish it.
+- Leave out the words of a manual: "First", "Next", "Let's see it in action", "Here we ...".
+- Every claim stays true and checkable: a number from the run beats an adjective.
+- End on a punch: one line that lands, such as a number from the run or the fact that the film
+  itself was made with the product. Then where to get it. No slogans and no hype words.
 
 ## Rules
 

@@ -2,7 +2,8 @@
 // At each time: visible elements off the 1920x1080 frame, text cut by the frame in a camera world,
 // text clipped by its box, visible text that intersects other visible text or a drawn block, and text
 // in the caption zone (the middle of the bottom 150 px, where players draw captions), and text too
-// small to read at a glance or in a small player (a line under 24 px on screen). It prints
+// small to read at a glance or in a small player (a line under 24 px on screen), and a picture that the
+// camera or its box shows larger than its own pixels (it looks soft). It prints
 // "t=<time> ok" or the findings. It is a net, not a judge: an overlap drawn on purpose shows here too.
 // Look at the frames as well. No browser: Takumi lays the page out, engine.mjs gives the time.
 import { loadPage, makeRenderer, renderOptions, parseBody, parseStyle, cascade, loadTakumi } from "./engine.mjs";
@@ -42,6 +43,29 @@ const missing = new Map();
   for (const ch of txt) { const cp = ch.codePointAt(0); if (cp > 32 && !fontCovers.some(f => f(cp))) missing.set(ch, (missing.get(ch) || new Set()).add(txt.trim().slice(0, 40))); }
 } })(page.doc.root);
 for (const [ch, where] of missing) console.log(`NO FONT HAS ${JSON.stringify(ch)} (U+${ch.codePointAt(0).toString(16).toUpperCase().padStart(4, "0")}): ${[...where].slice(0, 3).join(" | ")}`);
+
+// the pixel size of a raster image of the page (PNG, JPEG, GIF, WebP); an SVG has none and is never soft
+const sizes = new Map();
+function imageSize(src) {
+  if (sizes.has(src)) return sizes.get(src);
+  const d = page.images.find(i => i.src === src)?.data; let px = null;
+  if (d && d.readUInt32BE(0) === 0x89504e47) px = [d.readUInt32BE(16), d.readUInt32BE(20)];
+  else if (d && d.toString("ascii", 0, 3) === "GIF") px = [d.readUInt16LE(6), d.readUInt16LE(8)];
+  else if (d && d.toString("ascii", 8, 12) === "WEBP") {
+    const c = d.toString("ascii", 12, 16);
+    if (c === "VP8X") px = [1 + d.readUIntLE(24, 3), 1 + d.readUIntLE(27, 3)];
+    else if (c === "VP8 ") px = [d.readUInt16LE(26) & 0x3fff, d.readUInt16LE(28) & 0x3fff];
+    else if (c === "VP8L") { const b = d.readUInt32LE(21); px = [1 + (b & 0x3fff), 1 + ((b >> 14) & 0x3fff)]; }
+  } else if (d && d[0] === 0xff && d[1] === 0xd8) {
+    for (let i = 2; i + 9 < d.length;) {
+      if (d[i] !== 0xff) { i++; continue; }
+      const mk = d[i + 1];
+      if (mk >= 0xc0 && mk <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(mk)) { px = [d.readUInt16BE(i + 7), d.readUInt16BE(i + 5)]; break; }
+      i += 2 + d.readUInt16BE(i + 2);
+    }
+  }
+  sizes.set(src, px); return px;
+}
 
 for (const t of timesArg.split(",").map(Number)) {
   const html = page.frame(t);
@@ -91,7 +115,7 @@ for (const t of timesArg.split(",").map(Number)) {
   const soft = el => { for (let e = el; e && e.tag; e = e.parent) { const m = /blur\(([\d.]+)px\)/.exec(st(e).get("filter") || ""); if (m && +m[1] >= 6) return true; } return false; };
   // hidden by a clip: a wipe that has not started (clip-path inset of 99% or more), or a box that sits
   // wholly outside a parent with overflow:hidden (a word still under its mask)
-  const pct = v => { const m = /([\d.]+)%/.exec(v || ""); return m ? +m[1] : 0; };
+  const pct = v => { const m = /(-?[\d.]+)%/.exec(v || ""); return m ? +m[1] : 0; };
   const clipped = el => {
     for (let e = el; e && e.tag && e.tag !== "#root"; e = e.parent) {
       const m = /inset\(([^)]*)\)/.exec(st(e).get("clip-path") || "");
@@ -112,6 +136,23 @@ for (const t of timesArg.split(",").map(Number)) {
     }
     const ov = st(e).get("overflow");
     if (e.tbox && ov && ov !== "visible" && (e.tbox.right > b.right + 1 || e.tbox.bottom > b.bottom + 1)) out.push("CLIP " + name(e));
+    // a clip-path inset that cuts the top or the bottom of the glyphs (a wipe or a typed line cuts across
+    // on purpose, and is not reported): line-height 1 puts descenders below the box
+    if (e.tbox) for (let a = e; a && a.tag && a.tag !== "#root"; a = a.parent) {
+      const m = a.box && /inset\(([^)]*)\)/.exec(st(a).get("clip-path") || "");
+      if (!m) continue;
+      const [ct, , cb = ct] = m[1].trim().split(/\s+/).map(pct), h = a.box.bottom - a.box.top;
+      if (e.tbox.top < a.box.top + h * ct / 100 - 1 || e.tbox.bottom > a.box.bottom - h * cb / 100 + 1) { out.push("CLIP (clip-path cuts the glyphs) " + name(e)); break; }
+    }
+  }
+  // a picture shown larger than its pixels looks soft: the box (with the camera's zoom) against the image
+  for (const e of vis) {
+    if (e.op < 0.5 || !inFrame(e.box)) continue;
+    const s = st(e), src = e.tag === "img" ? e.attrs.src : (/url\(\s*['"]?([^"')]+)/.exec((s.get("background-image") || "") + " " + (s.get("background") || "")) || [])[1];
+    const px = src && imageSize(src); if (!px) continue;
+    const w = e.box.right - e.box.left, h = e.box.bottom - e.box.top;
+    const k = /contain/.test(s.get("background") || s.get("background-size") || s.get("object-fit") || "") ? Math.min(w / px[0], h / px[1]) : Math.max(w / px[0], h / px[1]);
+    if (k > 1.2) out.push(`SOFT IMAGE (${src} is ${px[0]}x${px[1]}, shown ${k.toFixed(2)}x larger; give it at least ${Math.ceil(px[0] * k)}x${Math.ceil(px[1] * k)}) ` + name(e));
   }
   const bg = e => { const s = st(e); return norm(s.get("background-color") || s.get("background") || ""); };
   // a see-through fill (glass, a tint) hides nothing: only a fill with alpha 0.9 or more counts

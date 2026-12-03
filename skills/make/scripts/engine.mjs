@@ -394,7 +394,11 @@ export function loadPage(pagePath, allPath) {
           // half, so read every width as a percentage first
           const pct = K[a.name].map(f => "width" in f.decl ? { ...f, decl: { ...f.decl, width: `${parseFloat(f.decl.width)}%` } } : f);
           const v = keyframeValue(pct, prop, e, "100%"); const w = parseFloat(v);
-          out.set("clip-path", `inset(0 ${100 - (isNaN(w) ? 100 : Math.min(100, w))}% 0 0)`); continue;
+          // the clip cuts across only: a line box is often shorter than its glyphs (line-height 1 leaves
+          // the descenders of g, p and y below it), so the clip reaches a full box above and below, and
+          // once the line is typed there is no clip at all
+          if (w < 100 || isNaN(w)) out.set("clip-path", `inset(-100% ${100 - (isNaN(w) ? 0 : w)}% -100% 0)`);
+          continue;
         }
         const v = keyframeValue(K[a.name], prop, e, base ?? "0");
         if (v !== undefined) out.set(prop, v);

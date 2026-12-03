@@ -163,10 +163,14 @@ the generator, the camera, the helpers every style shares, and how to make a new
 
 - **Stills before recording.** `times.py` gives a middle and an end time for each scene; render
   them with `render.mjs ... stills`, join them with `frames.py --stills`, and look at the sheets.
-  `check.mjs` finds text that overlaps, is clipped, leaves the frame, sits in the caption zone, or is
-  too small to read once the camera zooms out (under 24 px on screen), and characters that no font of the page
-  can draw (they would show as empty boxes); it is a net, and it also reports overlaps you drew on
-  purpose.
+  `check.mjs` finds text that overlaps, is clipped (by a box or by a `clip-path` that cuts the
+  glyphs), leaves the frame, sits in the caption zone, or is too small to read once the camera
+  zooms out (under 24 px on screen), a picture shown larger than its own pixels (`SOFT IMAGE`), and
+  characters that no font of the page can draw (they would show as empty boxes); it is a net, and
+  it also reports overlaps you drew on purpose.
+- **Pictures at full size.** A screenshot or a frame on screen needs at least the pixels it
+  reaches there, with the camera's zoom: take frames from a video at its own size, as PNG
+  (`ffmpeg -ss <t> -i in.mp4 -frames:v 1 f.png`), never scaled down first.
 - **The caption zone stays clear.** Video players draw captions in the middle of the bottom of the
   frame (x 240 to 1680, the bottom 150 px). No text goes there, or the captions cover it.
 - **Frames from the final file.** `frames.py` cuts a middle and an end frame of every scene from
