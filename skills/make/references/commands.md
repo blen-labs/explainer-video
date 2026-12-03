@@ -24,6 +24,7 @@ T=$(python3 S/scripts/times.py P/prov-all.json 0.9 P/scenes/page.html)   # scene
 node S/scripts/check.mjs P/scenes/page.html P/prov-all.json "$T"
 python3 S/scripts/slopcheck.py P/script.md P/scenes/page.html                # no reading the narration aloud; no generated look
 node S/scripts/render.mjs P/scenes/page.html P/prov-all.json P/stills stills "$T"
+python3 S/scripts/frames.py --stills P/stills                           # the stills on contact sheets, in time order: look at them
 
 # the recording with ElevenLabs, when ELEVENLABS_API_KEY is set and the user agreed (see voice.md)
 python3 S/scripts/tts_elevenlabs.py P/script.md P/audio --say P/build/say.json
@@ -39,7 +40,7 @@ python3 S/scripts/combine.py P/audio/timing.json P/all.json
 python3 P/build/gen.py P/scenes/page.html P/all.json P/audio/timing.json
 node S/scripts/check.mjs P/scenes/page.html P/all.json "$(python3 S/scripts/times.py P/all.json 0.9 P/scenes/page.html)"
 python3 S/scripts/slopcheck.py P/script.md P/scenes/page.html
-node S/scripts/render.mjs P/scenes/page.html P/all.json P/video video
+node S/scripts/render.mjs P/scenes/page.html P/all.json P/video video     # 4K; QUALITY=draft node ... for a quick 1080p look
 python3 S/scripts/srt.py P/audio/timing.json P/captions.srt
 python3 S/scripts/sound.py P                                         # the style's music bed and sounds into P/sound/ (--no-music: sounds only)
 bash S/scripts/mux.sh P/video/video.mp4 P/audio P/captions.srt P/My-video P/sound    # also chapters and My-video-poster.png
@@ -57,8 +58,13 @@ python3 S/scripts/frames.py P/all.json P/My-video.mp4 P/frames       # then look
 - While something moves fast, `render.mjs` takes several pictures across half a frame and blends
   them (motion blur), about one for every 3 px of travel. `MOTION_BLUR=0` turns it off;
   `MOTION_BLUR=8` caps it lower to render faster.
-- On an Apple M-series laptop (14 cores) a 103-second video rendered in 48 seconds, with
-  3.3 GB of memory at the peak; run long renders in the background.
+- The video is drawn at 3840x2160: at 1920x1080 the renderer gives scaled-down pictures and thin
+  lines jagged edges. The page is still laid out at 1920x1080, so the layout, `check.mjs` and the
+  stills do not change. `QUALITY=draft` draws the video at 1920x1080, about three times faster, for
+  a quick look; `mux.sh` then makes a 720p small copy. Render the final film without it.
+- On an Apple M-series laptop (14 cores) the 39-second example rendered in 57 seconds at 4K, with
+  4.1 GB of memory at the peak (19 seconds and 1.2 GB with `QUALITY=draft`); run long renders in
+  the background.
 - The example: `S/example/script.md` and `S/example/say.json` in place of the project files; every
   style's example generator renders it.
 - `sound.py` makes the sound from numbers on this machine, with a fixed seed: interface sounds at

@@ -43,7 +43,7 @@ In one project folder (ask where, or use a folder beside the source material):
 
 - `script.md`: the scenes: what is on screen, and the narration.
 - `sources.md`: one row for each claim and number: where it comes from.
-- `<name>.mp4` (1080p, soft captions, a chapter for each scene), `<name>-small.mp4` (720p),
+- `<name>.mp4` (4K, soft captions, a chapter for each scene), `<name>-small.mp4` (1080p, the copy to share),
   `<name>.srt`, and `<name>-poster.png` (the title frame, for the message that shares the video).
 - `build/` (your scene generator, the style's `look.py`, `say.json`), `scenes/` (the page),
   `audio/` (WAVs, `timing.json`), and `style.json` (the style it uses).
@@ -163,11 +163,18 @@ the generator, the camera, the helpers every style shares, and how to make a new
 ## Checks you run with your own eyes
 
 - **Stills before recording.** `times.py` gives a middle and an end time for each scene; render
-  them with `render.mjs ... stills` and look at them. `check.mjs` finds text that overlaps, is
-  clipped, leaves the frame, sits in the caption zone, or is too small to read once the camera
-  zooms out (under 24 px on screen), and characters that no font of the page
-  can draw (they would show as empty boxes); it is a net, and it also reports overlaps you drew on
-  purpose.
+  them with `render.mjs ... stills`, join them with `frames.py --stills`, and look at the sheets.
+  `check.mjs` finds text that overlaps, is clipped (by a box or by a `clip-path` that cuts the
+  glyphs), leaves the frame, sits in the caption zone, or is too small to read once the camera
+  zooms out (under 24 px on screen), a picture shown larger than its own pixels (`SOFT IMAGE`), a
+  camera shot that shows past the edge of its world (`PAST THE WORLD'S EDGE`: make the desk larger
+  than every shot, with the frame's margin around it), and
+  characters that no font of the page can draw (they would show as empty boxes); it is a net, and
+  it also reports overlaps you drew on purpose.
+- **Pictures at full size.** A screenshot or a frame on screen needs at least the pixels it
+  reaches there, with the camera's zoom, times 2: the video is drawn at 3840x2160 (1x at
+  `QUALITY=draft`). Take frames from a 4K render or master at its own size, as PNG
+  (`ffmpeg -ss <t> -i in.mp4 -frames:v 1 f.png`), never scaled down first.
 - **The caption zone stays clear.** Video players draw captions in the middle of the bottom of the
   frame (x 240 to 1680, the bottom 150 px). No text goes there, or the captions cover it.
 - **Frames from the final file.** `frames.py` cuts a middle and an end frame of every scene from

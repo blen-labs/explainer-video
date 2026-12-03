@@ -100,8 +100,10 @@ def args_of(v, start):
 
 COLOR = re.compile(r"#[0-9a-f]{3,8}\b|(?:rgba?|hsla?|color-mix)\((?:[^()]|\([^()]*\))*\)|var\(--[\w-]+\)|\b(?:transparent|white|black)\b", re.I)
 def clear(c):
+    """A colour with no alpha: transparent, rgba(...,0), hsla(...,0), #rgb0 or #rrggbb00."""
     c = c.lower().replace(" ", "")
-    return c == "transparent" or bool(re.match(r"rgba\([^)]*,0?\.?0*\)$", c)) or "0%,transparent" in c or "transparent)" in c and "0%" in c
+    return (c == "transparent" or bool(re.fullmatch(r"(?:rgba|hsla)\([^)]*[,/]0?\.?0*%?\)", c))
+            or bool(re.fullmatch(r"#[0-9a-f]{3}0|#[0-9a-f]{6}00", c)))
 
 
 looks = []

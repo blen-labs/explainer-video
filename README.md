@@ -50,7 +50,7 @@ page. To make your own style, see [`references/styles.md`](skills/make/reference
 
 ## What you get
 
-- A 1080p MP4 with captions and chapters, a 720p copy, the `.srt`, and a poster image
+- A 4K MP4 with captions and chapters, a 1080p copy to share, the `.srt`, and a poster image
 - The script and a sources file, so each number in the video can be traced
 - Your accent colour and logo with one command (`theme.py`)
 - A music bed and sounds made on your machine, quieter while the voice speaks

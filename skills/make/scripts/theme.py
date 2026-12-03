@@ -1,7 +1,8 @@
 """Writes the project theme: an accent colour and, if given, a logo.
 python3 theme.py <scenes dir> [--accent '#rrggbb'] [--logo file.png|.svg]
 It writes <scenes dir>/theme.css (loaded after style.css) and copies the logo to <scenes dir>/logo.<ext>,
-which the generator's logo() helper shows. Run it again to change the theme; style.css stays as shipped."""
+which the generator's logo() helper shows. Run it again to change the theme: a flag you leave out keeps
+what the last run set (the accent, the logo). style.css stays as shipped."""
 import argparse, re, shutil
 from pathlib import Path
 
@@ -34,6 +35,9 @@ if a.accent:
     on = "#0f0f0e" if rel((r, g, b)) > 0.18 else "#ffffff"                  # the text drawn on a field of the accent
     css.append(f":root{{--accent:{a.accent.lower()};--accent-ink:{ink};--on-accent:{on}}}")
     print("accent", a.accent.lower(), "accent text", ink)
+elif (scenes / "theme.css").exists():
+    # a run that only changes the logo keeps the accent that an earlier run chose
+    css += re.findall(r"^:root\{--accent:.*$", (scenes / "theme.css").read_text(), re.M)
 if a.logo:
     src = Path(a.logo); assert src.is_file(), f"no logo file at {src}"
     assert src.suffix.lower() in (".png", ".jpg", ".jpeg", ".svg", ".webp"), "the logo must be a PNG, JPEG, SVG, or WebP file"

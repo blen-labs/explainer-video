@@ -14,7 +14,7 @@ start()
 # ---- the desk, laid out once (world coordinates) ----
 WIN = (300, 520, 1500, 860)
 BAR = (300, 520, 600, 66)            # the window's title: a shot of the window keeps it whole
-cam = desk(first=(200, 440, 1700, 1020))
+cam = desk(first=(200, 440, 1700, 1020), w=4800)   # wide enough for the second lookup at x 3400 to 4220
 
 # scene 1: the drawing grows into the app; we ask for an order
 lands = opening(1050, 950, "search", "1.0+0.3", WIN)
