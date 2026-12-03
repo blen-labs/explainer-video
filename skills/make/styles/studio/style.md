@@ -33,7 +33,7 @@ and each panel has a soft sound of its own.
 - Show the user's material on plain surfaces: their prompt in `prompt()`, their steps in `checklist()`,
   their commands in `terminal()`, their own markup in a `window()` body, their screens in `shot()`. Never draw another company's app (no
   browser chrome, no chat-app look-alike, no logos you do not own).
-- Text is readable in every shot: `check.mjs` reports text under 16 px as TOO SMALL TO READ, and text
+- Text is readable in every shot: `check.mjs` reports text under 24 px on screen as TOO SMALL TO READ, and text
   that a close-up cuts as CUT BY THE FRAME. A wide shot shows the whole surface; push in to read it.
 - One action at a time: the cursor finishes a click before the camera moves on.
 - One `chapter()` card between parts of the story, two or three in a film.

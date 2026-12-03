@@ -167,7 +167,7 @@ the generator, the camera, the helpers every style shares, and how to make a new
 - **Stills before recording.** `times.py` gives a middle and an end time for each scene; render
   them with `render.mjs ... stills` and look at them. `check.mjs` finds text that overlaps, is
   clipped, leaves the frame, sits in the caption zone, or is too small to read once the camera
-  zooms out (under 16 px on screen), and characters that no font of the page
+  zooms out (under 24 px on screen), and characters that no font of the page
   can draw (they would show as empty boxes); it is a net, and it also reports overlaps you drew on
   purpose.
 - **The caption zone stays clear.** Video players draw captions in the middle of the bottom of the
