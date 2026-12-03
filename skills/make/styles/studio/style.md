@@ -3,7 +3,7 @@ name: studio
 description: A product film; a calm sage desk with a grid, real surfaces (a window, a prompt box, a list, a terminal) that float on it, a cursor that does the work, a camera that pushes in on each action, a line drawing that opens the film and grows into the first window, a quiet music bed and soft interface sounds under the voice.
 best_for: product updates, feature launches, a workflow or a tool shown step by step, anything a person does on a screen
 fonts: libre-franklin, ibm-plex-sans, ibm-plex-mono
-music: on
+music: bright
 ---
 
 # studio
