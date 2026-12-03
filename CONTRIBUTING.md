@@ -85,8 +85,8 @@ is a real model call on your account.
 
 ## Releases
 
-A workflow ([`release.yml`](.github/workflows/release.yml)) keeps one open release pull request built from those
-commits: it raises the version in `.claude-plugin/plugin.json` and adds the changes to
+A workflow ([`release.yml`](.github/workflows/release.yml)) keeps one open release pull request,
+built from the pull request titles merged to `main` since the last release: it raises the version in `.claude-plugin/plugin.json` and adds the changes to
 `CHANGELOG.md`. Before 1.0, a `feat:` raises the minor version and a `fix:` the patch. Merging the
 release pull request tags `vX.Y.Z` and publishes the GitHub release; nothing is released on any
 other merge. The marketplace, [blencorp/claude-plugins](https://github.com/blencorp/claude-plugins),
