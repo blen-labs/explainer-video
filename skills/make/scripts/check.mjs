@@ -44,6 +44,8 @@ const missing = new Map();
 } })(page.doc.root);
 for (const [ch, where] of missing) console.log(`NO FONT HAS ${JSON.stringify(ch)} (U+${ch.codePointAt(0).toString(16).toUpperCase().padStart(4, "0")}): ${[...where].slice(0, 3).join(" | ")}`);
 
+// the video's pixels for each layout pixel: 2 (3840x2160), or 1 at QUALITY=draft (1920x1080)
+const OUT = process.env.QUALITY === "draft" ? 1 : 2;
 // the pixel size of a raster image of the page (PNG, JPEG, GIF, WebP); an SVG has none and is never soft
 const sizes = new Map();
 function imageSize(src) {
@@ -148,14 +150,15 @@ for (const t of timesArg.split(",").map(Number)) {
       if (e.tbox.top < a.box.top + ct - 1 || e.tbox.bottom > a.box.bottom - cb + 1) { out.push("CLIP (clip-path cuts the glyphs) " + name(e)); break; }
     }
   }
-  // a picture shown larger than its pixels looks soft: the box (with the camera's zoom) against the image
+  // a picture shown larger than its pixels looks soft: the box (with the camera's zoom and the output
+  // scale: the video is drawn at twice the layout's pixels, once at QUALITY=draft) against the image
   for (const e of vis) {
     if (e.op < 0.5 || !inFrame(e.box)) continue;
     const s = st(e), src = e.tag === "img" ? e.attrs.src : (/url\(\s*['"]?([^"')]+)/.exec((s.get("background-image") || "") + " " + (s.get("background") || "")) || [])[1];
     const px = src && imageSize(src); if (!px) continue;
     const w = e.box.right - e.box.left, h = e.box.bottom - e.box.top;
     const fit = e.tag === "img" ? s.get("object-fit") || "" : (s.get("background-size") || "") + " " + (/url\(/.test(s.get("background") || "") ? s.get("background") : "");
-    const k = /contain/.test(fit) ? Math.min(w / px[0], h / px[1]) : Math.max(w / px[0], h / px[1]);
+    const k = OUT * (/contain/.test(fit) ? Math.min(w / px[0], h / px[1]) : Math.max(w / px[0], h / px[1]));
     if (k > 1.2) out.push(`SOFT IMAGE (${src} is ${px[0]}x${px[1]}, shown ${k.toFixed(2)}x larger; give it at least ${Math.ceil(px[0] * k)}x${Math.ceil(px[1] * k)}) ` + name(e));
   }
   const bg = e => { const s = st(e); return norm(s.get("background-color") || s.get("background") || ""); };

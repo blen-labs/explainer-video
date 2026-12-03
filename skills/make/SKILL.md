@@ -169,7 +169,8 @@ the generator, the camera, the helpers every style shares, and how to make a new
   characters that no font of the page can draw (they would show as empty boxes); it is a net, and
   it also reports overlaps you drew on purpose.
 - **Pictures at full size.** A screenshot or a frame on screen needs at least the pixels it
-  reaches there, with the camera's zoom: take frames from a video at its own size, as PNG
+  reaches there, with the camera's zoom, times 2: the video is drawn at 3840x2160 (1x at
+  `QUALITY=draft`). Take frames from a 4K render or master at its own size, as PNG
   (`ffmpeg -ss <t> -i in.mp4 -frames:v 1 f.png`), never scaled down first.
 - **The caption zone stays clear.** Video players draw captions in the middle of the bottom of the
   frame (x 240 to 1680, the bottom 150 px). No text goes there, or the captions cover it.
