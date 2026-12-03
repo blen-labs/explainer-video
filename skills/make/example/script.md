@@ -20,6 +20,6 @@ The first time, the app asks the API. The API asks the service, and the service 
 
 ## 3. The fast path
 
-**On screen:** the same four boxes; only app and API light up. A short bar on the same axis. A card: "The answer is kept for 15 minutes". Then three summary lines.
+**On screen:** the same four boxes; only app and API light up. A short bar on the same axis. A card: "The answer is kept for 15 minutes". Then two summary lines.
 
 The second time, the API already has the answer. It kept a copy for 15 minutes, so it's back in a few milliseconds. In short: the first lookup pays the full cost, and every lookup after it is nearly free.
