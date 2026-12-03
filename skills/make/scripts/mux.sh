@@ -8,8 +8,11 @@
 # music.wav goes under the voice, lower while the voice speaks, and its sfx.wav is added as it is.
 set -eu
 VIDEO="$1"; AUDIO="$2"; SRT="$3"; OUT="$4"; SOUND="${5:-}"
-TMP="$(mktemp -d)"
-for f in "$AUDIO"/s[0-9][0-9].wav; do echo "file '$(cd "$(dirname "$f")" && pwd)/$(basename "$f")'"; done > "$TMP/wavs.txt"
+TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
+# the concat list quotes each path; a quote inside a path is written as '\'' (ffmpeg's own escape)
+for f in "$AUDIO"/s[0-9][0-9].wav; do
+  p="$(cd "$(dirname "$f")" && pwd)/$(basename "$f")"; echo "file '$(printf %s "$p" | sed "s/'/'\\\\''/g")'"
+done > "$TMP/wavs.txt"
 ffmpeg -loglevel error -y -f concat -safe 0 -i "$TMP/wavs.txt" -c copy "$TMP/narration.wav"
 ffmpeg -loglevel error -y -i "$TMP/narration.wav" -af loudnorm=I=-16:TP=-1.5:LRA=11 -ar 48000 "$TMP/narration-norm.wav"
 if [ -n "$SOUND" ] && { [ -f "$SOUND/music.wav" ] || [ -f "$SOUND/sfx.wav" ]; }; then
@@ -49,4 +52,3 @@ ffmpeg -loglevel error -y -i "$OUT.mp4" -map 0:s:0 "$OUT.from-mp4.srt"
 ffprobe -v error -show_entries format=duration,size -of compact "$OUT.mp4"
 echo "chapters: $(ffprobe -v error -show_chapters -of csv=p=0 "$OUT.mp4" | wc -l | tr -d " ")"
 ffmpeg -hide_banner -i "$OUT.mp4" -af volumedetect -vn -f null - 2>&1 | grep -E 'mean_volume|max_volume'
-rm -r "$TMP"
