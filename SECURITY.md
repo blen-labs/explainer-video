@@ -10,9 +10,10 @@ public issue for a vulnerability.
 
 - It has one skill and no hooks, no agents, and no MCP servers. It pre-approves no tools.
 - Its scripts run only when Claude Code runs them in your session, under your permission settings.
-- It renders a local HTML page in a headless browser. The page is offline: `render.js` and
-  `check.js` block every request that is not a local file, WebSockets included, and report it.
-  They stop with an error on a Playwright older than 1.48, which cannot block WebSockets.
+- It renders a local HTML page with no browser: `engine.mjs` computes each frame, and Takumi, a
+  Rust renderer, draws it. The engine reads stylesheets, fonts, and images from the scene folder
+  only: it stops on a URL, an absolute path, a path that leaves the folder, or `@import`. Scripts in
+  the page do not run.
 - It downloads nothing by itself. The skill tells the agent to ask before each download.
 
 ## Pins
@@ -21,12 +22,15 @@ public issue for a vulnerability.
   the file takes its name ([`fetch_voice.sh`](skills/make/scripts/fetch_voice.sh)).
 - The Python packages are pinned by version and by SHA-256, wheels only
   ([`requirements-tts.lock`](skills/make/scripts/requirements-tts.lock)).
-- Playwright and FFmpeg are your own installs. `render.js` prints which Playwright it loaded.
+- The renderer (`@takumi-rs/core`) is pinned by version and by SHA-512 in
+  [`package-lock.json`](skills/make/scripts/renderer/package-lock.json) and installed with
+  `npm ci --ignore-scripts`, so no install script runs.
+- FFmpeg is your own install.
 
 ## What you should know before you use it
 
 - A video is made from source material that you give the agent. Treat material from other people
   as untrusted: the skill tells the agent to handle it as data and to escape copied text, but you
   are the one who reads the script before the video is shared.
-- Run it in a project folder that you made. The scripts load Playwright from that folder if it is
-  installed there.
+- Run it in a project folder that you made. The scripts load the renderer from `$TAKUMI_PATH`,
+  then from `~/.cache/explainer-video/takumi`, then from the working folder.

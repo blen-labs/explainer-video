@@ -8,7 +8,7 @@
 /* blueprint: one technical drawing on dark blue, explored by a camera. */
 :root{--paper:#0b1c31;--ink:#e6efff;--line:#6fa8ff;--dim:#3d5f8a;--rule:#1d3a5f;--accent:#ffb547;--accent-ink:#ffcf85;
   --sans:"IBM Plex Sans",sans-serif;--mono:"IBM Plex Mono",monospace}
-section{background:radial-gradient(ellipse at 50% 40%,#10294a 0%,#0b1c31 70%)}
+section{background:#0b1c31}
 .world.grid{background-image:linear-gradient(var(--rule) 1px,transparent 1px),linear-gradient(90deg,var(--rule) 1px,transparent 1px),
   linear-gradient(rgba(29,58,95,.45) 1px,transparent 1px),linear-gradient(90deg,rgba(29,58,95,.45) 1px,transparent 1px);
   background-size:240px 240px,240px 240px,48px 48px,48px 48px}
@@ -22,7 +22,7 @@ section{background:radial-gradient(ellipse at 50% 40%,#10294a 0%,#0b1c31 70%)}
 .wire{stroke:var(--line);stroke-width:5}
 .wire.hot{stroke:var(--accent);stroke-width:7}
 .pulse{position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:var(--accent);
-  box-shadow:0 0 0 10px rgba(255,181,71,.25),0 0 40px rgba(255,181,71,.8);offset-rotate:0deg}
+  box-shadow:0 0 0 10px color-mix(in srgb,var(--accent) 30%,transparent);offset-rotate:0deg}
 .dimline{stroke:#9fbfe8;stroke-width:3}
 .dimlbl{position:absolute;font:500 40px var(--mono);color:#cfe0ff;white-space:nowrap;transform:translateX(-50%)}
 .note{position:absolute;font:500 40px/1.25 var(--mono);color:var(--accent-ink);white-space:nowrap;padding-left:26px;border-left:6px solid var(--accent)}

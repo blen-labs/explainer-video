@@ -1,0 +1,69 @@
+@font-face{font-family:"Libre Franklin";src:url(fonts/libre-franklin/libre-franklin-latin-400-normal.woff2) format("woff2");font-weight:400;font-style:normal}
+@font-face{font-family:"Libre Franklin";src:url(fonts/libre-franklin/libre-franklin-latin-600-normal.woff2) format("woff2");font-weight:600;font-style:normal}
+@font-face{font-family:"Libre Franklin";src:url(fonts/libre-franklin/libre-franklin-latin-800-normal.woff2) format("woff2");font-weight:800;font-style:normal}
+@font-face{font-family:"IBM Plex Mono";src:url(fonts/ibm-plex-mono/ibm-plex-mono-latin-400-normal.woff2) format("woff2");font-weight:400;font-style:normal}
+@font-face{font-family:"IBM Plex Mono";src:url(fonts/ibm-plex-mono/ibm-plex-mono-latin-500-normal.woff2) format("woff2");font-weight:500;font-style:normal}
+@font-face{font-family:"IBM Plex Mono";src:url(fonts/ibm-plex-mono/ibm-plex-mono-latin-600-normal.woff2) format("woff2");font-weight:600;font-style:normal}
+/* launch: a keynote title sequence in the manner of a Swiss poster. A warm black stage, very large
+   tight type, one signal colour used as solid fields and never as light, flat panels with square
+   corners, and motion that cuts and wipes. No gradients, glow, glass, or blur-ins.
+   theme.py's --accent replaces the signal colour; --on-accent is the text drawn on it. */
+:root{--paper:#0f0f0e;--ink:#f2efe8;--body:#b4b0a6;--muted:#77736a;--line:#34322d;--rule:#23221f;--panel:#181816;
+  --accent:#ff5b1f;--on-accent:#0f0f0e;
+  --sans:"Libre Franklin",sans-serif;--mono:"IBM Plex Mono",monospace}
+section{background:#0f0f0e}
+/* registration marks behind the world: they move slower than the stage (parallax) */
+.marks{position:absolute;left:-400px;top:-400px;width:2720px;height:1880px}
+.marks div{position:absolute;background:#2e2c28}
+/* panels */
+.card{position:absolute;border-radius:4px;background:var(--panel);border:2px solid var(--line)}
+.card.hot{border-color:var(--accent)}
+.card.hot .tab{position:absolute;left:-2px;top:-2px;width:14px;bottom:-2px;background:var(--accent)}
+.card .ic{position:absolute;left:36px;top:38px;width:44px;height:44px}
+.card .lbl{position:absolute;left:104px;top:30px;font:800 46px/1.1 var(--sans);color:var(--ink);letter-spacing:-1px;white-space:nowrap}
+.card .sub{position:absolute;left:104px;top:90px;font:400 26px/1.25 var(--mono);color:var(--body);white-space:nowrap}
+.card .idx{position:absolute;right:30px;top:34px;font:500 26px var(--mono);color:var(--muted);letter-spacing:2px}
+.card .body{position:absolute;left:36px;right:36px;top:160px;bottom:30px;overflow:hidden;border-top:2px solid var(--rule);padding-top:26px}
+/* connectors: square elbows; a packet runs along them */
+svg.wires{position:absolute;left:0;top:0;overflow:visible}
+svg.wires path{fill:none;stroke-linecap:square;stroke-linejoin:miter}
+.wire{stroke:#4a4740;stroke-width:4}
+.wire.on{stroke:var(--accent)}
+.packet{position:absolute;left:0;top:0;width:22px;height:22px;margin:-11px 0 0 -11px;background:var(--accent);offset-rotate:0deg}
+/* type */
+.hud{position:absolute;left:100px;top:76px}
+.kick{display:flex;align-items:center;font:500 24px var(--mono);color:var(--accent);letter-spacing:4px;text-transform:uppercase;margin-bottom:22px}
+.kick .sq{width:16px;height:16px;background:var(--accent);margin-right:18px}
+.words{display:flex;flex-wrap:wrap;column-gap:.24em;row-gap:0}
+.words.h1{font:800 150px/1 var(--sans);letter-spacing:-6px;width:1640px;color:var(--ink)}
+.words.h2{font:800 76px/1.04 var(--sans);letter-spacing:-2.5px;width:1500px;color:var(--ink)}
+/* each word sits in a mask and rises out of it */
+.words .m{overflow:hidden;padding:0 .04em .14em 0;margin-bottom:-.14em}
+.words .acc{color:var(--accent)}
+.lede{font:400 34px/1.35 var(--sans);color:var(--body);margin-top:22px;width:1100px}
+.chip{position:absolute;padding:12px 20px;border-radius:2px;font:500 24px var(--mono);color:var(--ink);white-space:nowrap;letter-spacing:1px;
+  background:var(--panel);border:2px solid var(--line)}
+.chip.hot{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.note{position:absolute;font:400 30px/1.3 var(--mono);color:var(--ink);white-space:nowrap}
+.stat{position:absolute;font:800 230px/.9 var(--sans);letter-spacing:-10px;color:var(--accent);white-space:nowrap}
+.statlbl{position:absolute;font:500 28px var(--mono);color:var(--body);white-space:nowrap;letter-spacing:1px;text-transform:uppercase}
+/* a solid field of the signal colour that crosses the frame between scenes */
+.slate{position:absolute;left:0;top:0;width:1920px;height:1080px;background:var(--accent)}
+.slate .st{position:absolute;left:100px;bottom:110px;font:800 150px/1 var(--sans);letter-spacing:-6px;color:var(--on-accent);white-space:nowrap}
+.rulebar{position:absolute;height:10px;background:var(--accent);transform-origin:left}
+/* terminal */
+.term{position:absolute;border-radius:4px;background:#121211;border:2px solid var(--line)}
+.term .tbar{position:absolute;left:0;top:0;right:0;height:60px;border-bottom:2px solid var(--rule)}
+.term .ttl{position:absolute;left:34px;top:16px;font:500 22px var(--mono);color:var(--muted);letter-spacing:2px;text-transform:uppercase}
+.term .sq{position:absolute;right:30px;top:22px;width:16px;height:16px;background:var(--accent)}
+.term .ln{position:absolute;left:34px;font:400 30px/1 var(--mono);color:var(--ink);white-space:pre}
+.term .ln .p{color:var(--accent)}
+.term .ln .dim{color:var(--muted)}
+.term .tick{position:absolute;width:12px;height:24px;border-right:5px solid var(--accent);border-bottom:5px solid var(--accent);transform:rotate(45deg)}
+/* pictures and sound */
+.shot{position:absolute;border-radius:2px;border:2px solid var(--line);background-size:cover;background-position:center}
+.wave div{position:absolute;background:#4a4740}
+.wave.lit div{background:var(--accent)}
+.playhead{position:absolute;width:4px;background:var(--ink)}
+.mark{position:absolute;width:2px;background:var(--muted)}
+.marklbl{position:absolute;font:500 22px var(--mono);color:var(--muted);white-space:nowrap}

@@ -6,7 +6,7 @@ body{font-family:var(--sans,sans-serif);color:var(--ink,#111)}
 section{position:relative;width:1920px;height:1080px;overflow:hidden;background:var(--paper,#fff)}
 .abs{position:absolute}
 /* A world is a large canvas that the camera moves over (stage.py Camera). Its children are placed in
-   world coordinates; check.js ignores what is outside the frame. */
+   world coordinates; check.mjs ignores what is outside the frame. */
 .world{position:absolute;left:0;top:0;transform-origin:0 0}
 svg.draw{position:absolute;left:0;top:0;overflow:visible}
 svg.draw path,svg.draw line,svg.draw polyline,svg.draw rect,svg.draw circle{fill:none;stroke-dasharray:1;stroke-linecap:round;stroke-linejoin:round}
@@ -20,7 +20,14 @@ svg.draw path,svg.draw line,svg.draw polyline,svg.draw rect,svg.draw circle{fill
 @keyframes slidein{from{opacity:0;transform:translateX(160px)}}
 @keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes type{from{width:0}}
-@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes wipe{from{clip-path:inset(0% 100% 0% 0%)}to{clip-path:inset(0% 0% 0% 0%)}}
 @keyframes mark{from{background-size:0% 100%}to{background-size:100% 100%}}
 @keyframes travel{0%{offset-distance:0%;opacity:0}10%{opacity:1}88%{opacity:1}100%{offset-distance:100%;opacity:0}}
+/* cuts and masks: maskup lifts an element out of a parent with overflow:hidden (a line of type rising
+   out of its mask); wipeoff clears an element to the right, the way wipe brought it in */
+@keyframes maskup{from{transform:translateY(130%)}to{transform:translateY(0%)}}
+@keyframes wipeoff{from{clip-path:inset(0% 0% 0% 0%)}to{clip-path:inset(0% 0% 0% 100%)}}
+/* a rack focus on a whole layer (Camera.effect): the world goes soft and dim behind what comes next */
+@keyframes defocus{to{filter:blur(14px) brightness(.25)}}
+@keyframes refocus{from{filter:blur(14px) brightness(.25)}to{filter:blur(0px) brightness(1)}}
 @keyframes out{to{opacity:0}}

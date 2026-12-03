@@ -1,7 +1,7 @@
 """The core of a scene generator, shared by every style. style.py copies it into a project's build/
 folder beside the style's look.py, and the project's build/gen.py imports both:
 
-    from stage import *     # start, e, esc, at, plus, Camera, cover, progress, logo, finish
+    from stage import *     # start, e, esc, at, plus, spring, Camera, cover, progress, logo, finish
     from look import *      # the style's own scene helpers
 
 python3 build/gen.py <out page.html> <all.json> [timing.json]
@@ -75,6 +75,22 @@ def timing(tin, tout=None, a="fade", d=None, ease=None, lin=False):
     return s
 
 
+def spring(bounce=0.35, n=32):
+    """A spring easing for data-ease, as a CSS linear() curve: it passes its end and settles back.
+    bounce 0 is a soft stop; 0.35 overshoots by about 7%; 0.5 by about 16%. The spring settles in the
+    element's own data-d, so the duration still sets the pace."""
+    import math
+    z = max(0.15, 1 - bounce)                                     # damping ratio
+    w = math.log(400) / z                                         # settled (0.25%) at t = 1
+    wd = w * math.sqrt(max(1e-6, 1 - z * z))
+    def x(t):
+        return 1 - math.exp(-z * w * t) * (math.cos(wd * t) + z * w / wd * math.sin(wd * t))
+    return "linear(" + ", ".join(f"{x(i / n):.4f}".rstrip("0").rstrip(".") or "0" for i in range(n)) + ", 1)"
+
+
+SPRING = spring()
+
+
 def union(*boxes):
     """The smallest box (x, y, w, h) that holds all the given boxes."""
     x0 = min(b[0] for b in boxes); y0 = min(b[1] for b in boxes)
@@ -94,7 +110,17 @@ class Camera:
         """safe = (left, top, right, bottom): space on screen that shots keep clear, for titles and notes."""
         self.w, self.h, self.pad, self.tin, self.safe = w, h, pad, tin, safe
         self.cur = self.first = self.fit(first or (0, 0, w, h), pad)
+        self.at0 = self.cur_n = self._nums(first or (0, 0, w, h), pad)
         self.moves = []
+        self.layers = []
+
+    def _nums(self, b, pad=None):
+        pad = self.pad if pad is None else pad
+        x, y, w, h = b
+        l, t, r, bt = self.safe
+        W, Hh = 1920 - l - r, 1080 - t - bt
+        s = min(W / (w + 2 * pad), Hh / (h + 2 * pad))
+        return (l + W / 2 - (x + w / 2) * s, t + Hh / 2 - (y + h / 2) * s, s)
 
     def fit(self, b, pad=None):
         pad = self.pad if pad is None else pad
@@ -113,6 +139,33 @@ class Camera:
         keyframes(name, f"from{{transform:{self.cur}}}to{{transform:{tf}}}")
         self.moves.append([cue, name, d] + ([ease] if ease else []))
         self.cur = tf
+        new = self._nums(b, pad)
+        for ly in self.layers:
+            ly["moves"].append([cue, self._layer_frames(ly, self.cur_n, new), d] + ([ease] if ease else []))
+        self.cur_n = new
+
+    def effect(self, cue, keyframes_name, d=1.0, ease=None):
+        """Play a keyframes on the whole world at `cue`, in the order of the moves: defocus, refocus."""
+        self.moves.append([cue, keyframes_name, d] + ([ease] if ease else []))
+
+    def _layer_frames(self, ly, a, b):
+        def tf(n):
+            k = ly["k"]
+            dx = max(-ly["room"], min(ly["room"], k * (n[0] - self.at0[0])))
+            dy = max(-ly["room"], min(ly["room"], k * (n[1] - self.at0[1])))
+            return f"translate({dx:.1f}px,{dy:.1f}px) scale({1 + k * (n[2] / self.at0[2] - 1):.4f})"
+        Camera.n += 1
+        name = f"par{Camera.n}"
+        keyframes(name, f"from{{transform:{tf(a)}}}to{{transform:{tf(b)}}}")
+        return name
+
+    def layer(self, cls, k=0.15, room=380, inner=""):
+        """A layer fixed on screen behind the world that follows the camera by a share k of its moves:
+        depth. Call it before open(). `room` is how far (px) the layer may slide; make it that much
+        larger than the frame on each side in its CSS."""
+        ly = {"k": k, "room": room, "moves": []}
+        self.layers.append(ly)
+        e(lambda: f'<div class="{cls}" data-in="{self.tin}" data-a="still" data-moves=\'{json.dumps(ly["moves"])}\'>{inner}</div>')
 
     def open(self):
         e(lambda: f'<div class="world" style="width:{self.w}px;height:{self.h}px;transform:{self.first}" '
