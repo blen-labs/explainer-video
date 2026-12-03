@@ -56,7 +56,7 @@ Tested on macOS (Apple silicon) and Linux (x86_64), with Python 3.14, Node 22, a
 | --- | --- |
 | `SKILL.md` | The method and its rules |
 | `references/` | Every command in order, the voice, and the scene generator |
-| `scripts/` | Timing, recording, phoneme print, render, layout check, caption check, join |
+| `scripts/` | The narration parser, timing, recording, phoneme print, render, layout check, caption check, join |
 | `assets/` | The page runtime: `cue.js` and a base `style.css` |
 | `example/` | A complete small video: script, generator, respelling list |
 | `evals/` | Two test cases for `claude plugin eval` |
