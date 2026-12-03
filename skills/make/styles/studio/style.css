@@ -50,7 +50,7 @@ section{background:#e6eae2}
 .chip.hot{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .shot{border-radius:16px;background-size:cover;background-position:center}
 /* the cursor: an arrow with a light edge; it presses from its tip */
-.cursor{position:absolute;left:0;top:0;width:44px;height:60px}
+.cursor{position:absolute;left:0;top:0;z-index:10;width:44px;height:60px}
 .cursor svg{position:absolute;left:0;top:0;transform-origin:4px 4px}
 /* fixed on screen: a card between parts, the last card */
 .card{position:absolute;left:0;top:0;width:1920px;height:1080px;background:var(--paper)}
