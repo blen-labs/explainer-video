@@ -14,7 +14,9 @@ for k in sorted(t):
     at += t[k]["duration"]
 clock = lambda s: f"{int(s // 60)}:{int(s % 60):02d}"
 speech = sum(r[1] for r in rows); words = sum(r[2] for r in rows)
-print(f"{len(rows)} sentences, {words} words, {clock(at)} total, {speech / at:.0%} of it speech")
+print(f"{len(rows)} sentences, {words} words, {clock(at)} total, {speech / at if at else 0:.0%} of it speech")
+if not rows:
+    print("no narrated sentences yet: only silent scenes, so there is no pace to measure"); sys.exit(0)
 spans = sum(v["cues"][-1]["end"] - v["cues"][0]["start"] for v in t.values() if v["cues"])
 print(f"pace: {words / spans * 60:.0f} words per minute with the pauses, {words / speech * 60:.0f} without them (compare with the last recording)")
 if gaps:
