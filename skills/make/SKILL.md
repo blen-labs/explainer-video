@@ -165,7 +165,9 @@ the generator, the camera, the helpers every style shares, and how to make a new
   them with `render.mjs ... stills`, join them with `frames.py --stills`, and look at the sheets.
   `check.mjs` finds text that overlaps, is clipped (by a box or by a `clip-path` that cuts the
   glyphs), leaves the frame, sits in the caption zone, or is too small to read once the camera
-  zooms out (under 24 px on screen), a picture shown larger than its own pixels (`SOFT IMAGE`), and
+  zooms out (under 24 px on screen), a picture shown larger than its own pixels (`SOFT IMAGE`), a
+  camera shot that shows past the edge of its world (`PAST THE WORLD'S EDGE`: make the desk larger
+  than every shot, with the frame's margin around it), and
   characters that no font of the page can draw (they would show as empty boxes); it is a net, and
   it also reports overlaps you drew on purpose.
 - **Pictures at full size.** A screenshot or a frame on screen needs at least the pixels it

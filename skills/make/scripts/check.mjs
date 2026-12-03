@@ -3,7 +3,8 @@
 // text clipped by its box, visible text that intersects other visible text or a drawn block, and text
 // in the caption zone (the middle of the bottom 150 px, where players draw captions), and text too
 // small to read at a glance or in a small player (a line under 24 px on screen), and a picture that the
-// camera or its box shows larger than its own pixels (it looks soft). It prints
+// camera or its box shows larger than its own pixels (it looks soft), and a camera shot that shows
+// past the edge of its world. It prints
 // "t=<time> ok" or the findings. It is a net, not a judge: an overlap drawn on purpose shows here too.
 // Look at the frames as well. No browser: Takumi lays the page out, engine.mjs gives the time.
 import { loadPage, makeRenderer, renderOptions, parseBody, parseStyle, cascade, loadTakumi } from "./engine.mjs";
@@ -168,6 +169,15 @@ for (const t of timesArg.split(",").map(Number)) {
   // a text leaf counts only if no opaque panel that comes later in the page covers the centre of its text
   const covers = vis.filter(c => painted(c) && c.box.right - c.box.left >= 150 && c.box.bottom - c.box.top >= 60 && c.op > 0.5);
   const later = (a, b) => all.indexOf(b) > all.indexOf(a) && !contains(a, b) && !contains(b, a);
+  // the camera stays on its world: a shot that shows past the world's edge shows where the desk, its
+  // grid or its paper stops, and a strip of bare background beyond it
+  // (unless an opaque card that comes later, such as a chapter card, covers the whole frame)
+  const fills = c => c.box.left <= 1 && c.box.top <= 1 && c.box.right >= 1919 && c.box.bottom >= 1079;
+  for (const w of all) if (w.box && w.op > 0.15 && (w.attrs.class || "").split(/\s+/).includes("world")
+    && !vis.some(c => painted(c) && c.op > 0.9 && later(w, c) && fills(c))) {
+    const b = w.box, past = [b.left > 1 && "left", b.top > 1 && "top", b.right < 1919 && "right", b.bottom < 1079 && "bottom"].filter(Boolean);
+    if (past.length) out.push(`PAST THE WORLD'S EDGE (the frame's ${past.join(", ")} shows past the world, which ends at ${R(b)}; make the world larger or the shot smaller)`);
+  }
   const onTop = e => { const q = e.tbox, cx = (q.left + q.right) / 2, cy = (q.top + q.bottom) / 2;
     return !covers.some(c => c !== e && later(e, c) && cx > c.box.left && cx < c.box.right && cy > c.box.top && cy < c.box.bottom); };
   const leaves = vis.filter(e => e.tbox && e.op > 0.5 && onTop(e));
