@@ -1,7 +1,7 @@
 // Starts locked worker processes, shares the frames out among them, and gives them back in order.
 import { spawn, spawnSync } from "node:child_process";
 import { availableParallelism, setPriority, tmpdir, totalmem, userInfo } from "node:os";
-import { linkSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { linkSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { CANVAS_HOME, FONTS, HERE, loadCanvas } from "./canvas.mjs";
 import { readFilm } from "./score.mjs";
@@ -23,7 +23,13 @@ async function myTurn() {
       if (e.code !== "EEXIST") throw e;
       let note = ""; try { note = readFileSync(TURN, "utf8"); } catch { continue; }           // it was given back just now
       const [, pid, when] = /^(\d+) (.*)$/s.exec(note) || [];
-      if (!pid || born(pid) !== when) { rmSync(TURN, { force: true }); continue; }
+      if (!pid || born(pid) !== when) {
+        // Another film may have cleared the same old note and put its own there while ps ran. A rename has one winner,
+        // and it shows what was really taken away: a living film's note goes back.
+        const old = `${own}-old`;
+        try { if (readFileSync(TURN, "utf8") === note) { renameSync(TURN, old); if (readFileSync(old, "utf8") !== note) linkSync(old, TURN); } } catch (x) { if (!["ENOENT", "EEXIST"].includes(x.code)) throw x; }
+        rmSync(old, { force: true }); continue;
+      }
       if (!told) console.error("another film is being drawn on this computer: waiting for it to finish"); told = true;
       await new Promise(r => setTimeout(r, 500));
     } finally { rmSync(own, { force: true }); }
