@@ -4,6 +4,6 @@
   "description": "The renderer that draws each frame: Takumi (MIT OR Apache-2.0). Install with npm ci --ignore-scripts; see references/commands.md.",
   "license": "MIT",
   "dependencies": {
-    "@takumi-rs/core": "2.22.1"
+    "@takumi-rs/core": "2.23.2"
   }
 }
