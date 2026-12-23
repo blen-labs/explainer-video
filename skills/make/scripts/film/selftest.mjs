@@ -104,6 +104,8 @@ const shows = (word, code) => film({ size: "1:1", duration: 2, lines: [{ text: w
 const [w1, w2, w3] = await Promise.all([shows("no", 'g.fillStyle = "#fff"; g.fillText("now", 300, 700);'), shows("no", 'g.fillStyle = "#fff"; g.fillText("n", 300, 700); g.fillText("o", 380, 700);'), shows("no", 'g.fillStyle = t > 1 && t < 1.2 ? "#fff" : "#1a2a3a"; g.fillText("no", 300, 700);')].map(d => run("check.mjs", d)));
 ok("a word is not shown by a longer word that holds it", w1.code === 1 && w1.out.includes("NOT SHOWN"), w1.out);
 ok("a word drawn letter by letter is shown", w2.code === 0, w2.out);
+const brief = shows("One a two.", 'g.fillStyle = "#fff"; g.fillText(k.words.filter(w => w.start <= t).map(w => w.w).join(" "), 200, 700);'), w4 = await run("check.mjs", brief, "--fps", "5");
+ok("with few frames a second, a word is looked for only after it starts", !w4.out.includes("NOT SHOWN"), w4.out);
 ok("a text that can be read for only a moment is faint", w3.code === 1 && w3.out.includes("FAINT"), w3.out);
 
 // ---- the sound ----
