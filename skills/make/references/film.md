@@ -39,7 +39,7 @@ no reason, floating dots, a terminal window with three dots, text that fades up 
 - `size`: `9:16`, `4:5`, `1:1`, `16:9`, or `[w, h]`. No narrator: leave out `lines`, give `duration`, and
   `bpm` if things land on beats.
 - `at`: `word:fall`, `word:fall#2` (the second one), `word:fall!` (it ends), `line:3`, `beat:4.5`,
-  `cue:drop`, `end`, or seconds; each with an offset such as `-0.1`.
+  `cue:drop`, `end`, or seconds; each with an offset such as `-0.1`. So a cue's `id` cannot end like one: `hit2`, not `hit-2`.
 - **Move on words, not on sentences.** Nearly every key word makes something happen. A hit lands on the
   word's start, so the thing that hits must leave earlier: work back from the landing.
 - The first thing moves before 0.5 s, and it is the most surprising thing you have.
@@ -155,7 +155,7 @@ node F/film.mjs sheet P 0.5,cue:drop,end-0.5 first
 VENV/bin/python -I S/voice_words.py P/score.json $C/voice P/audio --phonemes     # read every line of it
 VENV/bin/python -I S/voice_words.py P/score.json $C/voice P/audio
 # or ElevenLabs, when a key is set and the user said yes to sending the text
-python3 S/voice_words_elevenlabs.py P/score.json P/audio --dry-run
+python3 S/voice_words_elevenlabs.py P/score.json P/audio --dry-run       # the exact text: show it to the user before the yes
 python3 S/voice_words_elevenlabs.py P/score.json P/audio --caps-checked
 
 # the film
@@ -170,7 +170,11 @@ node F/compare.mjs before.mp4 P/<name>.mp4   # after a change: which seconds are
 - Record the voice early. Guessed times are often 10% out, and every move hangs on them.
 - `check` and `mix` must both be clean. A finding you allow on purpose goes in the score (`holds`, `loose`) with a
   reason in `idea.md`.
-- A longer end after the recording: set `duration` in the score. `tail` counts only when the voice is recorded.
+- A longer end after the recording: set `duration` in the score. A change to `lines`, `say`, `lead`, `tail` or `voice` needs
+  a new recording, and the engine stops until there is one.
+- A pause (`gap`) under about 0.18 s comes out as long as the voice's own quiet around it.
+- "No answer for 300 s" means that the film's code hangs. If it is only slow, make it cheaper, or give it longer with
+  `EXPLAINER_VIDEO_WAIT=<seconds>`.
 - Fast moves that show separate copies need more exposures in the final render: `blur` 9 to 13, and 5 while you work.
 - Time one frame before a full render: frames x `blur` x that time / 8. Over ten minutes, make the drawing cheaper.
 - **When the user sends a note,** keep a copy of the last `P/<name>.mp4`, change only what the note is about, and run

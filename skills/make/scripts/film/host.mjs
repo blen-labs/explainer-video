@@ -1,8 +1,8 @@
 // Starts locked worker processes, shares the frames out among them, and gives them back in order.
-import { spawn, spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { availableParallelism, setPriority, tmpdir, totalmem, userInfo } from "node:os";
-import { linkSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { lstatSync, mkdirSync, realpathSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { CANVAS_HOME, FONTS, HERE, loadCanvas } from "./canvas.mjs";
 import { readFilm } from "./score.mjs";
 
@@ -10,34 +10,39 @@ export const NET_BLOCKED = process.allowedNodeEnvironmentFlags.has("--allow-net"
 // Other people's work runs on this computer too: half its cores, a quarter of its memory, and a low priority.
 const SHARE = totalmem() / 4, LEAST = 1.5 * 2 ** 30;
 // Several films are often made at once, and each crew on its own would take that share again: one full crew draws at a
-// time, and the others wait. The note names a process and when it started, so one left by a crash counts for nothing.
-const TURN = join(tmpdir(), `explainer-video-turn-${userInfo().uid}`);
-const born = pid => String(spawnSync("ps", ["-o", "lstart=", "-p", pid], { env: { PATH: process.env.PATH, LC_ALL: "C" } }).stdout || "").trim();
-let mine = false;
+// time, and the others wait. The system holds the lock on this file and drops it when the process ends, also in a
+// crash, so there is never an old lock to judge or to clear.
+const TURN = join(tmpdir(), `explainer-video-lock-${userInfo().uid}`);
+let mine = null;
 async function myTurn() {
-  const own = `${TURN}-${process.pid}`;
+  if (mine) return;
+  const warn = process.emitWarning; process.emitWarning = () => {};                            // Node 24 calls its SQLite experimental
+  const { DatabaseSync } = await import("node:sqlite"); process.emitWarning = warn;
+  const db = new DatabaseSync(TURN, { timeout: 0 });
   for (let told = false; !mine;) {
-    writeFileSync(own, `${process.pid} ${born(String(process.pid))}`);
-    try { linkSync(own, TURN); mine = true; process.on("exit", () => rmSync(TURN, { force: true })); }
+    try { db.exec("BEGIN EXCLUSIVE"); mine = db; }
     catch (e) {
-      if (e.code !== "EEXIST") throw e;
-      let note = ""; try { note = readFileSync(TURN, "utf8"); } catch { continue; }           // it was given back just now
-      const [, pid, when] = /^(\d+) (.*)$/s.exec(note) || [];
-      if (!pid || born(pid) !== when) {
-        // Another film may have cleared the same old note and put its own there while ps ran. A rename has one winner,
-        // and it shows what was really taken away: a living film's note goes back.
-        const old = `${own}-old`;
-        try { if (readFileSync(TURN, "utf8") === note) { renameSync(TURN, old); if (readFileSync(old, "utf8") !== note) linkSync(old, TURN); } } catch (x) { if (!["ENOENT", "EEXIST"].includes(x.code)) throw x; }
-        rmSync(old, { force: true }); continue;
-      }
+      if (e.errcode !== 5) throw e;                                                            // 5: another process holds it
       if (!told) console.error("another film is being drawn on this computer: waiting for it to finish"); told = true;
       await new Promise(r => setTimeout(r, 500));
-    } finally { rmSync(own, { force: true }); }
+    }
   }
 }
+// The only way to a file that this program writes. A film folder can come from someone else, and a link in it
+// would send the picture over a file somewhere else.
+export function outFile(dir, ...path) {
+  const file = join(realpathSync(dir), ...path), folder = dirname(file); mkdirSync(folder, { recursive: true });
+  if (realpathSync(folder) !== folder) throw new Error(`"${folder}" is a link: the film writes only in its own folder`);
+  if (lstatSync(file, { throwIfNoEntry: false })?.isSymbolicLink()) throw new Error(`"${file}" is a link: the film writes only in its own folder`);
+  return file;
+}
+const crews = new Set();
+// a worker in the middle of a frame does not see that this program has gone
+for (const [s, n] of [["SIGINT", 130], ["SIGTERM", 143], ["SIGHUP", 129]]) process.once(s, () => { for (const c of crews) c.end(); process.exit(n); });
 export class Crew {
   constructor(dir, size = Math.max(1, Math.min(8, availableParallelism() >> 1, Math.floor(SHARE / LEAST))), mode = "draw") {
-    loadCanvas(); this.mode = mode; this.dir = realpathSync(dir); this.film = readFilm(this.dir); this.size = size; this.men = [];
+    loadCanvas(); this.mode = mode; this.dir = realpathSync(dir); this.film = readFilm(this.dir); this.size = size; this.men = []; crews.add(this);
+    this.limit = +process.env.EXPLAINER_VIDEO_WAIT || (mode === "draw" ? 300 : 1200);           // seconds for one answer
   }
   hire() {
     const reads = [this.dir, HERE, FONTS, CANVAS_HOME].map(p => `--allow-fs-read=${realpathSync(p)}`);
@@ -46,10 +51,13 @@ export class Crew {
     try { setPriority(p.pid, 10); } catch { /* it has already stopped, and says why itself */ }
     const man = { p, buf: [], have: 0, wait: new Map() };
     man.ready = new Promise((ok, no) => { man.ok = ok; man.no = no; });
-    const fail = e => { man.dead = e; man.no(e); for (const w of man.wait.values()) w.no(e); man.wait.clear(); };
+    man.watch = () => { clearTimeout(man.timer); man.timer = setTimeout(() => {
+      fail(new Error(`no answer for ${this.limit} s: the film's code may be in a loop that never ends (EXPLAINER_VIDEO_WAIT=<seconds> waits longer)`)); p.kill("SIGKILL");
+    }, this.limit * 1000); };
+    const fail = e => { clearTimeout(man.timer); man.dead ??= e; man.no(e); for (const w of man.wait.values()) w.no(e); man.wait.clear(); };
     p.stdout.on("data", d => { man.buf.push(d); man.have += d.length; this.read(man, fail); });
     p.on("error", fail); p.on("close", c => fail(new Error(`a drawing process stopped (${c})`))); p.stdin.on("error", () => {});
-    this.men.push(man); return man;
+    man.watch(); this.men.push(man); return man;
   }
   read(man, fail) {
     for (;;) {
@@ -60,7 +68,7 @@ export class Crew {
       if (all.length < end) { man.need = end; return; }
       man.need = 4; const body = all.subarray(4 + h, end), rest = all.subarray(end); man.buf = rest.length ? [rest] : []; man.have = rest.length;
       if (head.error) return fail(new Error(head.error));
-      if (head.ready) { man.ok(); continue; }
+      clearTimeout(man.timer); if (head.ready) { man.ok(); continue; }
       const w = man.wait.get(head.n); man.wait.delete(head.n); w.ok({ ...head, body });
     }
   }
@@ -74,7 +82,7 @@ export class Crew {
       while (give < asks.length && !stop) {
         if (give > next + this.size * 3) { await new Promise(r => setTimeout(r, 4)); continue; }
         const n = give++; if (man.dead) throw man.dead;
-        done.set(n, await new Promise((ok, no) => { man.wait.set(n, { ok, no }); man.p.stdin.write(JSON.stringify({ ...asks[n], n }) + "\n"); })); wake();
+        done.set(n, await new Promise((ok, no) => { man.wait.set(n, { ok, no }); man.watch(); man.p.stdin.write(JSON.stringify({ ...asks[n], n }) + "\n"); })); wake();
       }
     };
     const crew = Promise.all(this.men.map(work)).catch(e => { stop = e; wake(); });
@@ -85,5 +93,5 @@ export class Crew {
     }
     await crew;
   }
-  end() { for (const m of this.men) { m.wait.clear(); m.no = () => {}; m.p.stdin.end(); m.p.kill(); } this.men = []; }
+  end() { for (const m of this.men) { clearTimeout(m.timer); m.wait.clear(); m.no = () => {}; m.p.stdin.end(); m.p.kill(); } this.men = []; }
 }

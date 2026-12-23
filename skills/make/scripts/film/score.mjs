@@ -7,13 +7,17 @@ import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 
 export const SIZES = { "9:16": [1080, 1920], "4:5": [1080, 1350], "1:1": [1080, 1080], "16:9": [1920, 1080] };
-const bare = s => s.toLowerCase().normalize("NFKD").replace(/[’]/g, "'").replace(/[^a-z0-9'%$.]/g, "").replace(/^[.']+|[.']+$/g, "");
+const bare = s => s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[’]/g, "'").replace(/[^\p{L}\p{M}\p{N}'%$.]/gu, "").replace(/^[.']+|[.']+$/g, "");
+
+const REF = /^(?:(word|line|beat|cue):(.+?)|(end))(!)?([+-]\d*\.?\d+)?$/;
+// the cue that a reference such as "cue:drop-0.3" names
+export const cueOf = ref => { const m = REF.exec(String(ref).trim()); return m?.[1] === "cue" && !m[4] ? m[2] : undefined; };
 
 // With no recording yet, words get a time from their length, so pictures can be planned before the voice.
 function guess(score) {
   let t = score.lead ?? 0.12; const words = [];
   (score.lines || []).forEach((ln, line) => {
-    for (const w of ln.text.split(/\s+/).filter(x => /[A-Za-z0-9]/.test(x))) {
+    for (const w of ln.text.split(/\s+/).filter(x => /[\p{L}\p{N}]/u.test(x))) {
       const d = 0.09 + 0.052 * bare(w).length;
       words.push({ w, line, start: +t.toFixed(3), end: +(t + d).toFixed(3) });
       t += d + 0.045 + (/[,;:]$/.test(w) ? 0.14 : 0);
@@ -26,19 +30,23 @@ function guess(score) {
 export function resolveScore(score, spoken) {
   const [W, H] = Array.isArray(score.size) ? score.size : SIZES[score.size] || [];
   if (!W || W % 2 || H % 2) throw new Error(`"size" is one of ${Object.keys(SIZES).join(", ")}, or [width, height] in even pixels`);
-  if (score.lines?.length && spoken && JSON.stringify(spoken.lines) !== JSON.stringify(score.lines.map(l => l.text)))
-    throw new Error("the recording is of other words than the score: run voice_words.py again");
+  if (score.lines?.length && spoken) {                          // "from": the parts of the score that the recording was made with
+    if (!spoken.from?.lines) throw new Error("the recording does not say what it was made from: record it again");
+    for (const [part, was] of Object.entries(spoken.from)) if (JSON.stringify(was) !== JSON.stringify(score[part] ?? null)) throw new Error(`the recording was made with other "${part}" than the score has now: record it again`);
+  }
   const v = score.lines?.length ? spoken || guess(score) : { words: [], duration: 0, voice: null };
   const words = v.words.map((w, i) => ({ ...w, i, key: false }));
   const duration = score.duration ?? v.duration;
   if (!(duration > 0)) throw new Error('a film with no lines needs a "duration" in seconds');
+  if (spoken && words.length && duration < words.at(-1).end) throw new Error(`"duration" is ${duration} s, and the last word ends at ${words.at(-1).end.toFixed(2)} s`);
   const beat = n => { if (!score.bpm) throw new Error('"beat:" needs "bpm" in the score'); return (score.offset || 0) + n * 60 / score.bpm; };
   const cues = {}, raw = Object.fromEntries((score.cues || []).map(c => [c.id, c]));
   if (Object.keys(raw).length !== (score.cues || []).length) throw new Error("two cues have the same id");
+  for (const id in raw) if (cueOf(`cue:${id}`) !== id) throw new Error(`the cue id "${id}" reads as another cue with an offset: do not end it with "!" or with - or + and a number`);
   const open = new Set();
   function at(ref) {
     if (typeof ref === "number") return ref;
-    const m = /^(?:(word|line|beat|cue):(.+?)|(end))(!)?([+-]\d*\.?\d+)?$/.exec(String(ref).trim());
+    const m = REF.exec(String(ref).trim());
     if (!m) throw new Error(`cannot read the time "${ref}"`);
     const off = +(m[5] || 0), stop = !!m[4];
     if (m[3]) return duration + off;
@@ -69,7 +77,7 @@ export function resolveScore(score, spoken) {
   }
   const list = Object.values(raw).map(c => ({ ...c, t: cues[c.id] })).sort((a, b) => a.t - b.t);
   for (const c of list) if (c.t < 0 || c.t > duration) throw new Error(`the cue "${c.id}" is at ${c.t.toFixed(2)} s, outside the film`);
-  return { W, H, fps: score.fps || 30, duration, words, cues, list, phrases: phrases(words, score.captions || {}), at, beat, bpm: score.bpm || 0, voice: v.voice, score };
+  return { W, H, fps: score.fps || 30, duration, words, cues, list, phrases: phrases(words, score.captions || {}), at, beat, bpm: score.bpm || 0, voice: v.voice, audio: v.audio, score };
 }
 
 // Captions: a few words at a time. A phrase ends at a line's end or at punctuation. A longer stretch is

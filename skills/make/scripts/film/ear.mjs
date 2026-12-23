@@ -1,5 +1,6 @@
 // What a film's sound code gets: ways to make a sound from its causes, not a set of finished sounds.
 // A sound is a Float32Array at 48,000 samples a second, one channel.
+import { cueOf } from "./score.mjs";
 export const SR = 48000;
 export function makeEar({ film, k }) {
   const out = new Float32Array(Math.ceil((film.duration + 0.02) * SR)), puts = [];
@@ -56,13 +57,16 @@ export function makeEar({ film, k }) {
   // Puts a sound in the film. ref is a cue of the score that has a "sound", with an offset if the sound starts
   // before its hit ("cue:drop-0.3"). db: how loud its loudest moment is; 0 is as loud as the voice at its loudest.
   function put(b, ref, db = -6) {
-    const id = /^cue:([^+!]+?)(?:[+-][\d.]+)?$/.exec(ref)?.[1], cue = film.list.find(c => c.id === id);
+    const id = cueOf(ref), cue = film.list.find(c => c.id === id);
     if (!cue) throw new Error(`a sound is put at "${ref}": it needs a cue of the score, so that there is something to see`);
     if (!cue.sound) throw new Error(`the cue "${id}" has a sound in sound.mjs but no "sound" in the score`);
     const p = peak(b); if (!Number.isFinite(p) || p === 0) throw new Error(`the sound at "${ref}" is ${p === 0 ? "silent" : "broken: it is not a number somewhere"}`);
     const t = film.at(ref), i0 = Math.round(t * SR), g = 10 ** (db / 20) / p;
+    if (i0 + b.length <= 0 || i0 >= out.length) throw new Error(`the sound at "${ref}" is outside the film`);
     for (let i = Math.max(0, -i0); i < b.length && i0 + i < out.length; i++) out[i0 + i] += b[i] * g;
-    puts.push({ id, t, db, secs: b.length / SR });
+    // how strong this one sound is at its cue: other sounds at that moment must not speak for it
+    const near = (a, z) => { let s = 0, n = 0; for (let i = Math.max(0, a * SR | 0); i < Math.min(out.length, z * SR | 0); i++, n++) s += ((b[i - i0] || 0) * g) ** 2; return Math.sqrt(s / (n || 1)); };
+    puts.push({ id, t, db, secs: b.length / SR, heard: Math.max(near(cue.t - 0.05, cue.t + 0.05), near(cue.t + 0.05, cue.t + 0.3)) });
   }
   const { rand, ease, span, clamp, lerp } = k;
   return { ear: { SR, make, map, noise, tone, env, filter, body, knock, room, drive, mix, put, peak, rand, ease, span, clamp, lerp, cue: film.at ? id => film.at("cue:" + id) : null, at: film.at, beat: film.beat, words: film.words, duration: film.duration }, out, puts };

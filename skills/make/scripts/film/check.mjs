@@ -6,7 +6,7 @@
 // NO PICTURE  a sound with nothing to see at that moment
 // NOT SHOWN   a narrated word that is not on screen when it is said ("captions": false in the score turns it off)
 // COVERED     text under the buttons and texts that the apps put over a tall film
-// SMALL, FAINT   text that a phone does not show well
+// SMALL, FAINT   text that a phone does not show well (dim is fine before it is said: it must be clear for 0.4 s, or half its time)
 // The score can allow what is meant: "holds": [["cue:quiet", "cue:hit"]], "loose": ["text on an object"].
 import { Crew } from "./host.mjs";
 const dir = process.argv[2], all = process.argv.includes("--all"), crew = new Crew(dir), { film } = crew, { W, H, duration: D } = film, least = process.argv.indexOf("--fps");
@@ -14,7 +14,7 @@ const fps = least > 0 ? Math.min(film.fps, +process.argv[least + 1]) : film.fps;
 const tall = H / W > 1.5, n = Math.max(1, Math.floor(D * fps)), bad = [], say = (kind, t, what) => bad.push(`${kind.padEnd(10)} ${t.toFixed(2)} s  ${what}`);
 // The safe area: the parts that Reels and Shorts cover, as creator guides report them (the apps change it).
 const SAFE = tall ? { x0: 0.06 * W, y0: 0.14 * H, x1: 0.88 * W, y1: 0.78 * H } : { x0: 0.03 * W, y0: 0.04 * H, x1: 0.97 * W, y1: 0.96 * H };
-const LEAST = tall || W === H ? 44 : 30, bare = s => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+const LEAST = tall || W === H ? 44 : 30, bare = s => s.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu, "");
 const loose = (film.score.loose || []).map(bare), holds = (film.score.holds || []).map(([a, b]) => [film.at(a), film.at(b)]);
 
 const pics = [], texts = [];
@@ -39,10 +39,12 @@ for (const c of film.list) if (c.sound) {
   const i = Math.round(c.t * fps); let m = 0; for (let d = -2; d <= 4; d++) m = Math.max(m, change(i + d, i + d + 2, 8));
   if (m < 0.003) say("NO PICTURE", c.t, `the sound of "${c.id}" has no change to see`);
 }
+// a whole word, or one that the film draws in pieces: "no" is not shown by "now"
+const shows = (on, word) => on.some((_, i) => { let s = ""; for (let j = i; j < on.length && word.startsWith(s); j++) if ((s += on[j]) === word) return true; return false; });
 if (film.words.length && film.score.captions !== false) for (const w of film.words) {
   const i = Math.min(n - 1, Math.round((w.start + Math.min(0.12, (w.end - w.start) / 2)) * fps));
-  const on = texts[i].filter(x => x.alpha > 0.3 && x.x1 > 0 && x.y1 > 0 && x.x0 < W && x.y0 < H).map(x => bare(x.s));
-  if (!on.some(s => s.includes(bare(w.w))) && !on.join("").includes(bare(w.w))) say("NOT SHOWN", w.start, `"${w.w}"`);
+  const on = texts[i].filter(x => x.alpha > 0.3 && x.x1 > 0 && x.y1 > 0 && x.x0 < W && x.y0 < H).flatMap(x => x.s.split(/\s+/).map(bare).filter(Boolean));
+  if (!shows(on, bare(w.w))) say("NOT SHOWN", w.start, `"${w.w}"`);
 }
 // one report for each text, over the time it can be read
 const seen = new Map();
@@ -53,7 +55,8 @@ for (const [s, xs] of seen) {
   const out = xs.filter(x => x.x0 < SAFE.x0 - 2 || x.x1 > SAFE.x1 + 2 || x.y0 < SAFE.y0 - 2 || x.y1 > SAFE.y1 + 2).length;
   if (out > 0.6 * xs.length) say("COVERED", t, `${name} is outside the safe area (${[mid(x => x.x0), mid(x => x.y0), mid(x => x.x1), mid(x => x.y1)].map(Math.round).join(", ")})`);
   if (mid(x => x.size) < LEAST) say("SMALL", t, `${name} is ${mid(x => x.size).toFixed(0)} px (${LEAST} is the least)`);
-  const c = Math.max(...xs.map(x => x.contrast ?? 21)); if (c < 3) say("FAINT", t, `${name} has a contrast of ${c.toFixed(1)} (3 is the least)`);
+  const clear = xs.filter(x => (x.contrast ?? 21) >= 3).length;
+  if (clear < Math.min(xs.length / 2, 0.4 * fps)) say("FAINT", t, `${name} has a contrast of 3 or more for only ${(clear / fps).toFixed(2)} s of ${(xs.length / fps).toFixed(2)} s (most of the time ${mid(x => x.contrast ?? 21).toFixed(1)})`);
 }
 if (all) { console.log(`hook ${(100 * hook).toFixed(0)}% changed by 0.5 s; median change in a tenth of a second ${(100 * moves.toSorted((a, b) => a - b)[moves.length >> 1]).toFixed(1)}%; quietest ${(100 * Math.min(...moves)).toFixed(2)}%; ${seen.size} texts`); }
 bad.sort((a, b) => parseFloat(a.slice(11)) - parseFloat(b.slice(11)));

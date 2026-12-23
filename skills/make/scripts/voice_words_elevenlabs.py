@@ -6,14 +6,15 @@ pause after a line is then made as long as the score's "gap": quiet is cut out o
 python3 voice_words_elevenlabs.py <score.json> <out dir> [--voice ID] [--model eleven_v4] [--seed 7]
                                   [--dry-run] [--caps-checked]
 The text is sent to ElevenLabs: get the user's yes first. The key comes from ELEVENLABS_API_KEY only and
-is never printed. --dry-run prints what would be sent and its all-caps words, and sends nothing."""
-import argparse, json, re, sys, wave
+is never printed. --dry-run prints the exact text that would be sent and its all-caps words, and sends nothing."""
+import argparse, hashlib, json, re, sys, wave
 from array import array
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import tts_elevenlabs as el
 
 SR = el.SR
+WORDCH = re.compile(r"[^\W_]")        # a letter or a digit, in any script
 
 
 def fit_gaps(pcm, words, lines, lead, tail):
@@ -48,8 +49,10 @@ def main():
     if not lines:
         sys.exit("the score has no lines: a film with no narrator needs no recording")
     said = []
-    for ln in lines:
+    for n, ln in enumerate(lines):
         s = ln["text"]
+        if not WORDCH.search(s):
+            sys.exit(f"line {n + 1} has no words. Nothing sent.")
         for pat, repl in score.get("say") or []:
             s = re.sub(pat, repl, s)
         said.append(" ".join(s.split()))
@@ -59,21 +62,26 @@ def main():
     if caps:
         print("all-caps words the voice gets as written (add a \"say\" respelling for one that is read as a word):", ", ".join(caps))
     if a.dry_run:
+        print("\n".join(said))
         print(f"would send {len(text)} characters to elevenlabs/{a.model}/{a.voice}; nothing sent"); return
     if caps and not a.caps_checked:
         sys.exit("Nothing sent. Decide each word above, then run again with --caps-checked.")
+    out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
+    for f in ("voice.wav", "words.json"):
+        if (out / f).is_symlink():
+            sys.exit(f"{out / f} is a link: the recording is written only in the film's folder")
     audio, starts, ends = el.speak(text, a, "", "")
     words, pos = [], 0
     for n, (ln, s) in enumerate(zip(lines, said)):
         for shown, m in zip(ln["text"].split(), re.finditer(r"\S+", s)):
-            if re.search(r"[A-Za-z0-9]", shown):
+            if WORDCH.search(shown):
                 words.append({"w": shown, "line": n, "start": starts[pos + m.start()], "end": ends[pos + m.end() - 1]})
         pos += len(s) + 1
     pcm, words = fit_gaps(array("h", audio), words, lines, score.get("lead", 0.12), score.get("tail", 0.6))
-    out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     with wave.open(str(out / "voice.wav"), "wb") as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm.tobytes())
-    (out / "words.json").write_text(json.dumps({"duration": round(len(pcm) / SR, 3), "voice": f"elevenlabs/{a.model}/{a.voice}", "lines": [x["text"] for x in lines], "words": words}, indent=0))
+    (out / "words.json").write_text(json.dumps({"duration": round(len(pcm) / SR, 3), "voice": f"elevenlabs/{a.model}/{a.voice}", "audio": hashlib.sha256((out / "voice.wav").read_bytes()).hexdigest(),
+                                                "from": {k: score.get(k) for k in ("lines", "say", "lead", "tail")}, "words": words}, indent=0))
     print(f"{len(words)} words, {len(pcm) / SR:.1f} s, {60 * len(words) / (words[-1]['end'] - words[0]['start']):.0f} words a minute, {len(text)} characters sent")
 
 
