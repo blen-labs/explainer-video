@@ -28,7 +28,14 @@ bash skills/make/scripts/selftest.sh              # every style's example, witho
 bash skills/make/scripts/selftest.sh --previews   # also writes styles/<name>/preview.jpg
 ```
 
-CI runs the first command on each pull request. For a change to a style or to the renderer, run
+For the film engine, install its drawing library the same way and run its self-test:
+
+```bash
+npm ci --ignore-scripts --no-audit --no-fund --prefix skills/make/scripts/canvas
+CANVAS_PATH=$PWD/skills/make/scripts/canvas node skills/make/scripts/film/selftest.mjs
+```
+
+CI runs the first command and the film self-test on each pull request. For a change to a style or to the renderer, run
 the second one, add the new previews to the pull request, and look at them: a passing check does
 not show that a frame looks right. To try the skill end to end, run the [evals](#evals).
 
@@ -40,7 +47,10 @@ says what a style folder holds.
 
 | Path | Content |
 | --- | --- |
-| `SKILL.md` | The method and its rules |
+| `SKILL.md` | How a film is made, and when to use the page method instead |
+| `references/film.md`, `references/page-film.md` | The two methods |
+| `scripts/film/` | The film engine: score, drawing kit, sound kit, the locked worker, checks, mix, self-test |
+| `../../agents/` | The director and the critic |
 | `references/` | Every command in order, the voice, and the styles, generator, and camera |
 | `styles/` | The looks: each with its rules, stylesheet, scene helpers, example generator, and preview |
 | `scripts/` | The narration parser, timing, recording, phoneme print, the renderer (`engine.mjs`, `render.mjs`) and layout check (`check.mjs`), caption check, slop check, join, self-test |
@@ -64,7 +74,7 @@ checks on each.
 
 ## Evals
 
-Two test cases for `claude plugin eval` are in [`evals/`](evals), outside the skill so the agent
+Three test cases for `claude plugin eval` are in [`evals/`](evals), outside the skill so the agent
 under test cannot read them. The cases write files and run the scripts, so grant those tools, and
 let the fix case build its starting project with its scaffold script:
 

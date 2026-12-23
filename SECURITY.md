@@ -8,7 +8,8 @@ public issue for a vulnerability.
 
 ## What the plugin does on your machine
 
-- It has one skill and no hooks, no agents, and no MCP servers. It pre-approves no tools.
+- It has one skill, two agents (`director` makes a film, `critic` judges its frames and can only read), no hooks
+  and no MCP servers. It pre-approves no tools. The agents work under your permission settings.
 - Its scripts run only when Claude Code runs them in your session, under your permission settings.
 - For a page film, it renders a local HTML page with no browser: `engine.mjs` computes each frame, and Takumi, a
   Rust renderer, draws it. The engine reads stylesheets, fonts, and images from the scene folder
