@@ -2,10 +2,11 @@
 
 [![ci](https://github.com/blen-labs/explainer-video/actions/workflows/ci.yml/badge.svg)](https://github.com/blen-labs/explainer-video/actions/workflows/ci.yml)
 
-A Claude Code plugin that makes a narrated explainer video with motion graphics. You give Claude
-the material; it writes the script, animates a page in step with the narration, records a voice,
-and renders an MP4 with captions. The render runs on your machine, with no browser. The voice is
-ElevenLabs when you have a key, or a local voice (Kokoro) with no key and no upload.
+A Claude Code plugin that directs and makes a video from one line: a Reel, a Short, a launch film, an
+explainer, a release teaser. There is no theme to pick. Claude finds an idea for your subject, writes new
+code that draws that film's own world, records a voice, makes the sounds, and times all of it to the words.
+The render runs on your machine, with no browser. The voice is ElevenLabs when you have a key, or a local
+voice (Kokoro) with no key and no upload.
 
 ## Install
 
@@ -21,20 +22,41 @@ for an explainer video.
 
 ## Use
 
-Ask for the video in your own words, and name a style first if you know the one you want:
+Say what the video is about. One line is enough, and so is nothing: with no words after the command, the film
+is about what you were just working on.
+
+```text
+/explainer-video:make a reel that launches our new search
+/explainer-video:make a short: why manhole covers are round
+/explainer-video:make a wide 15-second teaser for this release, no narrator
+```
+
+Claude decides the size, the length and the look, tells you what it decided, and shows you a few finished
+frames before the slow part. It asks before each download, before your words go to ElevenLabs, and before it
+uses any tool that costs money.
+
+Then talk to it as you would to a person: "make the hook bigger", "slower at the end". It changes only that
+part, and shows you which seconds are different.
+
+It checks its own film: still stretches, a slow start, text that is too small, too faint or under an app's
+buttons, a sound with nothing to see, a word that is not in the captions, and the loudness. It cannot hear.
+It gives you the exact times to listen to: do that before you share the film.
+
+### How it works
+
+One file, `score.json`, holds the words with their times and every event. The picture, the captions, the sound
+and the checks all read it, so a hit lands on its word. One agent directs each film, and another one that has
+not seen the plan judges it from the frames alone. The method is in
+[`references/film.md`](skills/make/references/film.md).
+
+## Page films: studio, paper, system
+
+Name one of these three styles first when you want a long walkthrough of screens, documents or code, in 4K
+with chapters. This way of working asks you about the style, the length and the music in two short rounds:
 
 ```text
 /explainer-video:make system explain how our FHIR sync works, for the new engineers
-/explainer-video:make a three-minute video of this design document for the team
 ```
-
-If you say little, Claude reads the material and asks what your line left open, in two short
-rounds with its pick first in each: before the script (the style, who will watch, the length, what
-it must show), and at the stills, before the slow part (record or change, the music, the voice).
-Click to accept its picks, or type your own. It asks before each download. It checks the layout, the captions and
-the pronunciation itself, but it cannot hear: listen to the video before you share it.
-
-## Styles
 
 A style is more than colours: it decides what the camera does, what carries the meaning, and how
 things move. Each clip below is from the same 40-second example script; click one to watch the
@@ -52,17 +74,18 @@ page. To make your own style, see [`references/styles.md`](skills/make/reference
 
 ## What you get
 
-- A 4K MP4 with captions and chapters, a 1080p copy to share, the `.srt`, and a poster image
-- The script and a sources file, so each number in the video can be traced
-- Your accent colour and logo with one command (`theme.py`)
-- A music bed and sounds made on your machine, quieter while the voice speaks. Each style has a
-  default; ask for the music you want ("calm music", "something upbeat", "no music") and Claude
-  picks the closest mood: bright, calm, pulse, or none
+- An MP4 at the size you will post (1080x1920, 1080x1350, 1080x1080 or 1920x1080), at about -14 LUFS
+- The captions as an `.srt`, and in the picture as part of the design
+- A sources file, so each claim in the film can be traced
+- For a page film: 4K with chapters, a 1080p copy, a poster image, your accent colour and logo, and a music bed
+  (bright, calm, pulse or none)
 
 ## What it needs
 
-- `python3`, `node`, and `ffmpeg`
-- The renderer: [Takumi](https://github.com/kane50613/takumi) (MIT or Apache-2.0), about 8 MB from npm,
+- `python3`, `node` (24 or later) and `ffmpeg`
+- For a film, the drawing library: [`@napi-rs/canvas`](https://github.com/Brooooooklyn/canvas) (MIT), about 28 MB on
+  disk from npm, pinned by [`package-lock.json`](skills/make/scripts/canvas/package-lock.json)
+- For a page film, the renderer: [Takumi](https://github.com/kane50613/takumi) (MIT or Apache-2.0), about 8 MB from npm,
   pinned by [`package-lock.json`](skills/make/scripts/renderer/package-lock.json) and installed once
   with `npm ci --ignore-scripts`, only after you say yes. No browser.
 - For the voice, one of:
@@ -71,7 +94,8 @@ page. To make your own style, see [`references/styles.md`](skills/make/reference
     Claude Code. The narration text goes to ElevenLabs; Claude asks before the first recording.
   - **Kokoro** (local, nothing sent out): a Python environment with the packages pinned in
     [`requirements-tts.lock`](skills/make/scripts/requirements-tts.lock) (versions and hashes), and the
-    Kokoro model (about 326 MB, fetched at a pinned revision with a checksum, only after you say yes)
+    Kokoro model (about 326 MB, fetched at a pinned revision with a checksum, only after you say yes). A film
+    uses the version of the model that also gives the time of each word
 
 Tested on macOS (Apple silicon) with Python 3.14, Node 24, and FFmpeg 6; CI renders every style
 on Linux (x86_64).
@@ -84,7 +108,9 @@ change, and title a pull request. Everyone who takes part follows the
 
 ## Security
 
-The plugin has no hooks, the page it renders is offline, and each download is pinned and checked.
+The plugin runs drawing and sound code that it has just written for your film. That code runs in its own locked
+process: it can read the film's folder and cannot write files or start programs. The plugin has no hooks, and
+each download is pinned and checked.
 See [SECURITY.md](SECURITY.md).
 
 ## License
