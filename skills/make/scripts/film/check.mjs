@@ -42,8 +42,8 @@ for (const c of film.list) if (c.sound) {
 // a whole word, or one that the film draws in pieces: "no" is not shown by "now"
 const shows = (on, word) => on.some((_, i) => { let s = ""; for (let j = i; j < on.length && word.startsWith(s); j++) if ((s += on[j]) === word) return true; return false; });
 if (film.words.length && film.score.captions !== false) for (const w of film.words) {
-  // with few frames a second, the nearest one can be from before the word starts: that one says nothing
-  const i = Math.min(n - 1, Math.ceil(w.start * fps - 1e-6)), j = Math.min(n - 1, Math.max(i, Math.round((w.start + Math.min(0.12, (w.end - w.start) / 2)) * fps)));
+  // with few frames a second, the nearest one can be from before the word starts, and the first one from while it fades in
+  const i = Math.min(n - 1, Math.ceil(w.start * fps - 1e-6)), j = Math.min(n - 1, Math.max(i + 1, Math.round((w.start + Math.min(0.12, (w.end - w.start) / 2)) * fps)));
   const on = list => list.filter(x => x.alpha > 0.3 && x.x1 > 0 && x.y1 > 0 && x.x0 < W && x.y0 < H).flatMap(x => x.s.split(/\s+/).map(bare).filter(Boolean));
   if (!texts.slice(i, j + 1).some(list => shows(on(list), bare(w.w)))) say("NOT SHOWN", w.start, `"${w.w}"`);
 }
