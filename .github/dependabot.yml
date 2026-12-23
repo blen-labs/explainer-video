@@ -15,3 +15,10 @@ updates:
     commit-message:
       prefix: fix
       include: scope
+  - package-ecosystem: npm
+    directory: /skills/make/scripts/canvas
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: fix
+      include: scope

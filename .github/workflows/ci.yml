@@ -1,6 +1,6 @@
 # Runs on every pull request and on main: builds each style's example with provisional timing (no
 # voice, nothing downloaded beyond the pinned renderer) and checks layout, the generated look and the
-# sound; checks that the Python and shell scripts parse; and lints the workflows.
+# sound; tests the film engine, its lock and its checks; checks that the Python and shell scripts parse; and lints the workflows.
 name: ci
 
 on:
@@ -37,6 +37,26 @@ jobs:
         env:
           TAKUMI_PATH: ${{ github.workspace }}/skills/make/scripts/renderer
         run: bash skills/make/scripts/selftest.sh
+
+  film:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [24, 26]     # 26 can also block the network for the film's code; 24 cannot
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Install ffmpeg, which mixes and measures the sound
+        run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg
+      - name: Install the drawing library from its lockfile
+        run: npm ci --ignore-scripts --no-audit --no-fund --prefix skills/make/scripts/canvas
+      - name: The film engine passes its self-test
+        env:
+          CANVAS_PATH: ${{ github.workspace }}/skills/make/scripts/canvas
+        run: node skills/make/scripts/film/selftest.mjs
 
   actionlint:
     runs-on: ubuntu-latest
