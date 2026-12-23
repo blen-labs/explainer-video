@@ -1,0 +1,9 @@
+{
+  "name": "explainer-video-canvas",
+  "private": true,
+  "description": "The drawing library of the film engine: @napi-rs/canvas (Skia, MIT). Install with npm ci --ignore-scripts; see references/film.md.",
+  "license": "MIT",
+  "dependencies": {
+    "@napi-rs/canvas": "1.2.1"
+  }
+}

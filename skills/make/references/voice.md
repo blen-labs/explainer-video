@@ -83,9 +83,10 @@ whether to keep the model until the video is accepted: deleting it after each re
 326 MB download for every correction. Put the model in its own folder, away from scripts, and run
 everything that reads it with `python -I`.
 
-`af_heart` is a female American English voice. Another voice is another file from the same
-repository (`voices/<name>.bin`): add its checksum to `fetch_voice.sh` before you use it, and pass
-`--voice <name>` to `tts.py`.
+`af_heart` is a female American English voice. `fetch_voice.sh <dir> --voice <name> --yes` adds another one
+(0.5 MB, the same question first): `af_bella` (female) or `am_michael` (male). Any other is another file from the
+same repository (`voices/<name>.bin`): add its checksum to `fetch_voice.sh` before you use it. Then pass
+`--voice <name>` to `tts.py`, or set `voice.name` in a film's `score.json`.
 
 ## Pronunciation: print, read, respell, print again
 
