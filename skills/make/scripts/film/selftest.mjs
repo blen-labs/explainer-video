@@ -114,11 +114,11 @@ const large = film({ size: "9:16", duration: 3, blur: 1, cues: [] }, `export def
 const lone = new Crew(large, 1), held = []; await lone.run(Array.from({ length: 80 }, (_, i) => ({ t: i / 30, blur: 1 })), (a, i) => { if (i === 20 || i === 79) held.push(+spawnSync("ps", ["-o", "rss=", "-p", String(lone.men[0].p.pid)]).stdout / 1024); }); lone.end();
 ok("a long render does not keep its pictures in memory", held[0] > 0 && held[1] - held[0] < 150, `${held.map(Math.round).join(" to ")} MB in 60 pictures`);
 
-const waiting = `import { Crew } from ${JSON.stringify(new URL("./host.mjs", import.meta.url).href)}; const c = new Crew(${JSON.stringify(large)}, 2), a = Date.now(); await c.run([{ t: 0, blur: 1 }, { t: 1, blur: 1 }], () => {}); console.log(a, Date.now()); await new Promise(r => setTimeout(r, 700)); console.log(Date.now()); process.exit();`;
+const waiting = `import { Crew } from ${JSON.stringify(new URL("./host.mjs", import.meta.url).href)}; const c = new Crew(${JSON.stringify(large)}, 2), a = Date.now(); await c.run([{ t: 0, blur: 1 }, { t: 1, blur: 1 }], () => {}); console.log(a, Date.now()); await new Promise(r => setTimeout(r, 300)); console.log(Date.now()); process.exit();`;
 const temp = join(TMP, "turn"); mkdirSync(temp); writeFileSync(join(temp, `explainer-video-turn-${process.getuid()}`), "1 a process that is gone");
-const pair = await Promise.all([0, 1].map(() => new Promise(r => { const p = spawn(process.execPath, ["--input-type=module", "-e", waiting], { env: { ...process.env, TMPDIR: temp } }); let o = ""; p.stdout.on("data", d => { o += d; }); p.on("close", () => r(o.trim().split(/\s+/).map(Number))); })));
+const pair = await Promise.all([0, 1, 2, 3].map(() => new Promise(r => { const p = spawn(process.execPath, ["--input-type=module", "-e", waiting], { env: { ...process.env, TMPDIR: temp } }); let o = ""; p.stdout.on("data", d => { o += d; }); p.on("close", () => r(o.trim().split(/\s+/).map(Number))); })));
 pair.sort((a, b) => a[1] - b[1]);
-ok("two films drawn at once take turns, and a crash does not block the next", pair.every(p => p.length === 3) && pair[1][1] >= pair[0][2], JSON.stringify(pair));
+ok("films drawn at once take turns, and a crash does not block the next", pair.every((p, i) => p.length === 3 && (!i || p[1] >= pair[i - 1][2])), JSON.stringify(pair));
 rmSync(TMP, { recursive: true, force: true });
 const speech = spawnSync("python3", [join(HERE, "voice_test.py")], { encoding: "utf8" }); ok("ElevenLabs words keep their times (a pretend voice; nothing is sent)", speech.status === 0, speech.stderr);
 console.log(failed ? `${failed} failed` : "the film engine passes");
