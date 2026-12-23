@@ -38,12 +38,21 @@ def key():
     return k
 
 
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    """urllib sends the headers on to wherever a redirect points, and one of them is the key."""
+    def redirect_request(self, *args):
+        return None
+
+
+OPEN = urllib.request.build_opener(NoRedirect).open
+
+
 def call(method, path, body=None):
     req = urllib.request.Request(API + path, method=method, data=json.dumps(body).encode() if body else None,
                                  headers={"xi-api-key": key(), "Content-Type": "application/json", "Accept": "application/json"})
     for attempt in range(4):
         try:
-            with urllib.request.urlopen(req, timeout=300) as r:
+            with OPEN(req, timeout=300) as r:
                 return json.load(r)
         except urllib.error.HTTPError as err:
             detail = err.read().decode("utf-8", "replace")[:400]
@@ -147,6 +156,8 @@ def main():
         print("For a word, add a say.json respelling, such as [\"\\\\bBLEN\\\\b\", \"Blen\"]. An acronym stays as it is.")
     if a.dry_run:
         n = sum(len(" ".join(said[sc["key"]])) for sc in todo)
+        for sc in todo:
+            print(f"{sc['key']}  {' '.join(said[sc['key']])}")
         print(f"would send {len(todo)} scenes, {n} characters, to {engine}; nothing sent")
         return
     if caps and not a.caps_checked:

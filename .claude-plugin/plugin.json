@@ -1,6 +1,6 @@
 {
   "name": "explainer-video",
-  "description": "Make a narrated explainer video with motion graphics from a script: an HTML page timed against a text-to-speech voice (ElevenLabs, or local Kokoro), rendered to MP4 with captions.",
+  "description": "Direct and make a video of any kind from one line: a Reel, a Short, a launch film, an explainer. Each film gets its own world, voice and sound, drawn by new code and rendered on your machine.",
   "version": "0.5.0",
   "author": {
     "name": "BLEN, Inc.",
@@ -12,6 +12,8 @@
   "keywords": [
     "video",
     "explainer",
+    "reel",
+    "short",
     "narration",
     "text-to-speech",
     "motion-graphics",

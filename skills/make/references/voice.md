@@ -37,8 +37,8 @@ python3 S/scripts/tts_elevenlabs.py P/script.md P/audio --say P/build/say.json -
 - Scenes have 0.4 s of silence before the speech and 0.9 s after (`--lead`, `--tail`), so a scene
   change is a short breath, not dead air. Each sentence in `timing.json` also keeps the times of
   its words.
-- `--dry-run` prints the scenes and the number of characters a recording would send, and sends
-  nothing. A full recording sends every narrated scene again; use `--only` for one scene.
+- `--dry-run` prints the exact text of each scene and the number of characters a recording would send, and
+  sends nothing. Show that text to the user when you ask. A full recording sends every narrated scene again; use `--only` for one scene.
 - A busy or failing service (429, 5xx) is tried again up to three times.
 - `timing.json` records the engine, model, and voice of each scene. The script warns when scenes
   were recorded with different voices: record them all again with one.
@@ -83,9 +83,10 @@ whether to keep the model until the video is accepted: deleting it after each re
 326 MB download for every correction. Put the model in its own folder, away from scripts, and run
 everything that reads it with `python -I`.
 
-`af_heart` is a female American English voice. Another voice is another file from the same
-repository (`voices/<name>.bin`): add its checksum to `fetch_voice.sh` before you use it, and pass
-`--voice <name>` to `tts.py`.
+`af_heart` is a female American English voice. `fetch_voice.sh <dir> --voice <name> --yes` adds another one
+(0.5 MB, the same question first): `af_bella` (female) or `am_michael` (male). Any other is another file from the
+same repository (`voices/<name>.bin`): add its checksum to `fetch_voice.sh` before you use it. Then pass
+`--voice <name>` to `tts.py`, or set `voice.name` in a film's `score.json`.
 
 ## Pronunciation: print, read, respell, print again
 
