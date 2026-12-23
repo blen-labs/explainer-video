@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.1](https://github.com/blen-labs/explainer-video/compare/v0.6.0...v0.6.1) (2026-12-23)
+
+
+### Documentation
+
+* correct what the README says about page films, tests and releases ([#32](https://github.com/blen-labs/explainer-video/issues/32)) ([56058a4](https://github.com/blen-labs/explainer-video/commit/56058a4269a597c82ff85068898982161429ed1c))
+
 ## [0.6.0](https://github.com/blen-labs/explainer-video/compare/v0.5.0...v0.6.0) (2026-12-23)
 
 
