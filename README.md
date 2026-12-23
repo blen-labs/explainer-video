@@ -18,7 +18,7 @@ In Claude Code:
 ```
 
 The command is then `/explainer-video:make`, and Claude also uses the skill by itself when you ask
-for an explainer video.
+for a video.
 
 ## Use
 
@@ -74,7 +74,8 @@ with chapters. This way of working asks you about the style, the length and the 
 
 A style is more than colours: it decides what the camera does, what carries the meaning, and how
 things move. Each clip below is from the same 40-second example script; click one to watch the
-whole video with sound.
+whole video with sound. These are 1080p copies made with version 0.4.0. The plugin still makes these three
+styles, and now draws them in 4K.
 
 | | |
 | --- | --- |
@@ -82,17 +83,25 @@ whole video with sound.
 | **paper**: your documents on a desk. A highlighter follows the voice, and a pen circles the figure that matters. For results, reports, policy, audits. | [![paper](docs/samples/paper.gif)](https://github.com/blen-labs/explainer-video/releases/download/v0.4.0/example-paper.mp4)<br>[Watch with sound](https://github.com/blen-labs/explainer-video/releases/download/v0.4.0/example-paper.mp4) |
 | **system**: the parts of a system. One request travels between them, a timer counts, and the code that matters opens with its line lit. For architecture, performance, incidents, code changes. | [![system](docs/samples/system.gif)](https://github.com/blen-labs/explainer-video/releases/download/v0.4.0/example-system.mp4)<br>[Watch with sound](https://github.com/blen-labs/explainer-video/releases/download/v0.4.0/example-system.mp4) |
 
-Every style keeps the narration off the screen, shows the real thing (the data, the document, the
-code) rather than a card about it, and has none of the generated look; `slopcheck.py` checks each
-page. To make your own style, see [`references/styles.md`](skills/make/references/styles.md).
+In every style the screen does not read the narration aloud, and it shows the real thing (the data, the
+document, the code) rather than a card about it. `slopcheck.py` checks each page for text that repeats the
+narration, long blocks of text, numbered labels, and four signs of a generated look: gradient text, soft
+gradients, glow and glass. To make your own style, see [`references/styles.md`](skills/make/references/styles.md).
 
 ## What you get
 
+For a film:
+
 - An MP4 at the size you will post (1080x1920, 1080x1350, 1080x1080 or 1920x1080), at about -14 LUFS
-- The captions as an `.srt`, and in the picture as part of the design
-- A sources file, so each claim in the film can be traced
-- For a page film: 4K with chapters, a 1080p copy, a poster image, your accent colour and logo, and a music bed
-  (bright, calm, pulse or none)
+- With a narrator, the captions in the picture as part of the design, and as an `.srt`
+
+For a page film:
+
+- A 4K MP4 with chapters, a 1080p copy and a poster image, at about -16 LUFS
+- The captions as a track that the viewer can turn on, and as an `.srt`
+- Your accent colour and logo if you give them, and a music bed (bright, calm, pulse or none)
+
+For both, a sources file, so each claim can be traced.
 
 ## What it needs
 
@@ -111,8 +120,9 @@ page. To make your own style, see [`references/styles.md`](skills/make/reference
     Kokoro model (about 326 MB, fetched at a pinned revision with a checksum, only after you say yes). A film
     uses the version of the model that also gives the time of each word
 
-Tested on macOS (Apple silicon) with Python 3.14, Node 24, and FFmpeg 6; CI renders every style
-on Linux (x86_64).
+Tested on macOS (Apple silicon) with Python 3.14, Node 24 and 26, and FFmpeg 9. On Linux (x86_64), CI checks the
+layout and the text of each page style's example and runs the film engine's self-test. It does not render a
+whole video.
 
 ## Contributing
 

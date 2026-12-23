@@ -1,4 +1,4 @@
-# Keeps one open release pull request, built from the Conventional Commit subjects merged to main:
+# Keeps one release branch, and its pull request once a maintainer has opened it, built from the Conventional Commit subjects merged to main:
 # it raises the version in .claude-plugin/plugin.json and adds the changes to CHANGELOG.md. Merging
 # that pull request (and only that) tags vX.Y.Z and publishes the GitHub release; the marketplace
 # (blencorp/claude-plugins) then opens its own pull request to pin the new commit.
