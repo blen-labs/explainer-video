@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.6.0](https://github.com/blen-labs/explainer-video/compare/v0.5.0...v0.6.0) (2026-12-23)
+
+
+### Features
+
+* a film engine that draws each film from its own code ([#27](https://github.com/blen-labs/explainer-video/issues/27)) ([0e1e272](https://github.com/blen-labs/explainer-video/commit/0e1e272c6db458f5e65b49e6b144207990843b87))
+* direct any kind of video from one line ([#28](https://github.com/blen-labs/explainer-video/issues/28)) ([c541250](https://github.com/blen-labs/explainer-video/commit/c5412501b18c81cd1f6b4b5b64865dddb30f47e2))
+
+
+### Fixes
+
+* close the gaps in the film lock and its checks ([#30](https://github.com/blen-labs/explainer-video/issues/30)) ([0b3d466](https://github.com/blen-labs/explainer-video/commit/0b3d466c7894880f8ae7f952ba453645da500e09))
+* **deps:** bump @takumi-rs/core from 2.22.1 to 2.23.2 ([#26](https://github.com/blen-labs/explainer-video/issues/26)) ([dc764a8](https://github.com/blen-labs/explainer-video/commit/dc764a838ee3de2556b25ceedcbf0618c8563991))
+
 ## [0.5.0](https://github.com/blen-labs/explainer-video/compare/v0.4.0...v0.5.0) (2026-12-03)
 
 

@@ -1,8 +1,9 @@
 // Draws frames for host.mjs. This process runs the film's own drawing code, which was written for this
-// film a moment ago, so it is locked in twice. Node's permission flags (set by host.mjs) allow it to read
+// film a moment ago, so it is locked in three ways. Node's permission flags (set by host.mjs) allow it to read
 // a few folders and nothing else: no writing, no commands, no other programs, and no network where Node
-// can block it (25 and later). And the film may import only its own files: Node's built-in modules, packages
-// and web requests are taken away before it loads.
+// can block it (25 and later). The film may import only its own files: Node's built-in modules, packages
+// and web requests are taken away before it loads. And the drawing library is native code, which those flags
+// do not hold, so its own ways to open a file by name are taken away too.
 import { registerHooks } from "node:module";
 import { readFileSync, realpathSync, readSync, writeSync } from "node:fs";
 import { join, sep } from "node:path";
@@ -12,9 +13,10 @@ import { readFilm } from "./score.mjs";
 import { makeKit } from "./kit.mjs";
 import { makeEar } from "./ear.mjs";
 
-const DIR = realpathSync(process.argv[2]), C = loadCanvas(), film = readFilm(DIR);
+const node = process, DIR = realpathSync(node.argv[2]), C = loadCanvas(), film = readFilm(DIR);
 const inside = p => { const r = realpathSync(p); if (r !== DIR && !r.startsWith(DIR + sep)) throw new Error(`"${p}" is outside the film's folder`); return r; };
-for (const f of ["log", "info", "debug"]) console[f] = (...a) => console.error(...a);        // stdout carries the frames
+const say = console.error.bind(console);                                                     // stdout carries the frames
+globalThis.console = Object.freeze({ log: say, info: say, debug: say, warn: say, error: say });
 
 // ---- fonts: only those the film names. A name it did not load would draw in some system font, so that is an error. ----
 const faces = new Map();
@@ -35,7 +37,13 @@ const k = makeKit({ C, film, fonts });
 k.image = async file => { const p = inside(join(DIR, file)); if (!pictures.has(p)) pictures.set(p, await C.loadImage(readFileSync(p))); return pictures.get(p); };
 
 // ---- close the doors, then load the film ----
-const MODE = process.argv[3] || "draw", entry = pathToFileURL(join(DIR, MODE === "sound" ? "sound.mjs" : "film.mjs")).href;
+// The film can change any shared function, so these are taken first and never looked up again.
+const { apply } = Reflect, { isView } = ArrayBuffer, src = Object.getOwnPropertyDescriptor(C.Image.prototype, "src");
+Object.defineProperty(C.Image.prototype, "src", { enumerable: true, configurable: false, get: src.get, set(v) {
+  if (!isView(v)) throw new Error("a picture opens only with k.image, from the film's folder"); apply(src.set, this, [v]);
+} });
+for (const X of [C.CanvasElement, C.SVGCanvas]) for (const f of Object.getOwnPropertyNames(X.prototype)) if (/^save/i.test(f)) delete X.prototype[f];
+const MODE = node.argv[3] || "draw", entry = pathToFileURL(join(DIR, MODE === "sound" ? "sound.mjs" : "film.mjs")).href;
 registerHooks({ resolve(spec, ctx, next) {
   if (spec === entry) return next(spec, ctx);
   if (!/^\.\.?\//.test(spec)) throw new Error(`the film imports "${spec}": it may import only its own files`);
@@ -45,8 +53,9 @@ for (const g of ["fetch", "WebSocket", "EventSource", "XMLHttpRequest", "Worker"
 Math.random = () => { throw new Error("Math.random gives another film on each render: use k.rand"); };
 Date.now = performance.now = () => { throw new Error("a frame depends on t alone, not on the clock"); };
 const OUT = 1;
-const turn = (later => () => new Promise(r => later(r)))(setImmediate), ROOM = +process.argv[4] || 3 * 2 ** 30;
-for (const p of ["getBuiltinModule", "binding", "_linkedBinding", "dlopen", "kill", "env"]) try { Object.defineProperty(process, p, { value: p === "env" ? {} : undefined }); } catch { /* fixed */ }
+const turn = (later => () => new Promise(r => later(r)))(setImmediate), ROOM = +node.argv[4] || 3 * 2 ** 30;
+// Not a list of what to remove: "process" also has hidden functions, and one sends a signal to any program.
+Object.defineProperty(globalThis, "process", { value: Object.freeze({ env: Object.freeze({}) }), configurable: false, writable: false });
 
 // For words drawn as shapes: tells the checks what they say and where they are.
 k.note = (s, x, y, w, h, size = h) => { if (watching) { const m = g.getTransform(); texts.push({ s: String(s), x0: m.a * x + m.e, y0: m.d * y + m.f, x1: m.a * (x + w) + m.e, y1: m.d * (y + h) + m.f, size: size * Math.abs(m.d), alpha: g.globalAlpha }); } };
@@ -111,7 +120,7 @@ try {
   draw = typeof made === "function" ? made : made.draw;
   if (typeof draw !== "function") throw new Error("film.mjs must export default (k) => (g, t) => { ...draw the frame at t... }");
   send({ ready: true });
-} catch (e) { send({ error: String(e.stack || e) }); process.exit(1); }
+} catch (e) { send({ error: String(e.stack || e) }); node.exit(1); }
 
 const ask = Buffer.alloc(65536); let text = "";
 for (;;) {
@@ -123,7 +132,7 @@ for (;;) {
     // The canvas library gives the memory of a read picture back only when the event loop turns, and this loop never
     // turned: 8 MB stayed behind for each exposure, enough to stop a whole computer.
     await turn();
-    if (process.memoryUsage.rss() > ROOM) { send({ n: q.n, error: `at ${(q.t || 0).toFixed(3)} s: a drawing process holds more than ${(ROOM / 2 ** 30).toFixed(1)} GB: make fewer or smaller canvases, and make them once` }); process.exit(1); }
+    if (node.memoryUsage.rss() > ROOM) { send({ n: q.n, error: `at ${(q.t || 0).toFixed(3)} s: a drawing process holds more than ${(ROOM / 2 ** 30).toFixed(1)} GB: make fewer or smaller canvases, and make them once` }); node.exit(1); }
     try {
       if (q.as === "bake") {
         if (typeof bake !== "function") throw new Error("film.mjs has no parts to bake: export function parts(k) { return { name: canvas, ... } }");
@@ -136,6 +145,6 @@ for (;;) {
       } else if (q.as === "probe") { texts.length = 0; watching = true; const px = frame(q.t); watching = false; for (const x of texts) x.contrast = contrast(px, x); send({ n: q.n, texts }, small(q.width || 180)); }
       else if (q.as === "png") { const b = exposed(q.t, q.blur || 1, q.shutter || 0.5), im = g.createImageData(film.W, film.H); im.data.set(b); g.reset(); g.putImageData(im, 0, 0); send({ n: q.n }, main.toBuffer("image/png")); }
       else send({ n: q.n }, exposed(q.t, q.blur || 1, q.shutter || 0.5));
-    } catch (e) { send({ n: q.n, error: `at ${q.t.toFixed(3)} s: ${e.stack || e}` }); process.exit(1); }
+    } catch (e) { send({ n: q.n, error: `at ${q.t.toFixed(3)} s: ${e.stack || e}` }); node.exit(1); }
   }
 }

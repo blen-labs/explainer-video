@@ -4,20 +4,18 @@ The model reports how long it holds each phoneme ("durations"). A word starts wh
 starts and ends where its last one ends, so no time is guessed from the pauses.
 
 VENV/bin/python -I voice_words.py <score.json> <model dir> <out dir> [--phonemes]
-Reads "lines" from the score: [{"text": "...", "gap": 0.2}], gap = seconds of quiet after the line.
+Reads "lines" from the score: [{"text": "...", "gap": 0.2}], gap = seconds of quiet after the line
+(the voice itself keeps up to 0.18 s around a pause, so a shorter gap comes out as long as that).
 Also "voice" ({"name": "af_heart", "speed": 1.0, "lang": "en-us"}), "say" ([[regex, replacement]]: the
 voice's spelling only), and "lead" and "tail" (seconds before the first word and after the last).
 Writes <out>/voice.wav and <out>/words.json. --phonemes prints what the voice will say, and records nothing.
 Run with `python -I`: the model is a downloaded file."""
-import argparse, json, re, sys, tempfile, wave
+import argparse, hashlib, json, re, sys, tempfile, wave
 from pathlib import Path
-import numpy as np
-import onnxruntime as rt
-from kokoro_onnx import Kokoro
 
 SR, FRAME = 24000, 600          # the model's sample rate, and the samples in one duration unit
 EARLY = 0.045                   # the voice is heard this much before the model's own edge (measured: 28 to 80 ms)
-WORDCH = re.compile(r"[A-Za-z0-9]")
+WORDCH = re.compile(r"[^\W_]")        # a letter or a digit, in any script
 
 
 def respell(text, say):
@@ -66,7 +64,17 @@ def match(words, groups):
     return out[::-1]
 
 
+def quiets(rooms):
+    """The silence to add after each line. rooms: [(seconds kept before its first word, seconds kept after its
+    last, gap)]. What a line keeps differs, so both sides of each pause count as they are."""
+    before = [r[0] for r in rooms[1:]] + [0.0]
+    return [max(0.0, gap - after - b) for (_, after, gap), b in zip(rooms, before)]
+
+
 def main():
+    import numpy as np                 # here, so that the tests can load this file without the voice packages
+    import onnxruntime as rt
+    from kokoro_onnx import Kokoro
     p = argparse.ArgumentParser()
     p.add_argument("score"); p.add_argument("model_dir"); p.add_argument("out")
     p.add_argument("--phonemes", action="store_true")
@@ -77,6 +85,9 @@ def main():
         sys.exit("the score has no lines: a film with no narrator needs no recording")
     v = {"name": "af_heart", "speed": 1.0, "lang": "en-us", **(score.get("voice") or {})}
     out, model = Path(a.out), Path(a.model_dir)
+    for f in ("voice.wav", "words.json"):
+        if (out / f).is_symlink():
+            sys.exit(f"{out / f} is a link: the recording is written only in the film's folder")
     opts = rt.SessionOptions(); opts.log_severity_level = 3
     sess = rt.InferenceSession(str(model / "model.onnx"), opts, providers=["CPUExecutionProvider"])
     outputs = [o.name for o in sess.get_outputs()]
@@ -107,7 +118,7 @@ def main():
         cur.append(it)
     batches.append(cur)
 
-    parts, words, t = [np.zeros(int(score.get("lead", 0.12) * SR), np.float32)], [], score.get("lead", 0.12)
+    segs = []
     for b in batches:
         text = " ".join(x["ipa"] for x in b)
         toks = k.tokenizer.tokenize(text)
@@ -167,11 +178,12 @@ def main():
             seg = wav[s0:s1].copy()
             f = min(len(seg) // 2, int(0.006 * SR)); ramp = np.linspace(0, 1, f, dtype=np.float32)
             seg[:f] *= ramp; seg[-f:] *= ramp[::-1]
-            for w, (s, e) in zip(x["real"], x["spans"]):
-                words.append({"w": w, "line": x["n"], "start": round(t + (s - s0) / SR, 3), "end": round(t + (e - s0) / SR, 3)})
-            parts.append(seg); t += len(seg) / SR
-            quiet = max(0.0, x["gap"] - (s1 - x["spans"][-1][1]) / SR - 0.06)
-            parts.append(np.zeros(int(quiet * SR), np.float32)); t += int(quiet * SR) / SR
+            segs.append((x, seg, s0, ((x["spans"][0][0] - s0) / SR, (s1 - x["spans"][-1][1]) / SR, x["gap"])))
+    n = int(score.get("lead", 0.12) * SR); parts, words, t = [np.zeros(n, np.float32)], [], n / SR
+    for (x, seg, s0, _), quiet in zip(segs, quiets([s[3] for s in segs])):
+        for w, (s, e) in zip(x["real"], x["spans"]):
+            words.append({"w": w, "line": x["n"], "start": round(t + (s - s0) / SR, 3), "end": round(t + (e - s0) / SR, 3)})
+        parts += [seg, np.zeros(int(quiet * SR), np.float32)]; t += (len(seg) + int(quiet * SR)) / SR
     parts.append(np.zeros(int(score.get("tail", 0.6) * SR), np.float32))
     audio = np.concatenate(parts)
     out.mkdir(parents=True, exist_ok=True)
@@ -179,7 +191,8 @@ def main():
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
         w.writeframes((np.clip(audio, -1, 1) * 32767).astype(np.int16).tobytes())
     (out / "words.json").write_text(json.dumps({"duration": round(len(audio) / SR, 3), "voice": f"kokoro/{v['name']}",
-                                                "lines": [x["text"] for x in lines], "words": words}, indent=0))
+                                                "audio": hashlib.sha256((out / "voice.wav").read_bytes()).hexdigest(),
+                                                "from": {k: score.get(k) for k in ("lines", "say", "lead", "tail", "voice")}, "words": words}, indent=0))
     talk = words[-1]["end"] - words[0]["start"]
     print(f"{len(words)} words, {len(audio) / SR:.1f} s, {60 * len(words) / talk:.0f} words a minute")
 
