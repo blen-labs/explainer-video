@@ -42,6 +42,20 @@ It checks its own film: still stretches, a slow start, text that is too small, t
 buttons, a sound with nothing to see, a word that is not in the captions, and the loudness. It cannot hear.
 It gives you the exact times to listen to: do that before you share the film.
 
+### Examples
+
+Click a clip to get the whole film with sound. The prompt behind each one, and the notes that shaped it, are in
+[`docs/examples.md`](docs/examples.md): copy one and change the subject. Your film will look different, because
+each film gets its own look.
+
+| One second: how the plugin works | Release teaser: type and sound only |
+| :---: | :---: |
+| [![one second](docs/samples/one-second.gif)](https://github.com/blen-labs/explainer-video/releases/download/v0.5.0/example-one-second.mp4) | [![teaser](docs/samples/teaser.gif)](https://github.com/blen-labs/explainer-video/releases/download/v0.5.0/example-teaser.mp4) |
+
+| The crew: a puppet comedy | Launch reel | Why manhole covers are round |
+| :---: | :---: | :---: |
+| [![crew](docs/samples/crew.gif)](https://github.com/blen-labs/explainer-video/releases/download/v0.5.0/example-crew.mp4) | [![launch](docs/samples/launch.gif)](https://github.com/blen-labs/explainer-video/releases/download/v0.5.0/example-launch.mp4) | [![manhole](docs/samples/manhole.gif)](https://github.com/blen-labs/explainer-video/releases/download/v0.5.0/example-manhole.mp4) |
+
 ### How it works
 
 One file, `score.json`, holds the words with their times and every event. The picture, the captions, the sound
