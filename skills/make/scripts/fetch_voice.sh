@@ -36,10 +36,11 @@ mkdir -p "$DIR"
 # HTTPS only, also after a redirect. A file takes its name only after its checksum matches.
 get() {
   echo "downloading $1 ($4)"
-  curl -sSL --fail --proto '=https' --proto-redir '=https' --tlsv1.2 -o "$DIR/$1.part" "$BASE/$2"
-  got="$(shasum -a 256 "$DIR/$1.part" | cut -d' ' -f1)"
-  [ "$got" = "$3" ] || { rm -f "$DIR/$1.part"; echo "SHA-256 mismatch for $1: $got (file removed)"; exit 1; }
-  mv "$DIR/$1.part" "$DIR/$1"; echo "ok $1"
+  part="$(mktemp "$DIR/$1.part.XXXXXX")"; trap 'rm -f "$part"' EXIT      # its own: two downloads at once must not share a file
+  curl -sSL --fail --proto '=https' --proto-redir '=https' --tlsv1.2 -o "$part" "$BASE/$2"
+  got="$(shasum -a 256 "$part" | cut -d' ' -f1)"
+  [ "$got" = "$3" ] || { echo "SHA-256 mismatch for $1: $got (file removed)"; exit 1; }
+  chmod 644 "$part"; mv "$part" "$DIR/$1"; echo "ok $1"
 }
 if [ -n "$VOICE" ]; then get "$VOICE.bin" "voices/$VOICE.bin" "$SUM" "0.5 MB"; exit; fi
 get model.onnx onnx/model.onnx "$SUM" "326 MB, a few minutes on a slow line"

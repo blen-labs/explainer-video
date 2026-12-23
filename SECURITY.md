@@ -17,21 +17,25 @@ public issue for a vulnerability.
   the page do not run.
 - **It runs drawing code that it has just written.** For a film (`scripts/film/`), the agent writes new
   JavaScript files, `film.mjs` for the picture and `sound.mjs` for the sound, and your machine runs them.
-  That code runs in its own processes, locked in two ways:
+  That code runs in its own processes, locked in three ways:
   - Node's permission model (`node --permission`) lets it read the film's folder, the engine, the bundled
-    fonts and the drawing library. It cannot write a file, start a program or a thread, or read
-    anything else. On Node 25 and later it cannot open a network connection.
+    fonts and the drawing library. Through Node, it cannot write a file, start a program or a thread, or read
+    anything else. On Node 25 and later it cannot open a network connection through Node.
   - It can import only files in the film's folder. Node's built-in modules, packages, `fetch` and
     `process.env` are taken away before it loads, and your keys are never passed to its process.
+  - The drawing library is native code, and Node's permission model does not hold native code. The library can
+    save a picture to a path and open one from a path, so the engine removes both before the film's code
+    loads. The film hands its pictures back, and the engine writes them, never through a link.
 
   `scripts/film/selftest.mjs` tries to break out in more than ten ways, and CI runs it on each pull request.
-  Think of it as a seat belt, not a sandbox: it stops mistakes, and it makes misuse harder. Node says that its
-  permission model does not protect against code that is meant to do harm, and the drawing library is
-  native code in the same process. Do not run a film folder from someone you do not trust without reading its `.mjs` files.
+  **This is a seat belt, not a sandbox.** It stops mistakes, and it makes misuse harder. It does not promise to stop
+  code that is meant to do harm: Node says the same of its permission model, and a fault in the drawing
+  library would be outside every lock above. The operating system does not confine the process. Do not run a film folder from someone you do not trust without reading its `.mjs` files.
 - It downloads nothing by itself. The skill tells the agent to ask before each download.
-- With `ELEVENLABS_API_KEY` set, `tts_elevenlabs.py` sends the narration text (and nothing else) to
+- With `ELEVENLABS_API_KEY` set, `tts_elevenlabs.py` or `voice_words_elevenlabs.py` sends the narration text (and nothing else) to
   `api.elevenlabs.io` over HTTPS, after the agent asks you. It reads the key from the environment
-  only: never from an argument or a file, and it never prints it. Without the key, nothing is sent.
+  only: never from an argument or a file, and it never prints it. It does not follow a redirect, which would carry
+  the key to another server. `--dry-run` shows the exact text before anything is sent. Without the key, nothing is sent.
 
 ## Pins
 

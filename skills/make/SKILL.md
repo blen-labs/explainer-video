@@ -31,7 +31,7 @@ in three or four lines (a fact you assumed is a line too):
 
 Ask only what you cannot decide and what would waste the film if wrong: one question at most. These always
 need a real yes, asked once and together: each download (what, from where, how large), sending the words to
-ElevenLabs, and any image or video tool that costs money (say the cost). With no answer, do none of them, and go
+ElevenLabs (show the text that `--dry-run` prints), and any image or video tool that costs money (say the cost). With no answer, do none of them, and go
 as far as the machine allows.
 
 ## 2. Who does what

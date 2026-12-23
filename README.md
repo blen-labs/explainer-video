@@ -122,9 +122,10 @@ change, and title a pull request. Everyone who takes part follows the
 
 ## Security
 
-The plugin runs drawing and sound code that it has just written for your film. That code runs in its own locked
-process: it can read the film's folder and cannot write files or start programs. The plugin has no hooks, and
-each download is pinned and checked.
+The plugin runs drawing and sound code that it has just written for your film. That code runs in its own process,
+with the ways to write files, start programs and read other folders taken away. This stops mistakes. It is not a
+sandbox against code that is meant to do harm, so read the code of a film folder that someone else gives you
+before you run it. The plugin has no hooks, and each download is pinned and checked.
 See [SECURITY.md](SECURITY.md).
 
 ## License
